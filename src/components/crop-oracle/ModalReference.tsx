@@ -91,7 +91,7 @@ const ModalReference = () => {
           className="text-[10px] font-bold tracking-[0.2em]"
           style={{ fontFamily: "'Staatliches', sans-serif", color: 'hsl(45 80% 55%)' }}
         >
-          MODAL FIELD GUIDE
+          Music & garden learning
         </span>
         <span className="text-[8px] font-mono ml-auto mr-1" style={{ color: 'hsl(0 0% 30%)' }}>
           7 MODES • 7 ZONES

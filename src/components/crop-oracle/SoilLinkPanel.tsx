@@ -65,7 +65,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
       >
         <Beaker className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
         <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
-          SOIL PROTOCOL — {zoneName.toUpperCase()} ZONE
+          Get the soil ready
         </span>
         <ChevronDown
           className="w-3 h-3 ml-auto transition-transform"
@@ -89,8 +89,8 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
               {/* Tab Switcher */}
               <div className="flex gap-1 pt-2 mb-3">
                 {[
-                  { id: 'master-mix' as const, label: '5-QUART MASTER MIX', icon: <Beaker className="w-3 h-3" /> },
-                  { id: 'jadam' as const, label: 'JADAM 자연농업', icon: <Leaf className="w-3 h-3" /> },
+                  { id: 'master-mix' as const, label: 'Soil mix amounts', icon: <Beaker className="w-3 h-3" /> },
+                  { id: 'jadam' as const, label: 'JADAM mixtures (grown-ups)', icon: <Leaf className="w-3 h-3" /> },
                 ].map(t => (
                   <button
                     key={t.id}
@@ -149,7 +149,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
                     </div>
                   ))}
                   <p className="text-[8px] font-mono pt-1" style={{ color: 'hsl(0 0% 30%)' }}>
-                    Apply before planting to "tune the instrument" to {frequencyHz}Hz
+                    For grown-ups: check product labels before applying any additive. tbsp means tablespoon; qt means quart. The app's music-based amounts are not a soil test recommendation.
                   </p>
                 </div>
               )}

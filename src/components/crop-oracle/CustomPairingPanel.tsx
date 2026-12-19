@@ -108,7 +108,7 @@ const CustomPairingPanel = ({ zoneColor, zoneName, availableCrops }: CustomPairi
             className="text-xs font-mono tracking-widest"
             style={{ color: zoneColor }}
           >
-            CUSTOM PAIRINGS
+            Choose plant neighbors
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -125,9 +125,11 @@ const CustomPairingPanel = ({ zoneColor, zoneName, availableCrops }: CustomPairi
               color: zoneColor,
               opacity: slots.length >= 13 ? 0.3 : 1,
             }}
-            title="Add slot (max 13)"
+            title="Add plant space (up to 13)"
+            aria-label="Add plant space"
           >
             <Plus className="w-3 h-3" />
+            <span>Add plant space</span>
           </button>
         </div>
       </div>

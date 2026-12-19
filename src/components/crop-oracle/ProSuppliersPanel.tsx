@@ -96,7 +96,7 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
       >
         <Shovel className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
         <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
-          PRO SUPPLIERS & RESOURCES — {zoneName.toUpperCase()}
+          Get supplies with a grown-up
         </span>
         <ChevronDown
           className="w-3 h-3 ml-auto transition-transform"

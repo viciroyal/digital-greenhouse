@@ -142,7 +142,7 @@ const TwoWeekDashboard = () => {
       : 'hsl(140 50% 45%)';
 
   return (
-    <div className="mx-auto max-w-2xl px-4 mt-2">
+    <div className="garden-tool-details mx-auto max-w-2xl px-4 mt-2">
       <div
         className="rounded-xl overflow-hidden"
         style={{
@@ -159,7 +159,7 @@ const TwoWeekDashboard = () => {
           <Calendar className="w-4 h-4" style={{ color: priorityColor }} />
           <div className="flex-1 min-w-0">
             <span className="text-[10px] font-mono tracking-widest block" style={{ color: priorityColor }}>
-              2-WEEK FIELD WINDOW
+              What to do next
             </span>
             <span className="text-[8px] font-mono block mt-0.5" style={{ color: 'hsl(0 0% 40%)' }}>
               {harvestItems.length > 0 && `${harvestItems.length} harvest`}
@@ -177,11 +177,6 @@ const TwoWeekDashboard = () => {
               HARVEST NOW
             </span>
           )}
-          <Link to="/weekly-tasks" className="text-[8px] font-mono px-2 py-0.5 rounded-full hover:opacity-80 transition-opacity"
-            style={{ background: 'hsl(140 30% 12%)', color: 'hsl(140 50% 55%)', border: '1px solid hsl(140 30% 25%)' }}
-            onClick={(e) => e.stopPropagation()}>
-            <ExternalLink className="w-2.5 h-2.5 inline mr-0.5" /> FULL CALENDAR
-          </Link>
           <ChevronDown
             className="w-3.5 h-3.5 transition-transform"
             style={{
@@ -190,6 +185,12 @@ const TwoWeekDashboard = () => {
             }}
           />
         </button>
+        <div className="px-4 pb-3">          <Link to="/weekly-tasks" className="text-[8px] font-mono px-2 py-0.5 rounded-full hover:opacity-80 transition-opacity"
+            style={{ background: 'hsl(140 30% 12%)', color: 'hsl(140 50% 55%)', border: '1px solid hsl(140 30% 25%)' }}
+            onClick={(e) => e.stopPropagation()}>
+            <ExternalLink className="w-2.5 h-2.5 inline mr-0.5" /> See all garden tasks
+          </Link>
+        </div>
 
         <AnimatePresence>
           {open && (

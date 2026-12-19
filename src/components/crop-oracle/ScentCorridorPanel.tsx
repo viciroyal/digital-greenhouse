@@ -145,7 +145,7 @@ const ScentCorridorPanel = ({
       >
         <Shield className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
         <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
-          SCENT CORRIDOR — {zoneName.toUpperCase()} ZONE
+          Plants that help with bugs
         </span>
         <span
           className="text-[8px] font-mono px-1.5 py-0.5 rounded-full ml-auto"

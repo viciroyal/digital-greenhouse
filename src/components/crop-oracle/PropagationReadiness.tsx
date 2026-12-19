@@ -253,9 +253,11 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
 
           return (
             <div key={item.id}>
+              <div className="flex items-center gap-2">
               <button
                 onClick={() => toggle(item.id)}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all"
+                aria-pressed={checked}
+                className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all"
                 style={{
                   background: checked ? `${zoneColor}10` : 'hsl(0 0% 7%)',
                   border: `1px solid ${checked ? `${zoneColor}40` : 'hsl(0 0% 13%)'}`,
@@ -273,6 +275,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
                 >
                   {item.label}
                 </span>
+              </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -286,7 +289,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
                 >
                   {isExpanded ? 'less' : 'tips'}
                 </button>
-              </button>
+              </div>
 
               {isExpanded && (
                 <motion.div

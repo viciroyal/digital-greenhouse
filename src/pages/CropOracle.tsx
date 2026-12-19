@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkles, Save, Check, LogIn, Moon, Search, AlertTriangle, X, Undo2, Droplets, Trash2, ChevronDown, ChevronUp, Thermometer, CloudRain, User, MapPin, Navigation, Printer, Beaker, Calendar, Music, TreePine, Shield, Shuffle, Shovel, Lock, Unlock, Sun, CloudSun, Cloud } from 'lucide-react';
+import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
 import TrapCropBadge from '@/components/crop-oracle/TrapCropBadge';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -44,10 +45,10 @@ const ZONES = [
 /* ─── Environment Options ─── */
 const ENVIRONMENTS = [
   { id: 'pot', label: 'Pot', icon: <Sprout className="w-6 h-6" />, subtitle: 'Container / Small Space', description: 'Compact crops for patios, balconies, and windowsills' },
-  { id: 'raised-bed', label: 'Raised Bed', icon: <Leaf className="w-6 h-6" />, subtitle: 'Backyard / Garden', description: 'Standard guild planting in raised beds' },
+  { id: 'raised-bed', label: 'Garden Box', icon: <Leaf className="w-6 h-6" />, subtitle: 'A box filled with soil', description: 'Grow a small team of plants in your backyard' },
   { id: 'farm', label: 'Farm', icon: <Tractor className="w-6 h-6" />, subtitle: 'Acreage / Row Crops', description: 'High-volume row cropping and field production' },
-  { id: 'high-tunnel', label: 'High Tunnel', icon: <HomeIcon className="w-6 h-6" />, subtitle: 'Protected Culture', description: 'Season extension with climate control' },
-  { id: 'food-forest', label: 'Food Forest', icon: <TreePine className="w-6 h-6" />, subtitle: 'Perennial Polyculture', description: 'Multi-layer perennial food ecosystem with canopy, understory, and ground cover' },
+  { id: 'high-tunnel', label: 'Covered Garden', icon: <HomeIcon className="w-6 h-6" />, subtitle: 'A large garden under a cover', description: 'Ask a grown-up to help manage heat and airflow' },
+  { id: 'food-forest', label: 'Food Forest', icon: <TreePine className="w-6 h-6" />, subtitle: 'Trees, bushes and small plants', description: 'Grow plants of different heights together with a grown-up' },
 ];
 
 /* ─── Chord interval display order ─── */
@@ -1256,7 +1257,7 @@ const CropOracle = () => {
           <div className="relative group">
             <button
               onClick={() => setProMode(!proMode)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] tracking-wider transition-all"
+              className="flex items-center gap-1.5 px-3 min-h-11 rounded-full text-sm font-semibold transition-all"
               style={{
                 background: proMode
                   ? 'linear-gradient(135deg, hsl(270 40% 18%), hsl(270 30% 12%))'
@@ -1266,32 +1267,11 @@ const CropOracle = () => {
                 boxShadow: proMode ? '0 0 12px hsl(270 50% 30% / 0.3)' : 'none',
               }}
             >
-              <span className="text-sm">{proMode ? '🎛️' : '🌱'}</span>
-              {proMode ? 'PRO' : 'AMATEUR'}
+              <span aria-hidden="true" className="text-sm">{proMode ? '🎛️' : '🌱'}</span>
+              {proMode ? 'Simple garden choices' : 'More garden choices'}
             </button>
             <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: '1px solid hsl(270 40% 30%)', color: 'hsl(270 50% 70%)' }}>
-              {proMode ? 'Switch to beginner view' : 'Unlock all 7 voices + tools'}
-            </span>
-          </div>
-
-          <div className="relative group">
-            <button
-              onClick={() => setPlainMode(!plainMode)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] tracking-wider transition-all"
-              style={{
-                background: plainMode
-                  ? 'linear-gradient(135deg, hsl(45 40% 18%), hsl(45 30% 12%))'
-                  : 'hsl(0 0% 10%)',
-                border: `1px solid ${plainMode ? 'hsl(45 50% 40%)' : 'hsl(0 0% 20%)'}`,
-                color: plainMode ? 'hsl(45 60% 75%)' : 'hsl(0 0% 50%)',
-                boxShadow: plainMode ? '0 0 12px hsl(45 50% 30% / 0.3)' : 'none',
-              }}
-            >
-              <span className="text-sm">{plainMode ? '📖' : '🎵'}</span>
-              {plainMode ? 'PLAIN WORDS' : 'MUSIC WORDS'}
-            </button>
-            <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: '1px solid hsl(45 40% 30%)', color: 'hsl(45 50% 70%)' }}>
-              {plainMode ? 'Switch to music words' : 'Switch to plain words'}
+              {proMode ? 'Show a 3-plant plan' : 'Show a 7-plant plan and more growing spaces'}
             </span>
           </div>
 
@@ -1318,9 +1298,21 @@ const CropOracle = () => {
         </div>
       </div>
 
+      <div className="mx-auto max-w-2xl px-4 pt-32 text-foreground">
+        <p className="text-base">Choose your plants. Learn what to do next. Grow with a grown-up.</p>
+        <p className="text-sm mt-2">{proMode ? 'Your full plan has up to 7 plants.' : 'Start small with up to 3 plants.'}</p>
+        <details aria-label="Music word settings" className="mt-2 rounded-xl border border-border bg-card p-3">
+          <summary className="min-h-11 py-2 cursor-pointer font-semibold">Music & garden learning</summary>
+          <p className="text-sm mb-2">Music names are optional. Plain words help you plan your garden.</p>
+          <button className="min-h-11 px-4 rounded-xl border border-border" onClick={() => setPlainMode(!plainMode)}>
+            {plainMode ? 'Show music words' : 'Use plain words'}
+          </button>
+        </details>
+      </div>
+
       {/* ═══ Celestial Banner ═══ */}
       <motion.div
-        className="mx-auto max-w-2xl px-4 pt-14"
+        className="mx-auto max-w-2xl px-4 pt-4"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -1333,9 +1325,9 @@ const CropOracle = () => {
           }}
         >
           {/* Moon Phase — left */}
-          <span className="text-xl">{lunar.phaseEmoji}</span>
+          {!plainMode && <span className="text-xl">{lunar.phaseEmoji}</span>}
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
+            {plainMode ? <p className="text-base text-foreground">Check the weather with a grown-up before planting.</p> : <><div className="flex items-center gap-2 flex-wrap">
               <span className="text-[9px] font-mono px-1.5 py-0.5 rounded" style={{
                 background: 'hsl(40 30% 18% / 0.4)',
                 color: 'hsl(40 50% 65%)',
@@ -1372,7 +1364,7 @@ const CropOracle = () => {
             </div>
             <p className="text-[10px] font-body mt-0.5 truncate" style={{ color: 'hsl(0 0% 45%)' }}>
               {lunar.plantingLabel}
-            </p>
+            </p></>}
           </div>
 
           {/* Weather & Water — right */}
@@ -1447,7 +1439,7 @@ const CropOracle = () => {
             )}
 
             {/* Seasonal Movement */}
-            {lunar.seasonalMovement.active && (
+            {!plainMode && lunar.seasonalMovement.active && (
               <div className="text-[8px] font-mono text-right" style={{ color: 'hsl(270 30% 50%)' }}>
                 <div>{lunar.seasonalMovement.name}</div>
                 <div>{lunar.seasonalMovement.frequencyRange}</div>
@@ -1464,7 +1456,7 @@ const CropOracle = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.15 }}
       >
-        <div
+        {!plainMode && <div
           className="rounded-xl px-3 py-2 flex items-center gap-2 overflow-x-auto"
           style={{
             background: 'hsl(0 0% 5% / 0.8)',
@@ -1515,7 +1507,7 @@ const CropOracle = () => {
               </button>
             );
           })}
-        </div>
+        </div>}
 
         {/* USDA Hardiness Zone Picker */}
         <div
@@ -1709,7 +1701,7 @@ const CropOracle = () => {
                       ? 'hsl(200 70% 70%)'
                       : 'hsl(0 70% 65%)',
                   }}>
-                    {alert.message}
+                    {plainMode ? (alert.type === 'frost' ? 'Cold weather may hurt your plants.' : alert.type === 'heat' ? 'Hot weather may stress your plants.' : 'Stormy weather is coming.') : alert.message}
                   </span>
                 </div>
                 <p className="text-[10px] font-body mt-1 leading-relaxed" style={{
@@ -1717,7 +1709,7 @@ const CropOracle = () => {
                     ? 'hsl(200 40% 60%)'
                     : 'hsl(0 40% 60%)',
                 }}>
-                  {alert.actionNote}
+                  {plainMode ? 'Ask a grown-up to check the forecast and help protect your plants.' : alert.actionNote}
                 </p>
               </div>
             </div>
@@ -1732,7 +1724,7 @@ const CropOracle = () => {
       <div className="h-2" />
 
       {/* Content Area */}
-      <div className="max-w-2xl mx-auto px-4 pb-24">
+      <div className="max-w-2xl mx-auto px-4 pb-36">
         <AnimatePresence mode="wait">
           {/* ═══ STEP 1: Environment ═══ */}
           {step === 1 && (
@@ -1974,6 +1966,7 @@ const CropOracle = () => {
           {step === 3 && selectedZone && (
             <motion.div
               key="step3"
+              className="garden-plan-controls"
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
@@ -2003,7 +1996,7 @@ const CropOracle = () => {
                       }
                       setRecipeSeed(s => s + 1);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-mono tracking-wider transition-all"
+                    className="flex items-center gap-1.5 px-3 min-h-11 rounded-full text-sm font-semibold transition-all"
                     style={{
                       background: `${selectedZone.color}18`,
                       color: selectedZone.color,
@@ -2021,7 +2014,7 @@ const CropOracle = () => {
                     whileTap={{ scale: 0.95 }}
                   >
                     <Shuffle className="w-3 h-3" />
-                    SHUFFLE
+                    {plainMode ? 'Try other plants' : 'SHUFFLE'}
                     {lockedSlots.size > 0 && (
                       <span className="ml-1 text-[8px] opacity-70">({lockedSlots.size} locked)</span>
                     )}
@@ -2051,7 +2044,7 @@ const CropOracle = () => {
                           setManualOverrides(prev => ({ ...prev, ...newOverrides }));
                         }
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider transition-all hover:scale-105"
+                      className="flex items-center gap-1 px-3 min-h-11 rounded-full text-sm transition-all"
                       style={{
                         background: allLocked ? `${selectedZone.color}20` : 'hsl(0 0% 8%)',
                         color: allLocked ? selectedZone.color : 'hsl(0 0% 45%)',
@@ -2060,7 +2053,7 @@ const CropOracle = () => {
                       title={allLocked ? 'Unlock all slots' : 'Lock all slots'}
                     >
                       {allLocked ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
-                      {allLocked ? 'UNLOCK ALL' : 'LOCK ALL'}
+                      {allLocked ? 'Let plants change' : 'Keep all my plants'}
                     </button>
                   );
                 })()}
@@ -2106,7 +2099,7 @@ const CropOracle = () => {
                             setSeasonFilter(s.id);
                             setRecipeSeed(prev => prev + 1);
                           }}
-                          className="px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider transition-all flex items-center gap-1"
+                          className="px-3 min-h-11 rounded-full text-sm transition-all flex items-center gap-1"
                           style={{
                             background: isActive ? `${selectedZone.color}20` : 'hsl(0 0% 8%)',
                             border: `1.5px solid ${isActive ? selectedZone.color : 'hsl(0 0% 18%)'}`,
@@ -2134,7 +2127,7 @@ const CropOracle = () => {
               {/* ═══ Inline Key Changer ═══ */}
               <div className="flex items-center justify-center gap-1.5 mb-4 flex-wrap">
                 <span className="text-[9px] font-mono tracking-widest mr-1" style={{ color: 'hsl(0 0% 35%)' }}>
-                  KEY:
+                  {plainMode ? 'Plant groups:' : 'KEY:'}
                 </span>
                 {ZONES.map(zone => {
                   const isActive = selectedZone.hz === zone.hz;
@@ -2151,12 +2144,12 @@ const CropOracle = () => {
                           setIsSaved(false);
                           setShowStarPicker(false);
                           toast({
-                            title: `🎵 Key changed to ${zone.note} (${zone.hz}Hz)`,
-                            description: `Recipe retuned to ${zone.vibe}.`,
+                            title: plainMode ? `Plant group: ${zone.plainVibe}` : `🎵 Key changed to ${zone.note} (${zone.hz}Hz)`,
+                            description: plainMode ? 'Your garden plan has been updated.' : `Recipe retuned to ${zone.vibe}.`,
                           });
                         }
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-full font-mono text-[10px] tracking-wider transition-all"
+                      className="flex items-center gap-1 px-3 min-h-11 rounded-xl text-sm transition-all"
                       style={{
                         background: isActive
                           ? `${zone.color}20`
@@ -2173,58 +2166,35 @@ const CropOracle = () => {
                           boxShadow: isActive ? `0 0 6px ${zone.color}50` : 'none',
                         }}
                       />
-                      {zone.note}
+                      {plainMode ? zone.plainVibe : zone.note}
                     </button>
                   );
                 })}
-                {/* Tool icons */}
-                <div className="flex items-center gap-1 ml-2">
-                  {[
-                    { id: 'soil' as const, icon: <Beaker className="w-3.5 h-3.5" />, tip: 'Soil Protocol', hint: 'Build your soil mix' },
-                    { id: 'calendar' as const, icon: <Calendar className="w-3.5 h-3.5" />, tip: 'Planting Calendar', hint: 'View planting schedule' },
-                    { id: 'modal' as const, icon: <Music className="w-3.5 h-3.5" />, tip: 'Modal Guide', hint: 'Explore musical modes' },
-                    ...((environment === 'food-forest' || proMode) ? [{ id: 'scent' as const, icon: <Shield className="w-3.5 h-3.5" />, tip: 'Scent Corridor', hint: 'Design pest defense' }] : []),
-                    ...(environment === 'food-forest' ? [{ id: 'hole' as const, icon: <TreePine className="w-3.5 h-3.5" />, tip: 'Hole Protocol', hint: 'Tree planting guide' }] : []),
-                    { id: 'propagation' as const, icon: <Sprout className="w-3.5 h-3.5" />, tip: 'Seed Starting', hint: 'Start from seed' },
-                    { id: 'pairing' as const, icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="15" r="2"/><path d="M9 15l6-6"/></svg>, tip: 'Custom Pairings', hint: 'Build custom combos' },
-                    ...(proMode ? [{ id: 'suppliers' as const, icon: <Shovel className="w-3.5 h-3.5" />, tip: 'Pro Suppliers', hint: 'Find seed sources' }] : []),
-                  ].map(tool => {
-                    const isActive = activeToolPanel === tool.id;
-                    return (
-                      <div key={tool.id} className="relative group">
-                        <motion.button
-                          onClick={() => setActiveToolPanel(isActive ? null : tool.id)}
-                          className="p-1.5 rounded-lg transition-all"
-                          style={{
-                            background: isActive ? `${selectedZone.color}20` : 'hsl(0 0% 8%)',
-                            border: `1.5px solid ${isActive ? selectedZone.color : 'hsl(0 0% 15%)'}`,
-                            color: isActive ? selectedZone.color : 'hsl(0 0% 40%)',
-                          }}
-                          animate={isActive ? {
-                            boxShadow: [
-                              `0 0 8px ${selectedZone.color}20`,
-                              `0 0 18px ${selectedZone.color}40`,
-                              `0 0 8px ${selectedZone.color}20`,
-                            ],
-                          } : { boxShadow: 'none' }}
-                          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                          whileHover={{ scale: 1.15, boxShadow: `0 0 12px ${selectedZone.color}30` }}
-                        >
-                          {tool.icon}
-                        </motion.button>
-                        {/* Tooltip with hint */}
-                        <span
-                          className="absolute -bottom-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[7px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50"
-                          style={{ background: 'hsl(0 0% 6% / 0.95)', border: `1px solid ${selectedZone.color}30`, color: selectedZone.color }}
-                        >
-                          {tool.hint}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
               </div>
-
+              <h3 className="text-xl font-bubble text-foreground mb-2">What would you like to do?</h3>
+              <p className="text-base text-foreground mb-4">Choose a tool. Follow a few simple steps.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                {([
+                  { id: 'soil' as const, icon: '🪴' },
+                  { id: 'calendar' as const, icon: '📅' },
+                  { id: 'propagation' as const, icon: '🌱' },
+                  { id: 'pairing' as const, icon: '🌿' },
+                  ...((environment === 'food-forest' || proMode) ? [{ id: 'scent' as const, icon: '🐞' }] : []),
+                  ...(environment === 'food-forest' ? [{ id: 'hole' as const, icon: '🌳' }] : []),
+                  ...(proMode ? [{ id: 'suppliers' as const, icon: '🛒' }] : []),
+                  { id: 'modal' as const, icon: '🎵' },
+                ]).map(tool => (
+                  <button key={tool.id} aria-pressed={activeToolPanel === tool.id}
+                    onClick={() => setActiveToolPanel(activeToolPanel === tool.id ? null : tool.id)}
+                    className="min-h-20 p-4 flex gap-3 text-left rounded-xl border border-border bg-card text-foreground"
+                    style={{ outline: activeToolPanel === tool.id ? `2px solid ${selectedZone.color}` : undefined }}>
+                    <span aria-hidden="true" className="text-2xl">{tool.icon}</span>
+                    <span><span className="block text-base font-semibold">{GARDEN_TOOL_LESSONS[tool.id].title}</span>
+                    <span className="block text-sm mt-1">{GARDEN_TOOL_LESSONS[tool.id].hint}</span></span>
+                  </button>
+                ))}
+              </div>
+              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} onClose={() => setActiveToolPanel(null)}>
               {/* ═══ Inline Tool Panels ═══ */}
               <AnimatePresence mode="wait">
                 {activeToolPanel === 'soil' && (
@@ -2352,6 +2322,7 @@ const CropOracle = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </GardenToolLesson>}
 
               {<motion.div
                 className="mb-4"
@@ -2696,22 +2667,24 @@ const CropOracle = () => {
                   <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'hsl(40 80% 55%)' }} />
                   <div className="flex-1">
                     <p className="text-xs font-mono font-bold mb-1" style={{ color: 'hsl(40 80% 55%)' }}>
-                      SEASONAL ADVISORY
+                      Check the planting season
                     </p>
                     <p className="text-xs font-body" style={{ color: 'hsl(40 50% 65%)' }}>
                       {seasonalGate}
                     </p>
+                    <p className="text-base mt-2">Ask a grown-up if it is a good time to plant.</p>
+                    <details><summary className="min-h-11 py-3 cursor-pointer">For grown-ups — season override</summary>
                     <button
                       onClick={() => setSeasonalOverride(true)}
-                      className="mt-2 text-[10px] font-mono px-3 py-1 rounded"
+                      className="mt-2 min-h-11 text-sm px-3 py-2 rounded"
                       style={{
                         background: 'hsl(40 60% 30% / 0.2)',
                         color: 'hsl(40 60% 60%)',
                         border: '1px solid hsl(40 60% 40% / 0.3)',
                       }}
                     >
-                      PROCEED ANYWAY →
-                    </button>
+                      Continue after checking the season →
+                    </button></details>
                   </div>
                 </motion.div>
               )}
@@ -2839,7 +2812,7 @@ const CropOracle = () => {
                 })()}
 
                 {/* Modal Signature Badge — expandable */}
-                {modalSignature && (
+                {!plainMode && modalSignature && (
                   <div
                     className="cursor-pointer select-none"
                     onClick={() => setModalInfoOpen(prev => !prev)}
@@ -3041,7 +3014,7 @@ const CropOracle = () => {
                       slot.crop.hardiness_zone_min != null && slot.crop.hardiness_zone_max != null &&
                       !cropFitsZone(slot.crop.hardiness_zone_min, slot.crop.hardiness_zone_max, hardinessZone));
                     return (
-                      <motion.button
+                      <motion.div
                         key={slot.key}
                         className="px-5 py-4 flex items-center gap-4 w-full text-left transition-all"
                         style={{
@@ -3057,14 +3030,6 @@ const CropOracle = () => {
                               : 'none',
                           outlineOffset: '-2px',
                           borderRadius: (swapSlotIndex === i || outsideZone) ? '8px' : '0',
-                        }}
-                        onClick={() => {
-                          if (swapSlotIndex === i) {
-                            setSwapSlotIndex(null);
-                          } else {
-                            setSwapSlotIndex(i);
-                            setSearchQuery('');
-                          }
                         }}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -3323,6 +3288,10 @@ const CropOracle = () => {
                               No match in registry
                             </p>
                           )}
+                          <button className="min-h-11 px-3 py-2 mt-2 rounded-xl border border-border text-sm text-foreground"
+                            onClick={() => { setSwapSlotIndex(swapSlotIndex === i ? null : i); setSearchQuery(''); }}>
+                            {swapSlotIndex === i ? 'Cancel plant change' : 'Change this plant'}
+                          </button>
                           {!proMode && (environment === 'food-forest' ? FOOD_FOREST_LAYERS[slot.key]?.hint : slot.hint) && (
                             <p className="text-[10px] mt-1 leading-snug" style={{ color: 'hsl(40 30% 50% / 0.6)' }}>
                               💡 {environment === 'food-forest' && FOOD_FOREST_LAYERS[slot.key] ? FOOD_FOREST_LAYERS[slot.key].hint : slot.hint}
@@ -3351,7 +3320,7 @@ const CropOracle = () => {
                               setIsSaved(false);
                               toast({ title: `${slot.label} restored`, description: previousCrop ? `Reverted to ${previousCrop.common_name || previousCrop.name}` : 'Reverted to auto-selected crop.' });
                             }}
-                            className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-110"
+                            className="min-w-11 min-h-11 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-110"
                             style={{
                               background: 'hsl(0 0% 12%)',
                               border: '1px solid hsl(0 0% 20%)',
@@ -3386,12 +3355,13 @@ const CropOracle = () => {
                                 return next;
                               });
                             }}
-                            className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-110"
+                            className="min-w-11 min-h-11 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-110"
                             style={{
                               background: lockedSlots.has(i) ? `${selectedZone.color}20` : 'hsl(0 0% 12%)',
                               border: `1px solid ${lockedSlots.has(i) ? `${selectedZone.color}50` : 'hsl(0 0% 20%)'}`,
                             }}
-                            title={lockedSlots.has(i) ? 'Unlock — this slot will shuffle' : 'Lock — keep this crop during shuffle'}
+                            aria-label={`${lockedSlots.has(i) ? 'Let this plant change' : 'Keep this plant'}: ${slot.crop.common_name || slot.crop.name}`}
+                            title={lockedSlots.has(i) ? 'Let this plant change' : 'Keep this plant'}
                           >
                             {lockedSlots.has(i) ? (
                               <Lock className="w-3 h-3" style={{ color: selectedZone.color }} />
@@ -3400,12 +3370,12 @@ const CropOracle = () => {
                             )}
                           </button>
                         )}
-                        {slot.crop && !manualOverrides[i] && !lockedSlots.has(i) && (
+                        {!plainMode && slot.crop && !manualOverrides[i] && !lockedSlots.has(i) && (
                           <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>
                             {slot.crop.frequency_hz}Hz
                           </span>
                         )}
-                      </motion.button>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -3678,7 +3648,7 @@ const CropOracle = () => {
                     ) : (
                       <Save className="w-4 h-4" />
                     )}
-                    {isSaving ? 'SAVING...' : isSaved ? 'RECIPE SAVED' : 'SAVE MY RECIPE'}
+                    {isSaving ? 'SAVING...' : isSaved ? 'Garden plan saved' : 'Save my garden plan'}
                   </motion.button>
                 ) : (
                   <button
@@ -3691,11 +3661,12 @@ const CropOracle = () => {
                     }}
                   >
                     <LogIn className="w-4 h-4" />
-                    SIGN IN TO SAVE RECIPE
+                    Sign in to save my plan
                   </button>
                 )}
               </motion.div>
 
+              <details className="mt-4 rounded-xl border border-border p-4 text-foreground"><summary className="min-h-11 py-2 font-semibold cursor-pointer">For grown-ups — print my plan</summary>
               {/* Print Button */}
               <motion.div
                 className="mt-6 print-section"
@@ -3713,10 +3684,11 @@ const CropOracle = () => {
                   }}
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  PRINT RECIPE CARD
+                  Print my garden plan
                 </button>
               </motion.div>
 
+              </details>
               {/* Navigation */}
               <div className="flex items-center justify-between mt-8">
                 <button
@@ -3724,7 +3696,7 @@ const CropOracle = () => {
                   className="flex items-center gap-2 text-xs font-mono"
                   style={{ color: 'hsl(0 0% 40%)' }}
                 >
-                  <ArrowLeft className="w-3 h-3" /> CHANGE VIBE
+                  <ArrowLeft className="w-3 h-3" /> Change plant groups
                 </button>
                 <button
                   onClick={() => { setStep(1); setEnvironment(null); setSelectedZone(null); }}

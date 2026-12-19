@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Calendar } from 'lucide-react';
 import { MasterCrop } from '@/hooks/useMasterCrops';
+import { getZoneAwarePlantingWindows } from '@/lib/frostDates';
 
 interface PlantingCalendarProps {
   crops: (MasterCrop | null)[];
@@ -84,7 +85,7 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
       >
         <Calendar className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
         <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
-          PLANTING CALENDAR
+          When to plant
         </span>
         {hardinessZone && (
           <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{
@@ -113,6 +114,21 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
             className="overflow-hidden"
           >
             <div className="px-3 pb-3" style={{ borderTop: '1px solid hsl(0 0% 10%)' }}>
+              <p className="text-base py-3 text-foreground">These months are estimates. Ask a grown-up to check your planting date and read the seed packet with you.</p>
+              <div className="space-y-3">
+                {rows.map(row => (
+                  <article key={row.name} className="rounded-xl border border-border p-3 text-foreground">
+                    <h4 className="font-semibold text-base">{row.name}</h4>
+                    <p className="text-sm mt-1">Planting months: {row.seasons.length ? (hardinessZone ? getZoneAwarePlantingWindows(row.seasons, hardinessZone).map(w => `${w.season}: ${w.window}`).join(' · ') : row.seasons.join(', ')) : 'Not listed — check the seed packet.'}</p>
+                    <p className="text-sm mt-2">{row.propagation === 'direct_sow' ? 'Plant seeds outside in the soil.' : row.propagation === 'transplant' ? 'Start seeds indoors, then move the small plants outside when they are ready.' : 'You may plant seeds outside or start them indoors. Check the packet for this plant.'}</p>
+                    {row.harvestDays ? <p className="text-sm mt-2">About {row.harvestDays} days to harvest. Weather and growing conditions can change this.</p> : null}
+                  </article>
+                ))}
+              </div>
+              <details className="mt-4">
+                <summary className="min-h-11 py-3 cursor-pointer font-semibold text-foreground">More details — estimated season calendar</summary>
+                <p className="text-sm text-foreground mb-2">This chart uses general season estimates, not local frost dates. Scroll sideways to see every month.</p>
+                <div className="overflow-x-auto"><div className="min-w-[760px]">
               {/* Month header row */}
               <div className="grid gap-px pt-2 pb-1" style={{ gridTemplateColumns: '90px repeat(12, 1fr)' }}>
                 <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>CROP</span>
@@ -215,6 +231,8 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
                   <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>NOW</span>
                 </div>
               </div>
+                </div></div>
+              </details>
             </div>
           </motion.div>
         )}

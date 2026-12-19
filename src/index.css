@@ -4,6 +4,40 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .garden-tool-details {
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .garden-tool-details :is(p, span, li, label, button, a, input) {
+    font-size: max(0.875rem, 1em);
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+  .garden-tool-details :is(button, input, a, summary) {
+    min-height: 44px;
+  }
+  .garden-tool-details :is(p, span, li, label)[style] {
+    color: hsl(var(--foreground)) !important;
+  }
+  .garden-tool-details :is(.truncate) {
+    white-space: normal;
+    overflow: visible;
+  }
+  .garden-tool-details .flex {
+    flex-wrap: wrap;
+  }
+  .garden-plan-controls > div > button,
+  .garden-plan-controls > div > div > button {
+    min-height: 44px;
+  }
+  .garden-plan-controls button {
+    scroll-margin-top: 150px;
+    scroll-margin-bottom: 140px;
+  }
+}
+
 /* PHARMBOI - The Rooted Mosaic Design System
    Organic, Cosmic, Psychedelic
    All colors in HSL

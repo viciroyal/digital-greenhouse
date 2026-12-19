@@ -241,7 +241,7 @@ const PropagationPanel = ({ zoneColor, zoneName, environment, hardinessZone }: P
       >
         <Sprout className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
         <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
-          SEED STARTING & PROPAGATION — {zoneName.toUpperCase()}
+          Start my seeds
         </span>
         <ChevronDown
           className="w-3 h-3 ml-auto transition-transform"

@@ -171,7 +171,7 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
       <div className="flex items-center gap-2 mb-1">
         <TreePine className="w-3.5 h-3.5" style={{ color: 'hsl(120 35% 45%)' }} />
         <span className="text-[9px] font-mono tracking-widest" style={{ color: 'hsl(120 30% 50%)' }}>
-          FOOD FOREST — HOLE PROTOCOL
+          Plant a tree with a grown-up
         </span>
       </div>
 

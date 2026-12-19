@@ -166,13 +166,13 @@ const UserGuide = () => {
           <p><strong>Step 1: Pick Your Environment</strong></p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Pot</strong> — For small containers on a patio or balcony</li>
-            <li><strong>Raised Bed</strong> — Standard backyard garden boxes</li>
-            <li><strong>Farm</strong> — Big fields with rows of crops (Pro Mode)</li>
-            <li><strong>High Tunnel</strong> — A covered greenhouse structure (Pro Mode)</li>
-            <li><strong>Food Forest</strong> — A multi-layer perennial ecosystem with fruit trees, berry bushes, and ground cover (Pro Mode)</li>
+            <li><strong>Garden Box</strong> — A box filled with soil</li>
+            <li><strong>Farm</strong> — Big fields with rows of crops (More garden choices)</li>
+            <li><strong>Covered Garden</strong> — A large garden under a cover (More garden choices)</li>
+            <li><strong>Food Forest</strong> — A multi-layer perennial ecosystem with fruit trees, berry bushes, and ground cover (More garden choices)</li>
           </ul>
-          <p><strong>Step 2: Pick Your Frequency (Key)</strong></p>
-          <p>Choose a musical key (C through B). Each key maps to a frequency zone:</p>
+          <p><strong>Step 2: Pick what you want to grow</strong></p>
+          <p>Choose one or more plant groups, such as Root Crops or Salad Crops. The music names below are optional:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>🔴 <strong>C = 396Hz (Foundation)</strong> — Root vegetables, grounding</li>
             <li>🟠 <strong>D = 417Hz (Flow)</strong> — Water-loving vines</li>
@@ -190,18 +190,35 @@ const UserGuide = () => {
             <li>⚓ <strong>The Stabilizer</strong> — Feeds the soil</li>
             <li>🦋 <strong>The Signal</strong> — Attracts bees and butterflies</li>
           </ul>
-          <p>You can <strong>lock</strong> any crop slot by clicking the 🔒 icon next to it. Locked crops stay put when you shuffle! Use <strong>LOCK ALL</strong> / <strong>UNLOCK ALL</strong> to manage all slots at once.</p>
+          <p>Tap the lock next to a plant to keep it when you try other plants. Use <strong>Keep all my plants</strong> or <strong>Let plants change</strong> for the whole plan.</p>
         </Section>
 
-        <Section title="Pro Mode (13th Chord)" emoji="🎹">
-          <p>Toggle <strong>"Pro Mode"</strong> to unlock extra slots in your recipe:</p>
+        <Section title="Practical garden tools" emoji="🧰">
+          <p>In your garden plan, find <strong>What would you like to do?</strong> Tap a big tool button and follow its short steps.</p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
+            <li><strong>When to plant</strong> — see each plant's estimated planting months. Check the seed packet and local weather with a grown-up.</li>
+            <li><strong>Start my seeds</strong> — find a pot, read the packet, and label your seeds.</li>
+            <li><strong>Choose plant neighbors</strong> — explore plants together and check their spacing.</li>
+            <li><strong>Plants that help with bugs</strong> — learn about helper plants. They cannot stop every pest.</li>
+            <li><strong>Plant a tree with a grown-up</strong> — let an adult check the digging area and measure the hole.</li>
+            <li><strong>Get supplies with a grown-up</strong> — make a shopping list together.</li>
+          </ul>
+          <p>Tap <strong>Back to my garden plan</strong> to close a tool. Soil amounts, mixtures, shopping links and tree measurements stay under <strong>For grown-ups — more details</strong>.</p>
+          <p>Use <strong>Change this plant</strong> to pick another plant, or the lock button to <strong>Keep this plant</strong>. <strong>Try other plants</strong> changes plants you have not kept.</p>
+          <p>Music words are optional under <strong>Music &amp; garden learning</strong>. A grown-up can print your plan below the plant list.</p>
+          <p>Always ask a grown-up about digging, soil additives, medicinal plants and mushrooms. Never taste an unknown plant or mushroom.</p>
+        </Section>
+
+        <Section title="More garden choices" emoji="🎹">
+          <p>Tap <strong>More garden choices</strong> for a plan with up to seven plants:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>🥔 <strong>The Underground</strong> — Root veggies beneath the surface</li>
             <li>🍄 <strong>The Sentinel</strong> — Fungi building underground networks</li>
             <li>🌻 <strong>The Aerial</strong> — Tall plants providing shade above</li>
           </ul>
-          <p>Pro Mode gives you a complete 7-layer garden — like a jazz chord with all the notes!</p>
-          <p>Pro Mode also unlocks the <strong>Farm</strong>, <strong>High Tunnel</strong>, and <strong>Food Forest</strong> environments.</p>
+          <p>Tap <strong>Simple garden choices</strong> to return to a smaller three-plant plan.</p>
+          <p>More garden choices also shows <strong>Farm</strong>, <strong>Covered Garden</strong>, and <strong>Food Forest</strong>. Ask a grown-up to help with these bigger spaces.</p>
         </Section>
 
         <Section title="Food Forest Mode" emoji="🌳">
