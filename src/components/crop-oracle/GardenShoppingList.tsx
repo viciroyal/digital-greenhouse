@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { seedNotice, type BedEstimate } from './bedEstimate';
 
 const SUPPLIES = {
   propagation: [
@@ -20,10 +21,12 @@ const SUPPLIES = {
   ],
 } as const;
 
-export default function GardenShoppingList({ tool }: { tool: keyof typeof SUPPLIES }) {
+export default function GardenShoppingList({ tool, estimate }: { tool: keyof typeof SUPPLIES; estimate?: BedEstimate }) {
   const [ready, setReady] = useState<string[]>([]);
   const items = SUPPLIES[tool];
   const title = tool === 'propagation' ? 'My seed shopping list' : 'My tree shopping list';
+  const quantityKey = estimate ? JSON.stringify(estimate.rows.map(row => [row.plant.id, row.start, row.seeds, row.spots])) : '';
+  useEffect(() => { setReady(current => current.filter(id => id !== 'seeds')); }, [quantityKey]);
 
   return (
     <section aria-label={title} className="my-5 rounded-2xl border border-border bg-background p-4 sm:p-5 text-foreground">
@@ -42,7 +45,10 @@ export default function GardenShoppingList({ tool }: { tool: keyof typeof SUPPLI
               <div className="min-w-0 flex-1 text-base leading-relaxed">
                 <label htmlFor={`${tool}-supply-${item.id}`} className="flex min-h-11 items-center cursor-pointer font-semibold">{item.name}</label>
                 <div id={`${tool}-supply-help-${item.id}`}>
-                  <p className="mt-1"><strong>How much:</strong> {item.amount}</p>
+                  <p className="mt-1"><strong>How much:</strong> {item.id === 'seeds' && estimate
+                    ? estimate.seedsComplete ? `Plan for ${estimate.seedsTotal} seeds for this bed. Check seeds per packet before buying.` : 'Choose your bed size, check spacing, and choose how to start each plant above.'
+                    : item.amount}</p>
+                  {item.id === 'seeds' && estimate && <ul className="mt-2 space-y-1">{estimate.rows.filter(row => row.seeds !== null).map(row => <li key={row.plant.id}>{row.plant.common_name || row.plant.name}: plan for {row.seeds} seeds.</li>)}</ul>}
                   <p className="mt-1">{item.help}</p>
                 </div>
               </div>
@@ -59,7 +65,7 @@ export default function GardenShoppingList({ tool }: { tool: keyof typeof SUPPLI
           <li>Follow the packet for how many seeds to sow. Some seeds will not sprout. A grown-up can help plan extras and remove extra seedlings later.</li>
           <li>Check how many seeds a packet holds before buying. Trees and some garden plants start as small plants, slips, or cloves — not seeds.</li>
         </ol>
-        <p className="mt-3 text-sm leading-relaxed">Example only: a 4 × 4-foot bed with 12-inch plant and row spacing can fit about 16 plants in a grid, starting 6 inches from each edge, if the whole bed is used for that plant. That does not always mean 16 seeds. Your garden plan shows plant spacing; it does not yet count planting spots from bed size.</p>
+        <p className="mt-3 text-sm leading-relaxed">{seedNotice} The bed calculator uses equal strips and the plan’s spacing. Check packet row spacing with a grown-up; it may need more room.</p>
       </details>}
       <div className="mt-4 rounded-xl bg-secondary p-3 text-base leading-relaxed">
         <h5 className="font-semibold">My helping job</h5>

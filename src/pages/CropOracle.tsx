@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkles, Save, Check, LogIn, Moon, Search, AlertTriangle, X, Undo2, Droplets, Trash2, ChevronDown, ChevronUp, Thermometer, CloudRain, User, MapPin, Navigation, Printer, Beaker, Calendar, Music, TreePine, Shield, Shuffle, Shovel, Lock, Unlock, Sun, CloudSun, Cloud } from 'lucide-react';
 import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
 import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChecklist';
+import { emptyBed, estimateBed, reconcileBed } from '@/components/crop-oracle/bedEstimate';
 import PageHeader from '@/components/layout/PageHeader';
 import { PLAN_SECTIONS, jumpTo } from '@/components/crop-oracle/planSections';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
@@ -295,6 +296,8 @@ const CropOracle = () => {
   const [modalInfoOpen, setModalInfoOpen] = useState(false);
   const [activeToolPanel, setActiveToolPanel] = useState<'soil' | 'calendar' | 'modal' | 'scent' | 'propagation' | 'suppliers' | 'hole' | 'pairing' | null>(null);
   const [recipeSeed, setRecipeSeed] = useState(0);
+  const [bedSettings, setBedSettings] = useState(emptyBed);
+  useEffect(() => { if (step !== 3) setBedSettings(emptyBed()); }, [step, environment, selectedZone]);
   // Track previously-used crop families per slot (last 2 shuffles) to ensure diversity
   const prevSlotFamilies = useRef<Record<string, string[][]>>({});
   const [showSeasonalCompanions, setShowSeasonalCompanions] = useState(false);
@@ -1131,6 +1134,14 @@ const CropOracle = () => {
     }
     return warnings;
   }, [chordCard]);
+
+  // Match the plan card rendering: only the first three slots in Simple choices.
+  const bedPlants = useMemo(() => (proMode ? chordCard : chordCard.slice(0, 3))
+    .flatMap(slot => slot.crop ? [slot.crop] : []), [chordCard, proMode]);
+  const currentBed = useMemo(() => reconcileBed(bedSettings, bedPlants), [bedSettings, bedPlants]);
+  useEffect(() => { setBedSettings(current => reconcileBed(current, bedPlants)); }, [bedPlants]);
+  const bedEstimate = useMemo(() => estimateBed(currentBed, bedPlants), [currentBed, bedPlants]);
+  const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate };
 
   /* ─── Modal Signature: derive musical mode from filled intervals ─── */
   const modalSignature = useMemo(() => {
@@ -3492,7 +3503,7 @@ const CropOracle = () => {
               </motion.div>
 
               <section id="plan-before" className="page-section">
-                <BeforePlantingChecklist />
+                <BeforePlantingChecklist bed={bedProps} />
               </section>
 
               <section id="plan-tools" className="page-section" aria-label="Garden tools">
@@ -3518,7 +3529,7 @@ const CropOracle = () => {
                   </button>
                 ))}
               </div>}
-              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} onClose={() => { setActiveToolPanel(null); jumpTo('plan-tools'); }}>
+              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} bed={bedProps} onClose={() => { setActiveToolPanel(null); jumpTo('plan-tools'); }}>
               {/* ═══ Inline Tool Panels ═══ */}
               <AnimatePresence mode="wait">
                 {activeToolPanel === 'soil' && (

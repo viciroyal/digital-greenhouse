@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import GardenShoppingList from './GardenShoppingList';
+import BedSizeCalculator, { type BedCalculatorProps } from './BedSizeCalculator';
 
 export const GARDEN_TOOL_LESSONS = {
   soil: { title: 'Get the soil ready', hint: 'Find out what your plants need to grow in.', steps: ['Find a pot or garden space with a grown-up.', 'Ask them to help choose soil for your plants.', 'Let a grown-up measure and mix any soil additives.'], adult: true },
@@ -14,7 +15,7 @@ export const GARDEN_TOOL_LESSONS = {
 
 export type GardenToolId = keyof typeof GARDEN_TOOL_LESSONS;
 
-export default function GardenToolLesson({ tool, onClose, children }: { tool: GardenToolId; onClose: () => void; children: ReactNode }) {
+export default function GardenToolLesson({ tool, onClose, children, bed }: { tool: GardenToolId; onClose: () => void; children: ReactNode; bed?: BedCalculatorProps }) {
   const lesson = GARDEN_TOOL_LESSONS[tool];
   return (
     <section aria-label={`${lesson.title} lesson`} className="garden-tool-lesson rounded-2xl border border-border bg-card p-4 sm:p-6 my-4 text-foreground">
@@ -25,7 +26,8 @@ export default function GardenToolLesson({ tool, onClose, children }: { tool: Ga
         {lesson.steps.map(step => <li key={step}>{step}</li>)}
       </ol>
       <p className="my-4 rounded-xl bg-secondary p-3 text-sm leading-relaxed">{tool === 'pairing' ? 'Ask a grown-up to check sunlight, water, and room to grow before planting.' : tool === 'calendar' ? 'Check the seed packet and local weather with a grown-up before planting.' : tool === 'scent' ? 'Ask a grown-up before touching or tasting a plant. Watch insects without touching them.' : tool === 'propagation' ? 'Ask a grown-up before touching seeds or soil. Never eat planting seeds. Wash your hands after gardening.' : tool === 'hole' ? 'A grown-up must check underground pipes and wires before digging. Stay away from the shovel. Wash your hands after gardening.' : 'Grown-up help needed for digging, soil additives, mixtures and purchases. Never taste an unknown plant or mushroom.'}</p>
-      {(tool === 'propagation' || tool === 'hole') && <GardenShoppingList key={tool} tool={tool} />}
+      {tool === 'propagation' && bed && <BedSizeCalculator {...bed} />}
+      {(tool === 'propagation' || tool === 'hole') && <GardenShoppingList key={tool} tool={tool} estimate={tool === 'propagation' ? bed?.estimate : undefined} />}
       {lesson.adult ? (
         <details className="mt-4">
           <summary className="min-h-11 py-3 cursor-pointer font-semibold">{tool === 'modal' ? 'More details — music names' : 'For grown-ups — more details'}</summary>

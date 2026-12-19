@@ -1,4 +1,6 @@
 # Current work
+- [x] Add shared bed-size picker, equal-strip plant estimates, and seed-shopping quantities.
+- [x] Test estimate rules and shared state (200 checks passed); walk through phone and desktop; update Help.
 - [x] Explain how bed spacing, planting spots, and seed-packet directions determine seed quantities.
 - [x] Give seed and tree tools visible child-friendly shopping checklists and practical child jobs.
 - [x] Check ticking, completion, reset, and phone/desktop layouts; run garden tests (181 passed).

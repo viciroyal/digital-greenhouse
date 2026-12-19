@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import BedSizeCalculator, { type BedCalculatorProps } from './BedSizeCalculator';
 
 const JOBS = [
   { id: 'time', icon: '📅', title: 'Check when to plant', help: 'Read the seed packet and check the weather with a grown-up.' },
@@ -9,13 +10,14 @@ const JOBS = [
   { id: 'water', icon: '💧', title: 'Get water and plant labels ready', help: 'Find a small watering can. Write each plant name on a label.' },
 ] as const;
 
-export default function BeforePlantingChecklist() {
+export default function BeforePlantingChecklist({ bed }: { bed?: BedCalculatorProps }) {
   const [done, setDone] = useState<string[]>([]);
   const allDone = done.length === JOBS.length;
 
   return (
     <section aria-labelledby="before-planting-title" className="my-6 rounded-2xl border border-border bg-card p-4 sm:p-6 text-foreground">
       <h3 id="before-planting-title" className="text-xl sm:text-2xl font-bubble">Before I plant</h3>
+      {bed && <BedSizeCalculator {...bed} />}
       <p className="mt-2 text-base leading-relaxed">Do one job at a time. Tap the box when you finish. A grown-up can help!</p>
       <p role="status" className="my-3 text-base font-semibold" aria-live="polite">
         {done.length} of {JOBS.length} jobs done

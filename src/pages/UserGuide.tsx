@@ -196,7 +196,7 @@ const UserGuide = () => {
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
             <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. ‘When it may be ready’ is an estimate.</li>
-            <li><strong>Start my seeds</strong> — find a pot, read the packet, and label your seeds.</li>
+            <li><strong>Start my seeds</strong> — choose your bed size, check how many plants fit, and tick your seed shopping list. The same bed settings appear in Before planting.</li>
             <li><strong>Choose plant neighbors</strong> — tap Choose a plant, search by name, and read the neighbor notes together. Use Change plant or Remove plant to edit your practice list. It does not change your garden plan.</li>
             <li><strong>Plants that help with bugs</strong> — learn about helper plants. They cannot stop every pest.</li>
             <li><strong>Plant a tree with a grown-up</strong> — let an adult check the digging area and measure the hole.</li>
@@ -204,6 +204,7 @@ const UserGuide = () => {
           </ul>
           <p>Use <strong>Move up</strong> and <strong>Move down</strong> to order your practice plant spaces. A grown-up should check sunlight, water, and room to grow. Tap <strong>Back to my garden plan</strong> to close a tool. Soil amounts, mixtures, shopping links and tree measurements stay under <strong>For grown-ups — more details</strong>.</p>
           <p>Use <strong>Change this plant</strong> to pick another plant, or the lock button to <strong>Keep this plant</strong>. <strong>Try other plants</strong> changes plants you have not kept.</p>
+          <p>In <strong>Before planting</strong>, choose <strong>My garden bed size</strong> and the plant types for this bed. Each type gets an equal strip; several plants can fit in each strip. Choose <strong>Seeds</strong> or <strong>Small plants / other starts</strong> for each type. The seed estimate counts one seed per planting spot, with no automatic extras. Check the packet’s spacing and seeds per packet with a grown-up before buying. Bed settings are not saved on reload or in saved plans.</p>
           <p>Choose your main plant to start a plan around it. Where do you live? asks a grown-up to help check your growing zone. Music words are optional under <strong>Music &amp; garden learning</strong>. A grown-up can print your plan below the plant list.</p>
           <p>Always ask a grown-up about digging, soil additives, medicinal plants and mushrooms. Never taste an unknown plant or mushroom.</p>
         </Section>
