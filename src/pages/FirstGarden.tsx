@@ -206,6 +206,9 @@ const FirstGarden = () => {
     return pickRecipe(zonedCrops, space, sun, goals);
   }, [zonedCrops, space, sun, goals]);
 
+  // Carries these exact picks into the studio, where they are sorted into beds or pots.
+  const planPlaces = () => navigate('/crop-oracle', { state: { fromFirstGarden: true, cropIds: recipe.map(crop => crop.id), space, sun, hardinessZone, hardinessSubZone, selectedState } });
+
   const handleNext = () => {
     if (step < 4) setStep(s => s + 1);
   };
@@ -577,7 +580,7 @@ const FirstGarden = () => {
                 </p>
               </motion.div>
 
-              {!isLoading && <div className="scene-topic-grid no-print">{recipe.map((crop, index) => <button key={crop.id} className="scene-button min-h-20 justify-start text-left" onClick={() => { setResultPlant(crop.id); setResultTask('plant'); }}>{index + 1}. {crop.common_name || crop.name}</button>)}<button className="scene-button" onClick={() => setResultTask('more')}>More and print</button></div>}
+              {!isLoading && <div className="scene-topic-grid no-print">{recipe.map((crop, index) => <button key={crop.id} className="scene-button min-h-20 justify-start text-left" onClick={() => { setResultPlant(crop.id); setResultTask('plant'); }}>{index + 1}. {crop.common_name || crop.name}</button>)}{recipe.length > 0 && <button className="scene-button scene-primary" onClick={planPlaces}>Plan where these go</button>}<button className="scene-button" onClick={() => setResultTask('more')}>More and print</button></div>}
               <TaskDialog open={!!resultTask} printing={printing} title={resultTask === 'more' ? 'More garden choices' : recipe.find(c => c.id === resultPlant)?.common_name || recipe.find(c => c.id === resultPlant)?.name || 'My garden plants'} onClose={() => setResultTask(null)}>
               <div hidden={!printing && resultTask !== 'plant'}>
               {isLoading ? (
@@ -722,7 +725,7 @@ const FirstGarden = () => {
               >
                 <p className="text-lg font-bold mb-1" style={{ color: 'hsl(45 60% 65%)' }}>For grown-ups</p>
                 <p className="text-base mb-4" style={{ color: 'hsl(45 40% 70%)' }}>
-                  Print this plan, or open more tools for bigger gardens and soil help.
+                  Print this plan, or sort these plants into beds or pots and see where each one goes.
                 </p>
                 <div className="flex flex-wrap gap-3 justify-center print:hidden">
                   <motion.button
@@ -736,7 +739,7 @@ const FirstGarden = () => {
                     Print Plan
                   </motion.button>
                   <motion.button
-                    onClick={() => navigate('/crop-oracle')}
+                    onClick={() => planPlaces()}
                     className="flex items-center gap-2 px-5 py-3 min-h-12 rounded-xl text-base font-semibold transition-all"
                     style={{
                       background: 'hsl(130 40% 15%)',
@@ -755,7 +758,7 @@ const FirstGarden = () => {
                     whileTap={{ scale: 0.97 }}
                   >
                     <Sprout className="w-5 h-5" />
-                    More Tools
+                    Plan where these go
                     <motion.span animate={{ x: [0, 3, 0] }} transition={{ duration: 1, repeat: Infinity }}>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </motion.span>

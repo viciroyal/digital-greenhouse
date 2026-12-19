@@ -2,6 +2,20 @@
 export interface SpotPlan {
   bed: { width: string; length: string; choices: Record<string, { included: boolean; spacing: string }> };
   slots: (string | null)[]; proMode: boolean; marks?: Record<string, number[][]>;
+  /** Set for every garden place except the first saved bed, whose keys keep their original form. */
+  keyPrefix?: string;
+}
+export interface PlacesPlan extends SpotPlan {
+  firstPlace?: { id: string };
+  extraPlaces?: { id: string; bed: SpotPlan['bed']; slots: (string | null)[]; marks?: Record<string, number[][]> }[];
+}
+export const placeKeyPrefix = (id: string) => id === 'main' ? '' : `place:${id}:`;
+/** Every saved marked spot across all garden places. */
+export function allSavedSpots(plan: PlacesPlan) {
+  return [
+    ...savedPlantingSpots({ ...plan, keyPrefix: placeKeyPrefix(plan.firstPlace?.id ?? 'main') }),
+    ...(plan.extraPlaces ?? []).flatMap(place => savedPlantingSpots({ bed: place.bed, slots: place.slots, marks: place.marks, proMode: true, keyPrefix: placeKeyPrefix(place.id) })),
+  ];
 }
 export function savedPlantingSpots(plan: SpotPlan) {
   const width = Number(plan.bed.width) * 12, length = Number(plan.bed.length) * 12;
@@ -19,7 +33,7 @@ export function savedPlantingSpots(plan: SpotPlan) {
       if (!Number.isInteger(row) || !Number.isInteger(column) || row < 1 || row > rows || column < 1 || column > columns) return [];
       const x = index * stripWidth + (stripWidth - columns * spacing) / 2 + spacing / 2 + (column - 1) * spacing;
       const y = (length - rows * spacing) / 2 + spacing / 2 + (row - 1) * spacing;
-      const key = [plantId, row, column, size(width), size(length), size(x), size(y)].join(':');
+      const key = (plan.keyPrefix ?? '') + [plantId, row, column, size(width), size(length), size(x), size(y)].join(':');
       if (seen.has(key)) return []; seen.add(key);
       return [{ key, plantId, row, column, x, y, strip: index + 1 }];
     }).sort((a,b) => a.row - b.row || a.column - b.column);

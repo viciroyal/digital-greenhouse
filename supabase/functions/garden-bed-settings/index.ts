@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
 import { z } from 'npm:zod@3';
-import { savedPlantingSpots, PHOTO_TYPES, MAX_PHOTO_BYTES, spotPhotoPrefix, isOwnSpotPhoto } from './plantedSpots.ts';
+import { allSavedSpots, PHOTO_TYPES, MAX_PHOTO_BYTES, spotPhotoPrefix, isOwnSpotPhoto } from './plantedSpots.ts';
 
 // Trusted issuer from this app's public Clerk publishable key, never from a request.
 const clerkIssuer = 'https://ready-troll-19.clerk.accounts.dev';
@@ -16,20 +16,32 @@ const allowedOrigins = new Set([
 const numberText = z.string().max(40).refine(v => v === '' || (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v) && Number.isFinite(Number(v)) && Number(v) > 0));
 const choice = z.object({ included: z.boolean(), start: z.enum(['', 'seeds', 'starts']), spacing: numberText }).strict();
 const mark = z.tuple([z.number().int().min(1).max(100000), z.number().int().min(1).max(100000)]);
+const bedSchema = z.object({ width: numberText, length: numberText, custom: z.boolean(), choices: z.record(z.string().uuid(), choice) }).strict();
+const slotsSchema = z.array(z.string().uuid().nullable()).max(13);
+const marksSchema = z.record(z.string().uuid(), z.array(mark).max(1500));
+// A garden place is one bed or pot. The first place is the plan's own bed; others are listed in extraPlaces.
+const placeMeta = { id: z.string().regex(/^[a-z0-9]{1,12}$/), kind: z.enum(['bed', 'pot']), name: z.string().min(1).max(40), reason: z.string().max(300) };
+type PlaceData = { bed: z.infer<typeof bedSchema>; marks?: z.infer<typeof marksSchema> };
 const planSchema = z.object({
-  bed: z.object({ width: numberText, length: numberText, custom: z.boolean(), choices: z.record(z.string().uuid(), choice) }).strict(),
+  bed: bedSchema,
   environment: z.enum(['pot', 'raised-bed', 'farm', 'high-tunnel', 'food-forest']),
   zoneHz: z.array(z.number().int().refine(hz => [396,417,528,639,741,852,963].includes(hz))).min(1).max(7),
   proMode: z.boolean(),
   hardinessZone: z.number().min(1).max(14).nullable(),
   hardinessSubZone: z.string().max(10).nullable(),
   selectedState: z.string().max(100).nullable(),
-  slots: z.array(z.string().uuid().nullable()).max(13),
+  slots: slotsSchema,
   // Marked planting spots per plant, [row, column]; only for plants in this bed.
-  marks: z.record(z.string().uuid(), z.array(mark).max(1500)).optional(),
-}).strict().refine(p => Object.keys(p.bed.choices).length <= 13)
-  .refine(p => Object.keys(p.marks ?? {}).every(id => id in p.bed.choices)
-    && Object.values(p.marks ?? {}).reduce((sum, list) => sum + list.length, 0) <= 1500);
+  marks: marksSchema.optional(),
+  firstPlace: z.object(placeMeta).strict().optional(),
+  extraPlaces: z.array(z.object({ ...placeMeta, bed: bedSchema, slots: slotsSchema, marks: marksSchema.optional() }).strict()).max(7).optional(),
+}).strict().refine(p => {
+  const all: PlaceData[] = [p, ...(p.extraPlaces ?? [])];
+  const ids = [p.firstPlace?.id ?? 'main', ...(p.extraPlaces ?? []).map(place => place.id)];
+  return new Set(ids).size === ids.length && (!p.extraPlaces?.length || !!p.firstPlace)
+    && all.every(place => Object.keys(place.bed.choices).length <= 13 && Object.keys(place.marks ?? {}).every(id => id in place.bed.choices))
+    && all.reduce((sum, place) => sum + Object.values(place.marks ?? {}).reduce((n, list) => n + list.length, 0), 0) <= 1500;
+});
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('load') }).strict(),
   z.object({ action: z.literal('planted-load') }).strict(),
@@ -76,7 +88,7 @@ Deno.serve(async req => {
       const { data: saved, error: planError } = await client.from('current_garden_plans').select('plan_data').eq('owner_id', owner).maybeSingle();
       if (planError) throw planError;
       const validPlan = planSchema.safeParse(saved?.plan_data);
-      const spots = validPlan.success ? savedPlantingSpots(validPlan.data) : [];
+      const spots = validPlan.success ? allSavedSpots(validPlan.data) : [];
       const keys = new Set(spots.map(s => s.key));
       if (body.action === 'planted-load') {
         // Only current saved spots are returned. Older journals remain private, not reassigned.

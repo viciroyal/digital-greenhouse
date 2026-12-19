@@ -1,4 +1,6 @@
 # Current work
+- [x] Carry My First Garden picks into the studio, sort them into beds/pots by listed neighbors, and save several garden places; 241 tests and phone/desktop walkthroughs passed with simulated saving.
+- [ ] Confirm a several-place garden saves to the real account (waits on the owner tapping Save bed settings; checks used simulated saving to leave the real garden unchanged).
 - [x] Reviewed and answered: account verification, personalized weekly tasks, privacy/account controls, and a connected Plan → Plant → Care → Harvest journey.
 - [x] Add a private planted-spots pop-up from saved marks with ticks, photos, notes, and separate Save spot persistence.
 - [x] 230 tests passed; phone/desktop checks exercised ticks, notes, photo upload/removal, failed save/retry, drafts and reload with simulated storage. Live access rejected missing/forged tokens, forged owners and unsaved spots; real garden records were not changed.

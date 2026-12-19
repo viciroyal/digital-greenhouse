@@ -78,6 +78,14 @@ const UserGuide = () => {
           <p>Want to skip ahead? Tap <strong>"More tools for grown-ups →"</strong> at the bottom to enter the <strong>Studio Intake</strong> wizard.</p>
         </Section>
 
+        <Section title="From My First Garden to my garden places" emoji="🪴">
+          <p>When My First Garden shows your plants, tap <strong>Plan where these go</strong>. Your plants, space and growing zone come with you. You do not answer the questions again.</p>
+          <p>Your plants are sorted into <strong>garden places</strong>: one bed, a few beds, one pot or a few pots. Plants listed as good neighbors go together. Plants listed to keep apart get their own place. Each place tells you why.</p>
+          <p>Tap a place button, like <strong>Bed 1</strong> or <strong>Pot 2</strong>, to see its picture. Bed size, Mark plant spots, My garden layout and Planted plants all work on the place you are looking at.</p>
+          <p>Tap <strong>Sort my plants</strong> to move a plant, add a bed or pot, or tap <strong>Sort again for me</strong>. The plant list does not say how much sun each plant needs, so sorting does not use sunshine. Pot sizes come from the plant list; if a size is missing, ask a grown-up.</p>
+          <p>Nothing changes your saved garden until you tap <strong>Save bed settings</strong>.</p>
+        </Section>
+
         <Section title="Studio Intake (Advanced Wizard)" emoji="🎛️">
           <p>The <strong>Studio Intake</strong> is a 4-step questionnaire that guides experienced growers into the Crop Oracle with pre-selected settings:</p>
           <ul className="list-disc pl-5 space-y-1">

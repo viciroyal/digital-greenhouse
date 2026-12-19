@@ -7,7 +7,7 @@ import { type SpotDraft, type usePlantedSpots } from '@/hooks/usePlantedSpots';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export default function PlantedPlantsList({ plan, plants, journal, drafts, onDraftsChange, onMarkSpots }: {
-  plan: SavedBedPlan | null; plants: BedPlant[]; journal: ReturnType<typeof usePlantedSpots>;
+  plan: SpotPlan | SavedBedPlan | null; plants: BedPlant[]; journal: ReturnType<typeof usePlantedSpots>;
   drafts: Record<string, SpotDraft>; onDraftsChange: (drafts: Record<string, SpotDraft>) => void; onMarkSpots: () => void;
 }) {
   const [activeKey, setActiveKey] = useState<string | null>(null);

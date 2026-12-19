@@ -4,9 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkles, Save, Check, LogIn, Moon, Search, AlertTriangle, X, Undo2, Droplets, Trash2, ChevronDown, ChevronUp, Thermometer, CloudRain, User, MapPin, Navigation, Printer, Beaker, Calendar, Music, TreePine, Shield, Shuffle, Shovel, Lock, Unlock, Sun, CloudSun, Cloud } from 'lucide-react';
 import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
 import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChecklist';
-import { emptyBed, estimateBed, reconcileBed } from '@/components/crop-oracle/bedEstimate';
+import { emptyBed, estimateBed, positiveNumber, reconcileBed, type BedSettings } from '@/components/crop-oracle/bedEstimate';
+import GardenPlacesPanel from '@/components/crop-oracle/GardenPlacesPanel';
+import { addPlace, movePlant, removeEmptyPlace, sortIntoPlaces, spaceFromFirstGarden, type GardenPlace, type PlaceSpace } from '@/components/crop-oracle/gardenPlaces';
+import { placeKeyPrefix } from '../../supabase/functions/garden-bed-settings/plantedSpots';
 import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
-import { bedFromSaved, readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
+import { bedFromSaved, planPlaces, readSavedBedPlan, type SavedBedPlan, type SavedPlace } from '@/components/crop-oracle/savedBedPlan';
 import GardenBedDiagram from '@/components/crop-oracle/GardenBedDiagram';
 import PlantedPlantsList from '@/components/crop-oracle/PlantedPlantsList';
 import { usePlantedSpots, type SpotDraft } from '@/hooks/usePlantedSpots';
@@ -18,7 +21,7 @@ import BedSizeCalculator from '@/components/crop-oracle/BedSizeCalculator';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
 import { harvestDuration, plainGrowthHabit } from '@/components/crop-oracle/gardenPlainWords';
 import TrapCropBadge from '@/components/crop-oracle/TrapCropBadge';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMasterCrops, MasterCrop } from '@/hooks/useMasterCrops';
 import { getLunarPhase, isCropLunarReady, isZoneInSeason, getSeasonalGateMessage } from '@/hooks/useLunarPhase';
@@ -272,7 +275,14 @@ const getSunRequirement = (crop: { category?: string; growth_habit?: string | nu
 const CropOracle = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [sceneTask, setSceneTask] = useSceneTask(['plants', 'bed', 'jobs', 'tools', 'more', 'details', 'layout', 'planted']);
+  const [sceneTask, setSceneTask] = useSceneTask(['plants', 'bed', 'jobs', 'tools', 'more', 'details', 'layout', 'planted', 'places']);
+  const [, setSearchParams] = useSearchParams();
+  // Garden places: several beds or pots with fixed plants. The open place is edited through the bed state below.
+  const [places, setPlaces] = useState<GardenPlace[] | null>(null);
+  const [activePlaceId, setActivePlaceId] = useState('main');
+  const [sunNote, setSunNote] = useState('');
+  const [pickChoice, setPickChoice] = useState(false);
+  const [arrivalApplied, setArrivalApplied] = useState(false);
   const [selectedPlantSlot, setSelectedPlantSlot] = useState(0);
   const [beforeJobs, setBeforeJobs] = useState<string[]>([]);
   const [measuredBedSpot, setMeasuredBedSpot] = useState<BedSpotSelection | null>(null);
@@ -333,17 +343,20 @@ const CropOracle = () => {
   useEffect(() => {
     if (previousBedOwner.current && previousBedOwner.current !== savedBed.owner) {
       setBedSettings(emptyBed()); setManualOverrides({}); setStep(1); setEnvironment(null); setSelectedZone(null);
-      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({}); setPlantedDrafts({});
+      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({}); setPlantedDrafts({}); setPlaces(null); setPickChoice(false);
       arrivedFromIntake.current = false;
     }
     previousBedOwner.current = savedBed.owner;
   }, [savedBed.owner]);
   const restoredOwner = useRef<string | null>(null);
   const restoringPlan = useRef(false);
-  const arrivedFromIntake = useRef(!!(location.state as any)?.fromIntake);
+  const arrivedFromIntake = useRef(!!(location.state as any)?.fromIntake || !!(location.state as any)?.fromFirstGarden);
+  const firstGardenArrival = useRef<any>((location.state as any)?.fromFirstGarden ? location.state : null);
+  const fixedPlants = places !== null;
   const [bedSavedSignature, setBedSavedSignature] = useState('');
   const [bedSaveError, setBedSaveError] = useState('');
-  useEffect(() => { if (step !== 3) setBedSettings(emptyBed()); }, [step, environment, selectedZone]);
+  useEffect(() => { if (step !== 3) { setBedSettings(emptyBed()); setPlaces(null); setPickChoice(false); } }, [step, environment, selectedZone]);
+  useEffect(() => { if (places && sceneTask === 'plants') setSceneTask('places'); }, [places, sceneTask]);
   // Track previously-used crop families per slot (last 2 shuffles) to ensure diversity
   const prevSlotFamilies = useRef<Record<string, string[][]>>({});
   const [showSeasonalCompanions, setShowSeasonalCompanions] = useState(false);
@@ -1154,7 +1167,9 @@ const CropOracle = () => {
 
       const layer = crop ? getCropLayer(crop) : null;
       return { ...interval, crop, isCompanionFill, layer };
-    }).map((slot, i) => manualOverrides[i] ? { ...slot, crop: manualOverrides[i], isCompanionFill: false, layer: getCropLayer(manualOverrides[i]) } : slot);
+    }).map((slot, i) => manualOverrides[i] ? { ...slot, crop: manualOverrides[i], isCompanionFill: false, layer: getCropLayer(manualOverrides[i]) }
+      // In garden places the plants are exactly the ones sorted into this place; nothing is filled in.
+      : fixedPlants ? { ...slot, crop: null, isCompanionFill: false, layer: null } : slot);
 
     // Store this round's families (keep last 2 rounds for cooldown window)
     const updated: Record<string, string[][]> = {};
@@ -1165,7 +1180,7 @@ const CropOracle = () => {
     prevSlotFamilies.current = updated;
 
     return result;
-  }, [recipeCrops, manualOverrides, starCrop, allCrops, selectedZone, environment, recipeSeed, hardinessZone]);
+  }, [recipeCrops, manualOverrides, starCrop, allCrops, selectedZone, environment, recipeSeed, hardinessZone, fixedPlants]);
 
   /* ─── Shading Warnings ─── */
   const shadingWarnings = useMemo((): ShadingWarning[] => {
@@ -1188,18 +1203,88 @@ const CropOracle = () => {
   const currentBed = useMemo(() => reconcileBed(bedSettings, bedPlants), [bedSettings, bedPlants]);
   useEffect(() => { setBedSettings(current => reconcileBed(current, bedPlants)); }, [bedPlants]);
   const bedEstimate = useMemo(() => estimateBed(currentBed, bedPlants), [currentBed, bedPlants]);
+  const livePlaces = useMemo(() => places?.map(place => place.id === activePlaceId
+    ? { ...place, plantIds: bedPlants.map(plant => plant.id), bed: currentBed, marks: bedMarks } : place) ?? null,
+    [places, activePlaceId, bedPlants, currentBed, bedMarks]);
+  const activePlace = livePlaces?.find(place => place.id === activePlaceId) ?? null;
   const bedSnapshot = useMemo(() => {
     // Freeze effective spacing as well as explicit overrides so saved counts remain stable.
-    const choices = Object.fromEntries(Object.entries(currentBed.choices).map(([id, choice]) => {
-      const row = bedEstimate.rows.find(row => row.plant.id === id);
-      return [id, { ...choice, spacing: choice.spacing || (row?.spacing ? String(row.spacing) : '') }];
-    }));
-    // Marked spots are kept only where they are still real spots in this bed.
-    const bed = { ...currentBed, choices };
-    const marks = cleanMarks(bedMarks, buildBedDiagram(bed, bedPlants).strips);
-    return readSavedBedPlan({ ...(Object.keys(marks).length ? { marks } : {}), bed, environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, slots: chordCard.map(slot => slot.crop?.id || null) });
-  }, [currentBed, bedEstimate, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, chordCard]);
+    // Marked spots are kept only where they are still real spots in that bed.
+    const freeze = (settings: BedSettings, plants: MasterCrop[], placeMarks: BedMarks) => {
+      const reconciled = reconcileBed(settings, plants);
+      const estimate = estimateBed(reconciled, plants);
+      const choices = Object.fromEntries(Object.entries(reconciled.choices).map(([id, choice]) => {
+        const row = estimate.rows.find(row => row.plant.id === id);
+        return [id, { ...choice, spacing: choice.spacing || (row?.spacing ? String(row.spacing) : '') }];
+      }));
+      const bed = { ...reconciled, choices };
+      const marks = cleanMarks(placeMarks, buildBedDiagram(bed, plants).strips);
+      return { bed, ...(Object.keys(marks).length ? { marks } : {}) };
+    };
+    const shared = { environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState };
+    if (livePlaces) {
+      const [first, ...rest] = livePlaces.map(place => {
+        const plants = place.plantIds.flatMap(id => (allCrops ?? []).filter(c => c.id === id).slice(0, 1));
+        return { id: place.id, kind: place.kind, name: place.name, reason: place.reason, ...freeze(place.bed, plants, place.marks), slots: plants.map(plant => plant.id) };
+      });
+      if (!first) return null;
+      const { id, kind, name, reason, ...firstData } = first;
+      return readSavedBedPlan({ ...firstData, ...shared, proMode: true, firstPlace: { id, kind, name, reason }, ...(rest.length ? { extraPlaces: rest } : {}) });
+    }
+    return readSavedBedPlan({ ...freeze(currentBed, bedPlants, bedMarks), ...shared, slots: chordCard.map(slot => slot.crop?.id || null) });
+  }, [currentBed, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, chordCard, livePlaces, allCrops]);
   const bedSignature = JSON.stringify(bedSnapshot);
+
+  const toGardenPlace = (place: SavedPlace): GardenPlace => ({ id: place.id, kind: place.kind, name: place.name, reason: place.reason,
+    plantIds: place.slots.filter((id): id is string => !!id), bed: { ...emptyBed(), ...place.bed } as BedSettings, marks: place.marks });
+  /** Opens one garden place: its plants, size and marks become the ones being edited. */
+  const loadPlaces = (next: GardenPlace[], id: string | null) => {
+    const target = next.find(place => place.id === id) ?? next[0];
+    if (!target) return;
+    const overrides: Record<number, MasterCrop> = {};
+    target.plantIds.forEach((plantId, index) => { const crop = allCrops?.find(c => c.id === plantId); if (crop) overrides[index] = crop; });
+    setPlaces(next); setActivePlaceId(target.id); setManualOverrides(overrides); setBedSettings(target.bed); setBedMarks(target.marks);
+    setPreSwapCrops({}); setLockedSlots(new Set()); setSwapSlotIndex(null); setSelectedPlantSlot(0); setMeasuredBedSpot(null); setStarCrop(null); setProMode(true);
+    setSearchParams(current => { const copy = new URLSearchParams(current); copy.set('place', target.id); return copy; }, { replace: true });
+  };
+  const applySavedPlan = (plan: SavedBedPlan) => {
+    if (!allCrops) return;
+    const zones = ZONES.filter(z => plan.zoneHz.includes(z.hz));
+    if (!zones.length) { setBedSaveError('Your saved plant group could not be found. Please make and save a new plan.'); return; }
+    // Changing the plant group or growing space clears chosen plants once; skip that for restored plants.
+    restoringPlan.current = zones[0] !== selectedZone || plan.environment !== environment;
+    setEnvironment(plan.environment); setSelectedZones(zones); setSelectedZone(zones[0]);
+    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState);
+    if (plan.firstPlace) loadPlaces(planPlaces(plan).map(toGardenPlace), new URLSearchParams(location.search).get('place'));
+    else {
+      const overrides: Record<number, MasterCrop> = {};
+      plan.slots.forEach((id, index) => { const crop = allCrops.find(c => c.id === id); if (crop) overrides[index] = crop; });
+      setPlaces(null); setManualOverrides(overrides); setBedSettings(bedFromSaved(plan)); setBedMarks((plan.marks ?? {}) as BedMarks);
+    }
+    setStep(3); setPickChoice(false);
+    setBedSavedSignature(JSON.stringify(plan));
+    if (planPlaces(plan).some(place => place.slots.some(id => id && !allCrops.some(c => c.id === id)))) setBedSaveError('A saved plant is no longer available. Check your counts before saving again.');
+  };
+  // Picks from My First Garden arrive here and are sorted into beds or pots. Nothing is saved until Save bed settings.
+  useEffect(() => {
+    const arrival = firstGardenArrival.current;
+    // A state flag, not the ref, marks this done so a repeated mount effect applies the picks again after resets.
+    if (!arrival || !allCrops || arrivalApplied) return;
+    setArrivalApplied(true);
+    const ids: unknown[] = Array.isArray(arrival.cropIds) ? arrival.cropIds.slice(0, 13) : [];
+    const picks = ids.flatMap(id => allCrops.filter(c => c.id === id).slice(0, 1));
+    if (!picks.length) { arrivedFromIntake.current = false; return; }
+    const space = spaceFromFirstGarden(String(arrival.space));
+    const zone = ZONES.find(z => z.hz === picks[0].frequency_hz) ?? ZONES[0];
+    const nextEnvironment = space.kind === 'pot' ? 'pot' : 'raised-bed';
+    restoringPlan.current = zone !== selectedZone || nextEnvironment !== environment;
+    setEnvironment(nextEnvironment); setSelectedZones([zone]); setSelectedZone(zone);
+    if (typeof arrival.hardinessZone === 'number') { setHardinessZone(arrival.hardinessZone); setHardinessSubZone(typeof arrival.hardinessSubZone === 'string' ? arrival.hardinessSubZone : null); }
+    if (typeof arrival.selectedState === 'string') setSelectedState(arrival.selectedState);
+    setSunNote(({ full: 'Lots of Sun', partial: 'Some Sun', shade: 'Mostly Shade' } as Record<string, string>)[String(arrival.sun)] || '');
+    setPickChoice(true); setStep(3);
+    loadPlaces(sortIntoPlaces(picks, space), 'main');
+  }, [allCrops]);
 
   useEffect(() => {
     if (!savedBed.owner) { restoredOwner.current = null; setBedSavedSignature(''); return; }
@@ -1207,41 +1292,61 @@ const CropOracle = () => {
     restoredOwner.current = savedBed.owner;
     const plan = savedBed.load.data?.plan;
     if (!plan || arrivedFromIntake.current || step !== 1) return;
-    const zones = ZONES.filter(z => plan.zoneHz.includes(z.hz));
-    if (!zones.length) { setBedSaveError('Your saved plant group could not be found. Please make and save a new plan.'); return; }
-    const overrides: Record<number, MasterCrop> = {};
-    plan.slots.forEach((id, index) => {
-      const crop = allCrops.find(c => c.id === id);
-      if (crop) overrides[index] = crop;
-    });
-    restoringPlan.current = true;
-    setEnvironment(plan.environment); setSelectedZones(zones); setSelectedZone(zones[0]);
-    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState);
-    setManualOverrides(overrides); setBedSettings(bedFromSaved(plan)); setBedMarks((plan.marks ?? {}) as BedMarks); setStep(3);
-    setBedSavedSignature(JSON.stringify(plan));
-    if (plan.slots.some(id => id && !allCrops.some(c => c.id === id))) setBedSaveError('A saved plant is no longer available. Check your counts before saving again.');
+    applySavedPlan(plan);
   }, [savedBed.owner, savedBed.load.isSuccess, savedBed.load.data, allCrops, step]);
 
   const saveBedSettings = async () => {
-    if (!bedSnapshot || !bedEstimate.validSize) return;
+    if (!bedSnapshot || !(bedEstimate.validSize || fixedPlants)) return;
     setBedSaveError('');
     try {
       const result = await savedBed.save.mutateAsync(bedSnapshot);
-      setBedSavedSignature(JSON.stringify(result.plan)); setBedMarks((result.plan.marks ?? {}) as BedMarks);
+      setBedSavedSignature(JSON.stringify(result.plan)); setPickChoice(false);
+      if (result.plan.firstPlace) {
+        const saved = planPlaces(result.plan).map(toGardenPlace);
+        setPlaces(saved); setBedMarks((saved.find(place => place.id === activePlaceId) ?? saved[0]).marks);
+      } else setBedMarks((result.plan.marks ?? {}) as BedMarks);
     } catch { setBedSaveError('Your bed settings were not saved. Check your connection and try Save bed settings again.'); }
   };
   const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate,
     persistence: { message: bedSaveError || (savedBed.load.isError ? 'Saved bed settings could not be loaded. Check your connection before saving.' : !savedBed.owner ? 'Sign in to keep your bed size and spacing after reload.' : bedSavedSignature === bedSignature ? 'Bed settings saved. They will return after reload.' : 'You have changes to save.'),
       onSave: savedBed.owner ? saveBedSettings : undefined, busy: savedBed.save.isPending || savedBed.load.isLoading,
-      canSave: !!bedSnapshot && bedEstimate.validSize && !savedBed.load.isError,
+      canSave: !!bedSnapshot && (bedEstimate.validSize || fixedPlants) && !savedBed.load.isError,
       onSignIn: !savedBed.owner ? () => navigate('/auth') : undefined } };
 
   const savedPlanForDiagram = savedBed.load.data?.plan;
   const plantedJournal = usePlantedSpots(userId, JSON.stringify(savedPlanForDiagram), sceneTask === 'planted');
-  const savedDiagramPlants = useMemo(() => savedPlanForDiagram ? [...new Set((savedPlanForDiagram.proMode ? savedPlanForDiagram.slots : savedPlanForDiagram.slots.slice(0,3)).filter(Boolean))].flatMap(id => {
+  // The picture, marks and planted list always show the saved copy of the place being looked at.
+  const savedPlaces = useMemo(() => savedPlanForDiagram ? planPlaces(savedPlanForDiagram) : [], [savedPlanForDiagram]);
+  const savedPlace = fixedPlants ? savedPlaces.find(place => place.id === activePlaceId) : savedPlaces[0];
+  const savedPlaceBed = useMemo(() => savedPlace ? { ...emptyBed(), ...savedPlace.bed } as BedSettings : null, [savedPlace]);
+  const savedPlaceReady = !!(savedBed.owner && savedPlaceBed && positiveNumber(savedPlaceBed.width) && positiveNumber(savedPlaceBed.length));
+  const savedSpotPlan = useMemo(() => savedPlace ? { bed: savedPlace.bed, slots: savedPlace.slots, proMode: savedPlace.proMode, marks: savedPlace.marks, keyPrefix: placeKeyPrefix(savedPlace.id) } : null, [savedPlace]);
+  const savedDiagramPlants = useMemo(() => savedPlace ? [...new Set((savedPlace.proMode ? savedPlace.slots : savedPlace.slots.slice(0,3)).filter(Boolean))].flatMap(id => {
     const crop = allCrops?.find(c => c.id === id); return crop ? [crop] : [];
-  }) : [], [savedPlanForDiagram, allCrops]);
-  const savedDiagramMissing = !!savedPlanForDiagram?.slots.some(id => id && !allCrops?.some(c => c.id === id));
+  }) : [], [savedPlace, allCrops]);
+  const savedDiagramMissing = !!savedPlace?.slots.some(id => id && !allCrops?.some(c => c.id === id));
+  const placeSpace = (): PlaceSpace => {
+    const kind = livePlaces?.[0]?.kind ?? (environment === 'pot' ? 'pot' : 'bed');
+    const sized = (livePlaces ?? []).map(place => place.bed).concat(currentBed).find(bed => positiveNumber(bed.width) && positiveNumber(bed.length));
+    return kind === 'pot' ? { kind, width: 0, length: 0 } : { kind, width: positiveNumber(sized?.width ?? '') ?? 4, length: positiveNumber(sized?.length ?? '') ?? 4 };
+  };
+  const sortPlants = () => {
+    if (!allCrops) return;
+    const ids = livePlaces ? livePlaces.flatMap(place => place.plantIds) : bedPlants.map(plant => plant.id);
+    const picks = ids.flatMap(id => allCrops.filter(c => c.id === id).slice(0, 1));
+    if (!picks.length) return;
+    const before: GardenPlace[] = livePlaces ?? [{ id: 'main', kind: 'bed', name: '', reason: '', plantIds: [], bed: currentBed, marks: bedMarks }];
+    // Sorting keeps each place's measured size and marks; marks for plants that moved away are dropped on save.
+    const next = sortIntoPlaces(picks, placeSpace()).map(place => {
+      const old = before.find(o => o.id === place.id);
+      return old && positiveNumber(old.bed.width) && positiveNumber(old.bed.length) ? { ...place, bed: { ...old.bed }, marks: old.marks } : place;
+    });
+    loadPlaces(next, activePlaceId);
+  };
+  const leavePlaces = () => {
+    setPlaces(null); setManualOverrides({}); setProMode(false); setBedMarks({}); setPickChoice(false);
+    setSearchParams(current => { const copy = new URLSearchParams(current); copy.delete('place'); copy.delete('task'); return copy; }, { replace: true });
+  };
 
   /* ─── Modal Signature: derive musical mode from filled intervals ─── */
   const modalSignature = useMemo(() => {
@@ -2055,19 +2160,31 @@ const CropOracle = () => {
                     <button className="scene-button !px-2 text-sm sm:text-base" onClick={() => setSceneTask('planted')}>Planted plants</button>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">Tap a button to change your garden.</p>
-                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode="scene"
-                  settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants}
+                <nav className="flex flex-wrap items-center gap-2" aria-label="Garden places">
+                  {(livePlaces ?? [{ id: 'main', name: environment === 'pot' ? 'Pot 1' : 'Bed 1' }]).map(place => <button key={place.id} className="scene-button !px-3 text-sm sm:text-base" aria-pressed={!livePlaces || place.id === activePlaceId} onClick={() => { if (livePlaces && place.id !== activePlaceId) loadPlaces(livePlaces, place.id); }}>{place.name}</button>)}
+                  <button className="scene-button !px-3 text-sm sm:text-base" onClick={() => setSceneTask('places')}>Sort my plants</button>
+                </nav>
+                {activePlace ? <p className="text-sm">{activePlace.name}: {activePlace.plantIds.flatMap(id => (allCrops ?? []).filter(c => c.id === id).slice(0, 1)).map(c => c.common_name || c.name).join(', ') || 'no plants yet'}. {activePlace.reason}{sunNote ? ` Your sunshine: ${sunNote}.` : ''}</p>
+                  : <p className="text-sm text-muted-foreground">Tap a button to change your garden.</p>}
+                {pickChoice && savedPlanForDiagram && <div role="group" aria-label="First Garden picks" className="rounded-xl border border-border bg-card p-3 space-y-2">
+                  <p className="text-base">You already have a saved garden. It stays the same until you tap Save bed settings.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button className="scene-button scene-primary" onClick={() => setPickChoice(false)}>Use my First Garden picks</button>
+                    <button className="scene-button" onClick={() => applySavedPlan(savedPlanForDiagram)}>Keep my saved garden</button>
+                  </div>
+                </div>}
+                {savedPlaceReady ? <GardenBedDiagram mode="scene"
+                  settings={savedPlaceBed} plants={savedDiagramPlants}
                   changed={bedSavedSignature !== bedSignature} missingPlants={savedDiagramMissing}
                   selection={measuredBedSpot} onSelect={setMeasuredBedSpot} marks={bedMarks} onMarksChange={setBedMarks}
                 /> : <div className="scene-empty">
                   <Sprout className="h-14 w-14 text-primary" aria-hidden="true" />
                   <h3 className="text-2xl font-bubble">Your garden starts here</h3>
-                  <p className="text-base max-w-sm">Choose your bed size to make your garden picture. Check the plants, then save your bed settings.</p>
+                  <p className="text-base max-w-sm">{activePlace ? (bedEstimate.validSize ? `Tap Save bed settings to make the picture of ${activePlace.name}.` : `Choose the size of ${activePlace.name} to make its picture. Then save your bed settings.`) : 'Choose your bed size to make your garden picture. Check the plants, then save your bed settings.'}</p>
                   <button className="scene-button" onClick={() => setSceneTask('bed')}>Choose bed size</button>
                 </div>}
                 <nav className="scene-actions" aria-label="Garden actions">
-                  {([['plants','Plants'],['bed','Bed size'],['jobs','Jobs'],['tools','Tools'],['more','More']] as const).map(([key,label]) => <button key={key} className="scene-button" onClick={() => { setActiveToolPanel(null); setSceneTask(key); }}>{label}</button>)}
+                  {([['plants','Plants'],['bed','Bed size'],['jobs','Jobs'],['tools','Tools'],['more','More']] as const).map(([key,label]) => <button key={key} className="scene-button" onClick={() => { setActiveToolPanel(null); setSceneTask(key === 'plants' && fixedPlants ? 'places' : key); }}>{label}</button>)}
                 </nav>
                 <div className="scene-save-area">
                   <p role="status" className="text-sm">{bedSavedSignature === bedSignature && savedBed.owner ? 'Bed settings saved.' : !savedBed.owner ? 'Sign in to save your bed.' : bedSaveError || 'Changes to save.'}</p>
@@ -2075,7 +2192,7 @@ const CropOracle = () => {
                 </div>
               </div>
               <TaskDialog open={!!sceneTask} printing={printing}
-                title={sceneTask === 'tools' && activeToolPanel ? GARDEN_TOOL_LESSONS[activeToolPanel].title : ({plants:'My plants',bed:'My garden bed size',jobs:'Before I plant',tools:'Garden tools',more:'More garden choices',details:'Mark plant spots',layout:'My garden layout',planted:'Planted plants'}[sceneTask || ''] || 'My garden')}
+                title={sceneTask === 'tools' && activeToolPanel ? GARDEN_TOOL_LESSONS[activeToolPanel].title : ({plants:'My plants',bed:'My garden bed size',jobs:'Before I plant',tools:'Garden tools',more:'More garden choices',details:'Mark plant spots',layout:'My garden layout',planted:'Planted plants',places:'Sort my plants'}[sceneTask || ''] || 'My garden')}
                 onClose={() => { setSceneTask(null); setActiveToolPanel(null); }}
                 onBack={sceneTask === 'tools' && activeToolPanel ? () => setActiveToolPanel(null) : sceneTask === 'bed' && activeToolPanel === 'propagation' ? () => setSceneTask('tools') : undefined}
                 footer={sceneTask === 'planted' ? <p className="text-sm">Save spot keeps planting, photos, and notes. Save bed settings only keeps your plan.</p> : <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">{bedProps.persistence.message}</p>{!bedProps.persistence.onSave && <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}{bedProps.persistence.onSave && <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}</div>}>
@@ -3641,13 +3758,20 @@ const CropOracle = () => {
               <div hidden={!printing && sceneTask !== 'bed'}><BedSizeCalculator {...bedProps} persistence={{...bedProps.persistence, onSave: undefined, onSignIn: undefined}} /></div>
               <div hidden={!printing && sceneTask !== 'jobs'}><BeforePlantingChecklist checked={beforeJobs} onCheckedChange={setBeforeJobs} /></div>
               <div hidden={!printing && sceneTask !== 'details'}>
-                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} selection={measuredBedSpot} onSelect={setMeasuredBedSpot} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
+                {savedPlaceReady ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={savedPlaceBed} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} selection={measuredBedSpot} onSelect={setMeasuredBedSpot} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
+              </div>
+              <div hidden={sceneTask !== 'places'}>
+                <GardenPlacesPanel places={livePlaces} crops={livePlaces ? allCrops ?? [] : bedPlants} activeId={activePlaceId} kind={livePlaces?.[0]?.kind ?? (environment === 'pot' ? 'pot' : 'bed')} sunNote={sunNote}
+                  onOpen={id => livePlaces && loadPlaces(livePlaces, id)} onStart={sortPlants} onSortAgain={sortPlants} onLeave={leavePlaces}
+                  onMove={(plantId, toId) => livePlaces && loadPlaces(movePlant(livePlaces, plantId, toId, allCrops ?? []), activePlaceId)}
+                  onAdd={() => livePlaces && loadPlaces(addPlace(livePlaces, placeSpace(), allCrops ?? []), activePlaceId)}
+                  onRemove={id => livePlaces && loadPlaces(removeEmptyPlace(livePlaces, id, allCrops ?? []), activePlaceId)} />
               </div>
               <div hidden={sceneTask !== 'planted'}>
-                {sceneTask === 'planted' && <PlantedPlantsList plan={savedPlanForDiagram ?? null} plants={savedDiagramPlants} journal={plantedJournal} drafts={plantedDrafts} onDraftsChange={setPlantedDrafts} onMarkSpots={() => setSceneTask('details')} />}
+                {sceneTask === 'planted' && <PlantedPlantsList plan={savedSpotPlan} plants={savedDiagramPlants} journal={plantedJournal} drafts={plantedDrafts} onDraftsChange={setPlantedDrafts} onMarkSpots={() => setSceneTask('details')} />}
               </div>
               <div hidden={!printing && sceneTask !== 'layout'}>
-                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode="layout" settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} changed={bedSavedSignature !== bedSignature} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings. Then mark plant spots to build your garden layout.</p>}
+                {savedPlaceReady ? <GardenBedDiagram mode="layout" settings={savedPlaceBed} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} changed={bedSavedSignature !== bedSignature} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings. Then mark plant spots to build your garden layout.</p>}
               </div>
 
               <section id="plan-tools" hidden={!printing && sceneTask !== 'tools'} className="mt-0" aria-label="Garden tools">
