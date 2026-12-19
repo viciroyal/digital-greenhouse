@@ -1,4 +1,5 @@
 # Current work
+- [x] Add measured rulers, row/column guides, and spot lookup in feet and inches (nearest ⅛ inch); 219 tests and desktop/phone checks passed with simulated saves, leaving the real garden unchanged.
 - [x] Add inches to presets and custom entry; verify unit switching, saved physical dimensions, and matching plant counts.
 - [x] Replace the long plan page with a screen-fit garden scene and single task pop-ups; preserve edits, job ticks, explicit saving, and full-plan print.
 - [x] Apply compact tasks to First Garden, Studio Intake, 10 × 10, Help, Profile, and Music; signed-in Profile remains blocked on a Clerk session below.

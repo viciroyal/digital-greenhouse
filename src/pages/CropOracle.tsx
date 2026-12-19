@@ -8,6 +8,7 @@ import { emptyBed, estimateBed, reconcileBed } from '@/components/crop-oracle/be
 import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
 import { bedFromSaved, readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
 import GardenBedDiagram from '@/components/crop-oracle/GardenBedDiagram';
+import { type BedSpotSelection } from '@/components/crop-oracle/bedDiagram';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
@@ -272,6 +273,7 @@ const CropOracle = () => {
   const [sceneTask, setSceneTask] = useSceneTask(['plants', 'bed', 'jobs', 'tools', 'more', 'details']);
   const [selectedPlantSlot, setSelectedPlantSlot] = useState(0);
   const [beforeJobs, setBeforeJobs] = useState<string[]>([]);
+  const [measuredBedSpot, setMeasuredBedSpot] = useState<BedSpotSelection | null>(null);
   const [printing, setPrinting] = useState(false);
   const printPlan = () => setPrinting(true);
   useEffect(() => {
@@ -2039,12 +2041,13 @@ const CropOracle = () => {
               <div className="scene-workspace no-print" aria-label="Garden scene">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-xl sm:text-2xl font-bubble">Your Garden Plan</h2>
-                  <button className="scene-button" onClick={() => setSceneTask('details')}>Plant details</button>
+                  <button className="scene-button" onClick={() => setSceneTask('details')}>Mark plant spots</button>
                 </div>
                 <p className="text-sm text-muted-foreground">Tap a button to change your garden.</p>
                 {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode="scene"
                   settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants}
                   changed={bedSavedSignature !== bedSignature} missingPlants={savedDiagramMissing}
+                  selection={measuredBedSpot} onSelect={setMeasuredBedSpot}
                 /> : <div className="scene-empty">
                   <Sprout className="h-14 w-14 text-primary" aria-hidden="true" />
                   <h3 className="text-2xl font-bubble">Your garden starts here</h3>
@@ -3626,7 +3629,7 @@ const CropOracle = () => {
               <div hidden={!printing && sceneTask !== 'bed'}><BedSizeCalculator {...bedProps} persistence={{...bedProps.persistence, onSave: undefined, onSignIn: undefined}} /></div>
               <div hidden={!printing && sceneTask !== 'jobs'}><BeforePlantingChecklist checked={beforeJobs} onCheckedChange={setBeforeJobs} /></div>
               <div hidden={!printing && sceneTask !== 'details'}>
-                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
+                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} selection={measuredBedSpot} onSelect={setMeasuredBedSpot} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
               </div>
 
               <section id="plan-tools" hidden={!printing && sceneTask !== 'tools'} className="mt-0" aria-label="Garden tools">

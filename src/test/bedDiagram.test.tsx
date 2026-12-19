@@ -1,10 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { buildBedDiagram } from '@/components/crop-oracle/bedDiagram';
+import { bedRulerTicks, buildBedDiagram, feetAndInches, measuredSpot } from '@/components/crop-oracle/bedDiagram';
 import { emptyBed, reconcileBed, type BedPlant } from '@/components/crop-oracle/bedEstimate';
 
 const plants: BedPlant[] = [{ id: 'a', name: 'Lettuce', spacing_inches: '12' }, { id: 'b', name: 'Kale', spacing_inches: '18' }];
 const settings = () => reconcileBed({ ...emptyBed(), width: '4', length: '4' }, plants);
 describe('Saved bed diagram placement', () => {
+  it('measures each row and column from the whole bed edges, including later strips', () => {
+    const result = buildBedDiagram(settings(), plants);
+    expect(measuredSpot(result.strips[0], 4, 2)).toEqual({ x: 18, y: 42 });
+    expect(measuredSpot(result.strips[1], 2, 1)).toEqual({ x: 36, y: 33 });
+    expect(feetAndInches(36)).toBe('3 ft 0 in');
+    expect(feetAndInches(33)).toBe('2 ft 9 in');
+    for (const strip of result.strips) {
+      for (let row = 1; row <= strip.rows; row++) {
+        for (let column = 1; column <= strip.columns; column++) {
+          const spot = measuredSpot(strip, row, column)!;
+          expect(spot.x).toBeGreaterThan(strip.x);
+          expect(spot.x).toBeLessThan(strip.x + strip.width);
+          expect(spot.y).toBeLessThan(result.length);
+        }
+      }
+    }
+  });
+  it('never gives a position for invalid row or column choices or unknown spacing', () => {
+    const strip = buildBedDiagram(settings(), plants).strips[0];
+    for (const [row, column] of [[0, 1], [5, 1], [1, 3], [1.5, 1], [1, NaN]]) {
+      expect(measuredSpot(strip, row, column)).toBeNull();
+    }
+    expect(measuredSpot(buildBedDiagram(settings(), [{ ...plants[0], spacing_inches: null }]).strips[0], 1, 1)).toBeNull();
+  });
+  it('formats tape measurements to eighth inches without rounding 12 inches into the wrong foot', () => {
+    expect(feetAndInches(0)).toBe('0 ft 0 in');
+    expect(feetAndInches(18.25)).toBe('1 ft 6¼ in');
+    expect(feetAndInches(11.99)).toBe('1 ft 0 in');
+    expect(feetAndInches(8)).toBe('0 ft 8 in');
+    expect(feetAndInches(8.333333)).toBe('0 ft 8⅜ in');
+  });
+  it('keeps rulers bounded while showing the exact final edge on custom beds', () => {
+    expect(bedRulerTicks(30)).toEqual([0, 12, 24, 30]);
+    expect(bedRulerTicks(48)).toEqual([0, 12, 24, 36, 48]);
+    expect(bedRulerTicks(12000).length).toBeLessThanOrEqual(11);
+    expect(bedRulerTicks(0)).toEqual([]);
+  });
   it('matches the equal-strip estimate with multiple plants and keeps every spot in its strip', () => {
     const result = buildBedDiagram(settings(), plants);
     expect(result.strips.map(s => s.columns * s.rows)).toEqual([8, 2]);
