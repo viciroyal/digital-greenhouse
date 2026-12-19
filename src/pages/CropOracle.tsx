@@ -19,7 +19,7 @@ import { buildBedDiagram, cleanMarks, type BedMarks, type BedSpotSelection } fro
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { GardenJourneyBar, GardenJourneyNext } from '@/components/crop-oracle/GardenJourneyBar';
-import { JOURNEY_STEPS, nextGardenAction, finishedSteps, isJourneyStep, type JourneyAction, type JourneyStepId } from '@/lib/gardenJourney';
+import { JOURNEY_STEPS, nextGardenAction, mainStepAction, finishedSteps, isJourneyStep, type JourneyAction, type JourneyStepId } from '@/lib/gardenJourney';
 import { savedPlantingSpots, type SpotPlan } from '../../supabase/functions/garden-bed-settings/plantedSpots';
 import { useSceneTask } from '@/components/layout/useSceneTask';
 import BedSizeCalculator from '@/components/crop-oracle/BedSizeCalculator';
@@ -1323,14 +1323,20 @@ const CropOracle = () => {
     if (previous === null || previous === nextAction.step) return;
     setSearchParams(current => { const copy = new URLSearchParams(current); copy.delete('step'); return copy; }, { replace: true });
   }, [nextAction.step, journeySettled]);
-  const runJourneyAction = (action: JourneyAction) => {
+  const runJourneyAction = (action: JourneyAction, selectedStep?: JourneyStepId) => {
     setActiveToolPanel(null);
     if (action === 'save') saveBedSettings();
     else if (action === 'signin') navigate('/auth');
     else if (action === 'weekly') navigate('/weekly-tasks');
     else if (action === 'print') printPlan();
-    else setSceneTask(action === 'plants' && fixedPlants ? 'places' : action);
+    else {
+      const task = action === 'plants' && fixedPlants ? 'places' : action;
+      // One URL update keeps the chosen step when opening its task.
+      if (selectedStep) setSearchParams(current => { const copy = new URLSearchParams(current); copy.set('step', selectedStep); copy.set('task', task); return copy; }, { replace: true });
+      else setSceneTask(task);
+    }
   };
+  const openJourneyStep = (id: JourneyStepId) => runJourneyAction(mainStepAction(id), id);
   // Inside a pop-up: once its job is done, offer the following action without closing first.
   const journeyNextButton = sceneTask && !['save', 'signin', 'print'].includes(nextAction.action) && nextAction.action !== sceneTask && !activeToolPanel
     ? <button className="scene-button" onClick={() => runJourneyAction(nextAction.action)}>Next: {nextAction.button}</button> : null;
@@ -2163,8 +2169,7 @@ const CropOracle = () => {
             >
               <div className="scene-workspace no-print" aria-label="Garden scene">
                 <h2 className="sr-only">Your Garden Plan</h2>
-                <GardenJourneyBar selected={journeyStep} done={finishedSteps(journeyState)}
-                  onSelect={id => setSearchParams(current => { const copy = new URLSearchParams(current); copy.set('step', id); return copy; }, { replace: true })} />
+                <GardenJourneyBar selected={journeyStep} done={finishedSteps(journeyState)} onSelect={openJourneyStep} />
                 <nav className="flex flex-wrap items-center gap-2" aria-label="Garden places">
                   {(livePlaces ?? [{ id: 'main', name: environment === 'pot' ? 'Pot 1' : 'Bed 1' }]).map(place => <button key={place.id} className="scene-button !px-3 text-sm sm:text-base" aria-pressed={!livePlaces || place.id === activePlaceId} onClick={() => { if (livePlaces && place.id !== activePlaceId) loadPlaces(livePlaces, place.id); }}>{place.name}</button>)}
                   <button className="scene-button !px-3 text-sm sm:text-base" onClick={() => setSceneTask('places')}>Edit places</button>

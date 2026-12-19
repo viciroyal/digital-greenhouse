@@ -1,11 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { nextGardenAction, finishedSteps, JOURNEY_STEPS, gardenShortcuts, type JourneyState } from '@/lib/gardenJourney';
+import { nextGardenAction, mainStepAction, finishedSteps, JOURNEY_STEPS, gardenShortcuts, type JourneyState } from '@/lib/gardenJourney';
 
 const all: JourneyState = { bedSized: true, signedIn: true, saved: true, jobsDone: 5, jobsTotal: 5, marked: 4, planted: 4 };
 
 describe('garden journey next action', () => {
   it('has four steps in order', () => {
     expect(JOURNEY_STEPS.map(step => step.label)).toEqual(['Plan', 'Get ready', 'Plant', 'Care']);
+  });
+  it.each([
+    ['plan', 'bed'], ['ready', 'jobs'], ['plant', 'details'], ['care', 'weekly'],
+  ] as const)('opens the main task for %s', (step, action) => {
+    expect(mainStepAction(step)).toBe(action);
   });
   it('asks for a bed size first', () => {
     expect(nextGardenAction({ ...all, bedSized: false, saved: false, jobsDone: 0 })).toMatchObject({ step: 'plan', text: 'Choose your bed size.', action: 'bed' });

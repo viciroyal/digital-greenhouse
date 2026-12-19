@@ -31,6 +31,11 @@ export interface JourneyState {
 
 export interface NextAction { step: JourneyStepId; text: string; button: string; action: JourneyAction }
 
+/** Tapping a journey step opens its main task immediately. */
+export function mainStepAction(step: JourneyStepId): JourneyAction {
+  return { plan: 'bed', ready: 'jobs', plant: 'details', care: 'weekly' }[step] as JourneyAction;
+}
+
 /** The first thing not done yet is the next action. */
 export function nextGardenAction(s: JourneyState): NextAction {
   if (!s.bedSized) return { step: 'plan', text: 'Choose your bed size.', button: 'Choose bed size', action: 'bed' };
