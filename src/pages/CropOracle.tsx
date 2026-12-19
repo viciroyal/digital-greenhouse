@@ -3,6 +3,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkles, Save, Check, LogIn, Moon, Search, AlertTriangle, X, Undo2, Droplets, Trash2, ChevronDown, ChevronUp, Thermometer, CloudRain, User, MapPin, Navigation, Printer, Beaker, Calendar, Music, TreePine, Shield, Shuffle, Shovel, Lock, Unlock, Sun, CloudSun, Cloud } from 'lucide-react';
 import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
+import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChecklist';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
 import { harvestDuration, plainGrowthHabit } from '@/components/crop-oracle/gardenPlainWords';
 import TrapCropBadge from '@/components/crop-oracle/TrapCropBadge';
@@ -2177,6 +2178,7 @@ const CropOracle = () => {
                   );
                 })}
               </div>
+              <BeforePlantingChecklist />
               <h3 className="text-xl font-bubble text-foreground mb-2">What would you like to do?</h3>
               <p className="text-base text-foreground mb-4">Choose a tool. Follow a few simple steps.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
