@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkles, Save, Check, LogIn, Moon, Search, AlertTriangle, X, Undo2, Droplets, Trash2, ChevronDown, ChevronUp, Thermometer, CloudRain, User, MapPin, Navigation, Printer, Beaker, Calendar, Music, TreePine, Shield, Shuffle, Shovel, Lock, Unlock, Sun, CloudSun, Cloud } from 'lucide-react';
 import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
+import { harvestDuration, plainGrowthHabit } from '@/components/crop-oracle/gardenPlainWords';
 import TrapCropBadge from '@/components/crop-oracle/TrapCropBadge';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -53,13 +54,13 @@ const ENVIRONMENTS = [
 
 /* ─── Chord interval display order ─── */
 const INTERVAL_ORDER = [
-  { key: 'Root (Lead)', label: 'The Star', plainLabel: 'Main Crop', role: 'Root (1st)', emoji: '🌟', hint: 'Your main crop — the headliner of the bed.' },
-  { key: '3rd (Triad)', label: 'The Companion', plainLabel: 'Pest Helper', role: '3rd (Triad)', emoji: '🌿', hint: 'A helpful neighbor that keeps pests away or adds nutrients.' },
-  { key: '5th (Stabilizer)', label: 'The Stabilizer', plainLabel: 'Soil Builder', role: '5th', emoji: '⚓', hint: 'A ground-cover or nitrogen-fixer that feeds the soil.' },
-  { key: '7th (Signal)', label: 'The Signal', plainLabel: 'Pollinator', role: '7th', emoji: '🦋', hint: 'Flowers & herbs that attract pollinators and beneficial insects.' },
-  { key: '9th (Sub-bass)', label: 'The Underground', plainLabel: 'Root Veggie', role: '9th', emoji: '🥔', hint: 'Root vegetables growing beneath the surface.' },
-  { key: '11th (Tension)', label: 'The Sentinel', plainLabel: 'Fungi Layer', role: '11th', emoji: '🍄', hint: 'Fungi that build an underground nutrient network.' },
-  { key: '13th (Top Note)', label: 'The Aerial', plainLabel: 'Tall Cover', role: '13th', emoji: '🌻', hint: 'Tall plants that create shade and wind protection above.' },
+  { key: 'Root (Lead)', label: 'The Star', plainLabel: 'Main plant', role: 'Root (1st)', emoji: '🌟', hint: 'Your main crop — the headliner of the bed.' },
+  { key: '3rd (Triad)', label: 'The Companion', plainLabel: 'Plant neighbor', role: '3rd (Triad)', emoji: '🌿', hint: 'A helpful neighbor that keeps pests away or adds nutrients.' },
+  { key: '5th (Stabilizer)', label: 'The Stabilizer', plainLabel: 'Soil helper group', role: '5th', emoji: '⚓', hint: 'A ground-cover or nitrogen-fixer that feeds the soil.' },
+  { key: '7th (Signal)', label: 'The Signal', plainLabel: 'Flower helper group', role: '7th', emoji: '🦋', hint: 'Flowers & herbs that attract pollinators and beneficial insects.' },
+  { key: '9th (Sub-bass)', label: 'The Underground', plainLabel: 'Roots and low plants', role: '9th', emoji: '🥔', hint: 'Root vegetables growing beneath the surface.' },
+  { key: '11th (Tension)', label: 'The Sentinel', plainLabel: 'Fungi — grown-up help', role: '11th', emoji: '🍄', hint: 'Fungi that build an underground nutrient network.' },
+  { key: '13th (Top Note)', label: 'The Aerial', plainLabel: 'Tall plants', role: '13th', emoji: '🌻', hint: 'Tall plants that create shade and wind protection above.' },
 ];
 
 /* ─── Antagonist & Synergy Rules ─── */
@@ -318,7 +319,7 @@ const CropOracle = () => {
       const { error } = await supabase.from('saved_recipes').delete().eq('id', id);
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ['saved-recipes', userId] });
-      toast({ title: 'Recipe removed', description: 'Deleted from your collection.' });
+      toast({ title: plainMode ? 'Garden plan removed' : 'Recipe removed', description: 'Deleted from your collection.' });
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     } finally {
@@ -413,8 +414,8 @@ const CropOracle = () => {
       setIsSaved(true);
       queryClient.invalidateQueries({ queryKey: ['saved-recipes', userId] });
       toast({
-        title: "Recipe Saved 🌱",
-        description: `Your ${selectedZone.vibe} chord has been stored.`,
+        title: plainMode ? 'Garden plan saved 🌱' : 'Recipe Saved 🌱',
+        description: plainMode ? 'You can find it in My saved garden plans.' : `Your ${selectedZone.vibe} chord has been stored.`,
       });
     } catch (error: any) {
       toast({
@@ -1212,7 +1213,7 @@ const CropOracle = () => {
 
   return (
     <div
-      className="min-h-screen relative"
+      className={`min-h-screen relative ${plainMode ? 'garden-plain-page' : ''}`}
       style={{ background: 'linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 2%) 100%)' }}
     >
       {/* Top Header Bar — unified to prevent mobile overlap */}
@@ -1225,7 +1226,7 @@ const CropOracle = () => {
       >
         <button
           onClick={() => navigate('/stage')}
-          className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 shrink-0"
+          aria-label="Go to the Stage" className="min-w-11 min-h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 shrink-0"
           style={{
             background: 'hsl(0 0% 10%)',
             border: '1px solid hsl(0 0% 20%)',
@@ -1235,7 +1236,7 @@ const CropOracle = () => {
         </button>
 
         {/* Step indicators — inline in header on mobile */}
-        <div className="flex items-center gap-1.5">
+        <div className="hidden sm:flex items-center gap-1.5">
           {[1, 2, 3].map(s => (
             <div
               key={s}
@@ -1253,11 +1254,11 @@ const CropOracle = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="relative group">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="relative group min-w-0">
             <button
               onClick={() => setProMode(!proMode)}
-              className="flex items-center gap-1.5 px-3 min-h-11 rounded-full text-sm font-semibold transition-all"
+              className="flex items-center gap-1.5 px-3 min-h-11 rounded-full text-sm font-semibold transition-all min-w-0"
               style={{
                 background: proMode
                   ? 'linear-gradient(135deg, hsl(270 40% 18%), hsl(270 30% 12%))'
@@ -1275,8 +1276,9 @@ const CropOracle = () => {
             </span>
           </div>
 
-          <div className="relative group">
+          <div className="relative group hidden sm:block">
             <button
+              aria-label={userId ? 'View your profile' : 'Sign in to save your plan'}
               onClick={() => navigate(userId ? '/profile' : '/auth')}
               className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110"
               style={{
@@ -1292,7 +1294,7 @@ const CropOracle = () => {
               )}
             </button>
             <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: '1px solid hsl(45 40% 30%)', color: 'hsl(45 50% 70%)' }}>
-              {userId ? 'View your profile' : 'Sign in to save recipes'}
+              {userId ? 'View your profile' : (plainMode ? 'Sign in to save your plan' : 'Sign in to save recipes')}
             </span>
           </div>
         </div>
@@ -1433,7 +1435,7 @@ const CropOracle = () => {
                       ? 'hsl(0 0% 50%)'
                       : 'hsl(200 50% 60%)',
                 }}>
-                  {weather.waterRec.message}
+                  {plainMode ? 'Check the soil and watering needs with a grown-up.' : weather.waterRec.message}
                 </span>
               </div>
             )}
@@ -1510,6 +1512,10 @@ const CropOracle = () => {
         </div>}
 
         {/* USDA Hardiness Zone Picker */}
+        {plainMode && <p className="mt-4 text-base">Where do you live? Ask a grown-up to help.</p>}
+        <details className="garden-location-details" open={plainMode ? undefined : true}>
+        <summary className="min-h-11 py-3 cursor-pointer font-semibold">For grown-ups — growing zone and state</summary>
+        <p className="text-base">State zones and planting windows are estimates. Check your local frost dates before planting.</p>
         <div
           className="rounded-xl px-3 py-2 mt-2 flex flex-col gap-2"
           style={{
@@ -1551,7 +1557,7 @@ const CropOracle = () => {
                 style={{ background: 'hsl(200 30% 12%)', border: '1px solid hsl(200 40% 25%)' }}
               >
                 <Navigation className="w-2.5 h-2.5" style={{ color: 'hsl(200 50% 55%)' }} />
-                <span className="text-[8px] font-mono" style={{ color: 'hsl(200 50% 60%)' }}>BY STATE</span>
+                <span className="text-[8px] font-mono" style={{ color: 'hsl(200 50% 60%)' }}>{plainMode ? 'Choose your state' : 'BY STATE'}</span>
               </button>
             )}
 
@@ -1567,7 +1573,7 @@ const CropOracle = () => {
                 style={{ background: 'hsl(0 30% 15%)', border: '1px solid hsl(0 40% 30%)' }}
               >
                 <X className="w-2.5 h-2.5" style={{ color: 'hsl(0 50% 55%)' }} />
-                <span className="text-[8px] font-mono" style={{ color: 'hsl(0 50% 60%)' }}>CLEAR</span>
+                <span className="text-[8px] font-mono" style={{ color: 'hsl(0 50% 60%)' }}>{plainMode ? 'Clear growing zone' : 'CLEAR'}</span>
               </button>
             )}
 
@@ -1644,7 +1650,7 @@ const CropOracle = () => {
                         }}
                         title={`${state} — ${info.label}`}
                       >
-                        {info.abbr}
+                        {plainMode ? state : info.abbr}
                         <span className="ml-1 opacity-60">{info.subZone}</span>
                       </button>
                     );
@@ -1654,6 +1660,7 @@ const CropOracle = () => {
             )}
           </AnimatePresence>
         </div>
+        </details>
       </motion.div>
 
       {/* ═══ Weather Alert Banners ═══ */}
@@ -1973,13 +1980,12 @@ const CropOracle = () => {
               transition={{ duration: 0.3 }}
             >
               <h2 className="text-center text-2xl md:text-3xl font-bubble mb-1" style={{ color: selectedZone.color }}>
-                Your {selectedZones.length > 1
-                  ? (plainMode ? selectedZones.map(z => z.plainVibe || z.vibe).join(' + ') : selectedZones.map(z => z.vibe).join(' + '))
-                  : (plainMode ? (selectedZone.plainVibe || selectedZone.vibe) : selectedZone.vibe)} Recipe
+                {plainMode ? 'Your Garden Plan' : `Your ${selectedZones.length > 1 ? selectedZones.map(z => z.vibe).join(' + ') : selectedZone.vibe} Recipe`}
               </h2>
               <p className="text-center text-sm font-mono mb-2" style={{ color: 'hsl(0 0% 45%)' }}>
                 Step 3 — {plainMode ? (proMode ? 'Your Full Garden Plan' : 'Your Garden Plan') : (proMode ? 'The 13th Chord' : 'The Triad')}
               </p>
+              {plainMode && <p className="text-center text-base mb-4">{selectedZones.map(z => z.plainVibe || z.vibe).join(' + ')}<br />Try different plants. Plants you keep will stay.</p>}
               {/* ═══ Shuffle / Reroll Button ═══ */}
               <div className="flex justify-center gap-2 mb-2">
                 <div className="relative group">
@@ -2016,11 +2022,11 @@ const CropOracle = () => {
                     <Shuffle className="w-3 h-3" />
                     {plainMode ? 'Try other plants' : 'SHUFFLE'}
                     {lockedSlots.size > 0 && (
-                      <span className="ml-1 text-[8px] opacity-70">({lockedSlots.size} locked)</span>
+                      <span className="ml-1 text-[8px] opacity-70">({lockedSlots.size} {plainMode ? 'kept' : 'locked'})</span>
                     )}
                   </motion.button>
                   <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: `1px solid ${selectedZone.color}40`, color: selectedZone.color }}>
-                    Rotate new crops into slots
+                    {plainMode ? 'Try different plants. Plants you keep will stay.' : 'Rotate new crops into slots'}
                   </span>
                 </div>
                 {/* Lock All / Unlock All toggle */}
@@ -2081,7 +2087,7 @@ const CropOracle = () => {
                 return (
                   <div className="flex items-center justify-center gap-1.5 mb-3 flex-wrap">
                     <span className="text-[9px] font-mono tracking-widest mr-1" style={{ color: 'hsl(0 0% 35%)' }}>
-                      SEASON:
+                      {plainMode ? 'Planting season:' : 'SEASON:'}
                     </span>
                     {[
                       { id: null, label: 'All', emoji: '🌍' },
@@ -2356,11 +2362,11 @@ const CropOracle = () => {
                   <span className="flex flex-col items-start">
                     <span className="text-xs font-bold">
                       {starCrop
-                        ? `STAR: ${(starCrop.common_name || starCrop.name).toUpperCase()}`
-                        : 'CHOOSE YOUR STAR CROP'}
+                        ? `${plainMode ? 'Your main plant' : 'STAR'}: ${starCrop.common_name || starCrop.name}`
+                        : (plainMode ? 'Choose your main plant' : 'CHOOSE YOUR STAR CROP')}
                     </span>
                     <span className="text-[9px] font-body opacity-50 tracking-normal">
-                      {starCrop ? 'Tap to change · Recipe built around your star' : `${starCandidates.length.toLocaleString()} crops available · Search the full registry`}
+                      {plainMode ? (starCrop ? 'Tap to choose a different main plant' : `${starCandidates.length.toLocaleString()} plants to explore. Find a plant by name.`) : (starCrop ? 'Tap to change · Recipe built around your star' : `${starCandidates.length.toLocaleString()} crops available · Search the full registry`)}
                     </span>
                   </span>
                   {!starCrop && <Search className="w-4 h-4 ml-auto opacity-40" />}
@@ -2387,13 +2393,13 @@ const CropOracle = () => {
                             type="text"
                             value={starSearchQuery}
                             onChange={e => setStarSearchQuery(e.target.value)}
-                            placeholder={`Search by name, mineral, guild role, season...`}
+                            aria-label="Find your main plant" placeholder={plainMode ? 'Type a plant name' : 'Search by name, mineral, guild role, season...'}
                             className="bg-transparent flex-1 text-sm font-body outline-none"
                             style={{ color: 'hsl(0 0% 80%)' }}
                             autoFocus
                           />
                           {starSearchQuery && (
-                            <button onClick={() => setStarSearchQuery('')}>
+                            <button aria-label="Clear main plant search" onClick={() => setStarSearchQuery('')}>
                               <X className="w-4 h-4" style={{ color: 'hsl(0 0% 35%)' }} />
                             </button>
                           )}
@@ -2424,7 +2430,7 @@ const CropOracle = () => {
                             >
                               <X className="w-3 h-3" style={{ color: 'hsl(0 60% 60%)' }} />
                               <span className="text-xs font-mono" style={{ color: 'hsl(0 60% 60%)' }}>
-                                CLEAR STAR — USE AUTO-SELECT
+                                {plainMode ? 'Let the planner choose my main plant' : 'CLEAR STAR — USE AUTO-SELECT'}
                               </span>
                             </button>
                           )}
@@ -2468,7 +2474,7 @@ const CropOracle = () => {
                                       {crop.common_name || crop.name}
                                     </span>
                                     {isSelected && <span className="text-[8px]">🌟</span>}
-                                    {crop.frequency_hz !== selectedZone.hz && (
+                                    {!plainMode && crop.frequency_hz !== selectedZone.hz && (
                                       <span className="text-[8px] font-mono px-1 py-0.5 rounded shrink-0" style={{
                                         background: `${cropZone?.color || 'hsl(0 0% 50%)'}15`,
                                         color: cropZone?.color || 'hsl(0 0% 60%)',
@@ -2476,7 +2482,7 @@ const CropOracle = () => {
                                         {crop.frequency_hz}Hz
                                       </span>
                                     )}
-                                    {ready && (
+                                    {!plainMode && ready && (
                                       <span className="text-[8px] font-mono px-1 py-0.5 rounded shrink-0" style={{
                                         background: 'hsl(120 50% 25% / 0.3)',
                                         color: 'hsl(120 60% 60%)',
@@ -2487,9 +2493,7 @@ const CropOracle = () => {
                                   </div>
                                   <div className="flex items-center gap-1 flex-wrap mt-0.5">
                                     <span className="text-[10px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
-                                      {crop.frequency_hz}Hz • {cropZone?.name || crop.zone_name} • {crop.category}
-                                      {crop.chord_interval ? ` • ${crop.chord_interval}` : ''}
-                                      {crop.dominant_mineral ? ` • ${crop.dominant_mineral}` : ''}
+                                      {plainMode ? 'Check the plant label with a grown-up.' : `${crop.frequency_hz}Hz · ${cropZone?.name || crop.zone_name} · ${crop.category} · ${crop.chord_interval || ''} · ${crop.dominant_mineral || ''}`}
                                     </span>
                                     {(() => {
                                       const fam = getCropFamilyKey(crop);
@@ -2503,8 +2507,8 @@ const CropOracle = () => {
                                         </span>
                                       ) : null;
                                     })()}
-                                    <GrowthHabitBadge habit={crop.growth_habit} size="sm" />
-                                    <TrapCropBadge description={crop.description} guildRole={crop.guild_role} size="sm" />
+                                    <GrowthHabitBadge plainWords={plainMode} habit={crop.growth_habit} size="sm" />
+                                    {!plainMode && <TrapCropBadge description={crop.description} guildRole={crop.guild_role} size="sm" />}
                                   </div>
                                 </div>
                               </button>
@@ -2606,13 +2610,13 @@ const CropOracle = () => {
                                         color: 'hsl(330 60% 65%)',
                                       }}>💚 COMPANION</span>
                                     )}
-                                    {lunarReady && (
+                                    {!plainMode && lunarReady && (
                                       <span className="text-[7px] font-mono px-1 py-0.5 rounded shrink-0" style={{
                                         background: 'hsl(120 50% 25% / 0.3)',
                                         color: 'hsl(120 60% 60%)',
                                       }}>{lunar.phaseEmoji} READY</span>
                                     )}
-                                    <TrapCropBadge description={crop.description} guildRole={crop.guild_role} size="sm" />
+                                    {!plainMode && <TrapCropBadge description={crop.description} guildRole={crop.guild_role} size="sm" />}
                                   </div>
                                   <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                     {sharedSeasons.length > 0 && (
@@ -2628,20 +2632,20 @@ const CropOracle = () => {
                                         background: 'hsl(45 50% 20% / 0.3)',
                                         color: 'hsl(45 60% 55%)',
                                       }}>
-                                        🌾 {harvestAlign === 'close' ? '±15d' : '±30d'}
+                                        🌾 {plainMode ? `May be ready within ${harvestAlign === 'close' ? '15' : '30'} days of your main plant` : (harvestAlign === 'close' ? '±15d' : '±30d')}
                                       </span>
                                     )}
                                     <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>
-                                      {crop.chord_interval || crop.category}
+                                      {plainMode ? 'Suggested plant — check its needs' : (crop.chord_interval || crop.category)}
                                     </span>
-                                    <GrowthHabitBadge habit={crop.growth_habit} size="sm" />
+                                    <GrowthHabitBadge plainWords={plainMode} habit={crop.growth_habit} size="sm" />
                                   </div>
                                 </div>
                                 {swapSlotIndex !== null && (
                                   <span className="text-[8px] font-mono px-1.5 py-0.5 rounded shrink-0" style={{
                                     background: `${selectedZone?.color || 'hsl(45 80% 55%)'}20`,
                                     color: selectedZone?.color || 'hsl(45 80% 55%)',
-                                  }}>SWAP</span>
+                                  }}>{plainMode ? 'Choose this plant' : 'SWAP'}</span>
                                 )}
                               </button>
                             );
@@ -2743,7 +2747,12 @@ const CropOracle = () => {
                         {plainMode ? (proMode ? '7-PLANT GARDEN PLAN' : '3-PLANT GARDEN PLAN') : (proMode ? '7-VOICE PLANTING CHORD' : '3-VOICE TRIAD')}
                       </span>
                       <div className="ml-auto flex items-center gap-2">
-                        {hasData && (
+                        {plainMode && hasData && <details className="w-full"><summary className="min-h-11 py-3 cursor-pointer">For grown-ups — plants sharing a planting season</summary>
+                          <p>{compatible.length} of {slotsWithCrops.length} neighbor plants share a listed season with your main plant ({pct}%). This is not an overall compatibility score or proof it is safe to plant today.</p>
+                          <p>Main plant: {rootCrop?.common_name || rootCrop?.name} — {rootSeasons.join(', ') || 'Not listed'}</p>
+                          {slotsWithCrops.map(s => <p key={s.key}>{s.crop!.common_name || s.crop!.name}: {(s.crop!.planting_season || []).join(', ') || 'Not listed'}</p>)}
+                        </details>}
+                        {!plainMode && hasData && (
                           <TooltipProvider delayDuration={200}>
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -2793,7 +2802,7 @@ const CropOracle = () => {
                             </Tooltip>
                           </TooltipProvider>
                         )}
-                        {hasZoneData && (
+                        {!plainMode && hasZoneData && (
                           <span
                             className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
                             style={{
@@ -2993,7 +3002,7 @@ const CropOracle = () => {
                 {/* Shading Warnings */}
                 {shadingWarnings.length > 0 && (
                   <div className="mx-4 mb-3 rounded-lg px-3 py-2" style={{ background: 'hsl(35 60% 15% / 0.3)', border: '1px solid hsl(35 50% 30% / 0.3)' }}>
-                    <p className="text-[9px] font-mono font-bold mb-1" style={{ color: 'hsl(35 60% 60%)' }}>☀️ SHADING ADVISORY</p>
+                    <p className="text-[9px] font-mono font-bold mb-1" style={{ color: 'hsl(35 60% 60%)' }}>{plainMode ? '☀️ Check the shade with a grown-up' : '☀️ SHADING ADVISORY'}</p>
                     {shadingWarnings.map((w, idx) => (
                       <p key={idx} className="text-[8px] font-mono leading-relaxed" style={{ color: w.severity === 'warning' ? 'hsl(35 50% 55%)' : 'hsl(0 0% 50%)' }}>
                         {w.severity === 'warning' ? '⚠️' : 'ℹ️'} {w.message}
@@ -3039,7 +3048,7 @@ const CropOracle = () => {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bubble text-sm" style={{ color: 'hsl(40 50% 90%)' }}>
-                              {environment === 'food-forest' && FOOD_FOREST_LAYERS[slot.key] ? FOOD_FOREST_LAYERS[slot.key].label : (plainMode && slot.plainLabel ? slot.plainLabel : slot.label)}
+                              {plainMode ? (environment === 'food-forest' ? (['Tall tree group', 'Bushes and small trees', 'Soil helper group', 'Flower helper group', 'Roots and low plants', 'Fungi — grown-up help', 'Climbing plants'][i]) : slot.plainLabel || `Plant ${i + 1}`) : (environment === 'food-forest' && FOOD_FOREST_LAYERS[slot.key] ? FOOD_FOREST_LAYERS[slot.key].label : slot.label)}
                             </span>
                             {!plainMode && (
                               <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{
@@ -3050,7 +3059,7 @@ const CropOracle = () => {
                                 {slot.role}
                               </span>
                             )}
-                            {slot.crop && isReady && (
+                            {!plainMode && slot.crop && isReady && (
                               <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{
                                 background: 'hsl(120 50% 25% / 0.3)',
                                 color: 'hsl(120 60% 60%)',
@@ -3065,7 +3074,7 @@ const CropOracle = () => {
                                 color: 'hsl(45 80% 55%)',
                                 border: '1px solid hsl(45 80% 40% / 0.25)',
                               }}>
-                                🤝 COMPANION
+                                {plainMode ? '🤝 Suggested neighbor' : '🤝 COMPANION'}
                               </span>
                             )}
                             {starCrop && slot.crop && !slot.isCompanionFill && i > 0 && !manualOverrides[i] && (
@@ -3073,7 +3082,7 @@ const CropOracle = () => {
                                 background: 'hsl(0 0% 15% / 0.5)',
                                 color: 'hsl(0 0% 40%)',
                               }}>
-                                AUTO
+                                {plainMode ? 'Planner choice' : 'AUTO'}
                               </span>
                             )}
                             {swapSlotIndex === i && (
@@ -3081,7 +3090,7 @@ const CropOracle = () => {
                                 background: `${selectedZone.color}20`,
                                 color: selectedZone.color,
                               }}>
-                                ↕ TAP A SEARCH RESULT TO SWAP
+                                {plainMode ? 'Choose a plant from the search results below' : '↕ TAP A SEARCH RESULT TO SWAP'}
                               </span>
                             )}
                           </div>
@@ -3097,7 +3106,7 @@ const CropOracle = () => {
                                       slot.crop.dominant_mineral ? `• Rich in ${slot.crop.dominant_mineral}` : '',
                                       slot.crop.cultural_role ? `• ${slot.crop.cultural_role}` : '',
                                     ].filter(Boolean).join(' ') || null;
-                                  return cropDesc ? (
+                                  return cropDesc && !plainMode ? (
                                     <Tooltip>
                                       <TooltipTrigger asChild>
                                         <span className="cursor-help border-b border-dotted" style={{ borderColor: 'hsl(0 0% 30%)' }}>
@@ -3121,9 +3130,9 @@ const CropOracle = () => {
                                   );
                                 })()}
                                 {slot.crop.spacing_inches && (
-                                  <span style={{ color: 'hsl(0 0% 35%)' }}> • {slot.crop.spacing_inches}" spacing</span>
+                                  <span style={{ color: 'hsl(0 0% 35%)' }}> • {plainMode ? `Leave ${slot.crop.spacing_inches} inches between plants` : `${slot.crop.spacing_inches}" spacing`}</span>
                                 )}
-                                {slot.crop.hardiness_zone_min != null && slot.crop.hardiness_zone_max != null && (
+                                {!plainMode && slot.crop.hardiness_zone_min != null && slot.crop.hardiness_zone_max != null && (
                                   <span
                                     className="text-[8px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
                                     style={{
@@ -3136,9 +3145,17 @@ const CropOracle = () => {
                                   </span>
                                 )}
                               </p>
+                              {plainMode && <details className="mt-2"><summary className="min-h-11 py-3 cursor-pointer font-semibold">For grown-ups — plant details</summary>
+                                <p>Full plant name: {slot.crop.common_name || slot.crop.name}</p>
+                                {slot.crop.scientific_name && <p>Scientific name: {slot.crop.scientific_name}</p>}
+                                <p>{slot.crop.description || slot.crop.library_note || 'No plant notes listed.'}</p>
+                                <p>Growing zones: {slot.crop.hardiness_zone_min != null ? formatSubZone(slot.crop.hardiness_zone_min) : 'Not listed'}–{slot.crop.hardiness_zone_max != null ? formatSubZone(slot.crop.hardiness_zone_max) : 'Not listed'}</p>
+                                <p>Plant group: {slot.crop.category}. Growth type: {slot.crop.growth_habit || 'Not listed'}.</p>
+                              </details>}
+                              {plainMode && /medicin|fung|mushroom/i.test(`${slot.crop.category} ${slot.crop.growth_habit}`) && <p>Grown-up help needed. Do not taste this plant or fungus.</p>}
                               {/* Growth Habit & Harvest Indicators */}
                               <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                <GrowthHabitBadge habit={slot.crop!.growth_habit} size="sm" />
+                                <GrowthHabitBadge plainWords={plainMode} habit={slot.crop!.growth_habit} size="sm" />
                                 {/* Sun requirement indicator */}
                                 {(() => {
                                   const sun = getSunRequirement(slot.crop!);
@@ -3159,7 +3176,7 @@ const CropOracle = () => {
                                 {slot.layer && (
                                   <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
                                     style={{ background: 'hsl(200 30% 18% / 0.3)', color: 'hsl(200 50% 60%)', border: '1px solid hsl(200 30% 30% / 0.3)' }}>
-                                    📐 {slot.layer.layer} ~{slot.layer.heightFt}ft
+                                    📐 {plainMode ? `${slot.layer.layer === 'ground' ? 'Near the ground' : plainGrowthHabit(slot.layer.layer)} · About ${slot.layer.heightFt} feet tall` : `${slot.layer.layer} ~${slot.layer.heightFt}ft`}
                                   </span>
                                 )}
                                 {starCrop && slot.crop && i > 0 && (() => {
@@ -3170,7 +3187,7 @@ const CropOracle = () => {
                                   return (starLists || cLists) ? (
                                     <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
                                       style={{ background: 'hsl(330 50% 25% / 0.3)', color: 'hsl(330 60% 65%)', border: '1px solid hsl(330 40% 35% / 0.3)' }}>
-                                      💚 USDA COMPANION
+                                      {plainMode ? '💚 Listed as a plant neighbor' : '💚 USDA COMPANION'}
                                     </span>
                                   ) : null;
                                 })()}
@@ -3180,27 +3197,27 @@ const CropOracle = () => {
                                   return needsTrellis ? (
                                     <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1"
                                       style={{ background: 'hsl(270 40% 20% / 0.3)', color: 'hsl(270 50% 65%)', border: '1px solid hsl(270 40% 35% / 0.3)' }}>
-                                      🪜 Trellis
+                                      🪜 {plainMode ? 'Needs something to climb' : 'Trellis'}
                                     </span>
                                   ) : null;
                                 })()}
-                                {slot.crop!.harvest_days && (
+                                {(plainMode || slot.crop!.harvest_days) && (
                                   <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1"
                                     style={{ background: 'hsl(45 40% 18% / 0.3)', color: 'hsl(45 60% 60%)', border: '1px solid hsl(45 40% 30% / 0.3)' }}>
-                                    🌾 {slot.crop!.harvest_days}d harvest
+                                    🌾 {plainMode ? harvestDuration(slot.crop!.harvest_days) : `${slot.crop!.harvest_days}d harvest`}
                                   </span>
                                 )}
                                 {/* In-season badge */}
                                 {slot.crop && isInCurrentSeason(slot.crop) && (
                                   <span className="text-[7px] font-mono font-bold px-1.5 py-0.5 rounded inline-flex items-center gap-1"
                                     style={{ background: 'hsl(145 50% 18% / 0.4)', color: 'hsl(145 70% 55%)', border: '1px solid hsl(145 50% 35% / 0.4)' }}>
-                                    ✅ IN SEASON
+                                    {plainMode ? '✅ Listed for this season' : '✅ IN SEASON'}
                                   </span>
                                 )}
                                 {slot.crop && !isInCurrentSeason(slot.crop) && (slot.crop.planting_season?.length ?? 0) > 0 && (
                                   <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1"
                                     style={{ background: 'hsl(0 40% 15% / 0.3)', color: 'hsl(0 50% 50%)', border: '1px solid hsl(0 30% 25% / 0.3)' }}>
-                                    🕐 OFF SEASON
+                                    {plainMode ? '🕐 Check another planting season' : '🕐 OFF SEASON'}
                                   </span>
                                 )}
                                 {/* Zone-aware planting window */}
@@ -3228,7 +3245,7 @@ const CropOracle = () => {
                                   if (!hasOverlap && rootSeasons.length > 0 && slotSeasons.length > 0) return (
                                     <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1"
                                       style={{ background: 'hsl(0 50% 15% / 0.4)', color: 'hsl(0 60% 60%)', border: '1px solid hsl(0 40% 30% / 0.3)' }}>
-                                      ⚠️ Season mismatch
+                                      {plainMode ? '⚠️ Different planting seasons' : '⚠️ Season mismatch'}
                                     </span>
                                   );
                                   return null;
@@ -3248,7 +3265,7 @@ const CropOracle = () => {
                               {/* Inline companion swap suggestions */}
                               {slot.crop && slot.crop.companion_crops && slot.crop.companion_crops.length > 0 && (
                                 <div className="flex items-center gap-1 mt-1.5 flex-wrap">
-                                  <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>SWAP →</span>
+                                  <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>{plainMode ? 'Choose this plant' : 'SWAP →'}</span>
                                   {slot.crop.companion_crops.slice(0, 4).map((compName) => {
                                     const matchedCrop = (allCrops || []).find(mc => {
                                       const cn = (mc.common_name || mc.name).toLowerCase();
@@ -3271,7 +3288,7 @@ const CropOracle = () => {
                                           if (currentCrop) setPreSwapCrops(prev => ({ ...prev, [i]: prev[i] || currentCrop }));
                                           setManualOverrides(prev => ({ ...prev, [i]: matchedCrop }));
                                           toast({
-                                            title: `${slot.label} swapped`,
+                                            title: plainMode ? 'Plant changed' : `${slot.label} swapped`,
                                             description: `Now: ${matchedCrop.common_name || matchedCrop.name}`,
                                           });
                                         }}
@@ -3285,16 +3302,16 @@ const CropOracle = () => {
                             </>
                           ) : (
                             <p className="text-xs font-mono italic mt-0.5" style={{ color: 'hsl(0 0% 25%)' }}>
-                              No match in registry
+                              {plainMode ? 'No plant found. Try another name.' : 'No match in registry'}
                             </p>
                           )}
                           <button className="min-h-11 px-3 py-2 mt-2 rounded-xl border border-border text-sm text-foreground"
                             onClick={() => { setSwapSlotIndex(swapSlotIndex === i ? null : i); setSearchQuery(''); }}>
                             {swapSlotIndex === i ? 'Cancel plant change' : 'Change this plant'}
                           </button>
-                          {!proMode && (environment === 'food-forest' ? FOOD_FOREST_LAYERS[slot.key]?.hint : slot.hint) && (
+                          {(plainMode || !proMode) && (environment === 'food-forest' ? FOOD_FOREST_LAYERS[slot.key]?.hint : slot.hint) && (
                             <p className="text-[10px] mt-1 leading-snug" style={{ color: 'hsl(40 30% 50% / 0.6)' }}>
-                              💡 {environment === 'food-forest' && FOOD_FOREST_LAYERS[slot.key] ? FOOD_FOREST_LAYERS[slot.key].hint : slot.hint}
+                              💡 {plainMode ? (i === 0 ? 'Your main plant is the starting point for this plan.' : 'This is a suggested plant group. Check this plant’s needs with a grown-up.') : (environment === 'food-forest' && FOOD_FOREST_LAYERS[slot.key] ? FOOD_FOREST_LAYERS[slot.key].hint : slot.hint)}
                             </p>
                           )}
                         </div>
@@ -3318,14 +3335,14 @@ const CropOracle = () => {
                                 return next;
                               });
                               setIsSaved(false);
-                              toast({ title: `${slot.label} restored`, description: previousCrop ? `Reverted to ${previousCrop.common_name || previousCrop.name}` : 'Reverted to auto-selected crop.' });
+                              toast({ title: plainMode ? 'Plant change undone' : `${slot.label} restored`, description: previousCrop ? `Reverted to ${previousCrop.common_name || previousCrop.name}` : 'Reverted to auto-selected crop.' });
                             }}
                             className="min-w-11 min-h-11 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-110"
                             style={{
                               background: 'hsl(0 0% 12%)',
                               border: '1px solid hsl(0 0% 20%)',
                             }}
-                            title="Undo swap"
+                            aria-label="Undo plant change" title="Undo plant change"
                           >
                             <Undo2 className="w-3.5 h-3.5" style={{ color: 'hsl(0 0% 55%)' }} />
                           </button>
@@ -3355,7 +3372,7 @@ const CropOracle = () => {
                                 return next;
                               });
                             }}
-                            className="min-w-11 min-h-11 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-110"
+                            className="min-w-11 min-h-11 px-3 rounded-full flex items-center justify-center gap-2 shrink-0 transition-all hover:scale-110"
                             style={{
                               background: lockedSlots.has(i) ? `${selectedZone.color}20` : 'hsl(0 0% 12%)',
                               border: `1px solid ${lockedSlots.has(i) ? `${selectedZone.color}50` : 'hsl(0 0% 20%)'}`,
@@ -3363,6 +3380,7 @@ const CropOracle = () => {
                             aria-label={`${lockedSlots.has(i) ? 'Let this plant change' : 'Keep this plant'}: ${slot.crop.common_name || slot.crop.name}`}
                             title={lockedSlots.has(i) ? 'Let this plant change' : 'Keep this plant'}
                           >
+                            {plainMode && <span className="text-sm">{lockedSlots.has(i) ? 'Let this plant change' : 'Keep this plant'}</span>}
                             {lockedSlots.has(i) ? (
                               <Lock className="w-3 h-3" style={{ color: selectedZone.color }} />
                             ) : (
@@ -3390,7 +3408,7 @@ const CropOracle = () => {
                   }}
                 >
                   <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
-                    {environment === 'pot' ? '🪴 CONTAINER' : environment === 'farm' ? '🚜 FARM' : environment === 'high-tunnel' ? '🏠 HIGH TUNNEL' : environment === 'food-forest' ? '🌳 FOOD FOREST' : '🌱 RAISED BED'} MODE
+                    {plainMode ? (ENVIRONMENTS.find(e => e.id === environment)?.label || 'Garden space') : (environment === 'pot' ? '🪴 CONTAINER' : environment === 'farm' ? '🚜 FARM' : environment === 'high-tunnel' ? '🏠 HIGH TUNNEL' : environment === 'food-forest' ? '🌳 FOOD FOREST' : '🌱 RAISED BED') + ' MODE'}
                   </span>
                   <div className="flex items-center gap-3">
                     <div
@@ -3408,14 +3426,14 @@ const CropOracle = () => {
                     >
                       <Droplets className="w-3 h-3" style={{ color: 'hsl(200 60% 55%)' }} />
                       <span className="text-[8px] font-mono" style={{ color: 'hsl(200 40% 55%)' }}>
-                        {environment === 'pot' ? 'HAND WATER'
+                        {plainMode ? 'Water with a grown-up' : environment === 'pot' ? 'HAND WATER'
                           : environment === 'farm' ? 'FLOOD / PIVOT'
                           : environment === 'high-tunnel' ? 'DRIP TAPE 12"'
                           : 'DRIP LINE 6-8"'}
                       </span>
                     </div>
                     <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
-                      {recipeCrops.length} CROPS IN ZONE
+                      {recipeCrops.length} {plainMode ? 'plants in this group' : 'CROPS IN ZONE'}
                     </span>
                   </div>
                 </div>
@@ -3434,7 +3452,7 @@ const CropOracle = () => {
                   transition={{ delay: 0.6 }}
                 >
                   <p className="text-[9px] font-mono tracking-wider mb-2" style={{ color: 'hsl(45 80% 55% / 0.6)' }}>
-                    ★ STAR COMPANIONS — {swapSlotIndex !== null ? 'TAP TO SWAP' : 'TAP A SLOT FIRST, THEN TAP A NAME'}
+                    {plainMode ? 'Neighbors listed for your main plant — tap a name to choose it.' : '★ STAR COMPANIONS — ' + (swapSlotIndex !== null ? 'TAP TO SWAP' : 'TAP A SLOT FIRST, THEN TAP A NAME')}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {starCrop.companion_crops.map((name, ci) => {
@@ -3450,7 +3468,7 @@ const CropOracle = () => {
                           key={ci}
                           onClick={() => {
                             if (!matchedCrop) {
-                              toast({ title: `"${name}" not found`, description: 'No match in the crop registry.' });
+                              toast({ title: `"${name}" not found`, description: plainMode ? 'No plant found. Try another name.' : 'No match in the crop registry.' });
                               return;
                             }
                             if (swapSlotIndex !== null) {
@@ -3508,7 +3526,7 @@ const CropOracle = () => {
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    placeholder={swapSlotIndex !== null
+                    aria-label="Find a plant for your garden plan" placeholder={plainMode ? (swapSlotIndex !== null ? 'Find a plant to put in this space' : 'Find a plant by name') : swapSlotIndex !== null
                       ? `Search to swap ${INTERVAL_ORDER[swapSlotIndex].label}...`
                       : `Search ${(allCrops?.length || 0).toLocaleString()} crops by name, family, mineral, season...`
                     }
@@ -3516,7 +3534,7 @@ const CropOracle = () => {
                     style={{ color: 'hsl(0 0% 80%)' }}
                   />
                   {searchQuery && (
-                    <button onClick={() => setSearchQuery('')}>
+                    <button aria-label="Clear plant search" onClick={() => setSearchQuery('')}>
                       <X className="w-4 h-4" style={{ color: 'hsl(0 0% 35%)' }} />
                     </button>
                   )}
@@ -3557,7 +3575,7 @@ const CropOracle = () => {
                               <span className="text-sm font-body truncate" style={{ color: 'hsl(0 0% 80%)' }}>
                                 {crop.common_name || crop.name}
                               </span>
-                              {ready && (
+                              {!plainMode && ready && (
                                 <span className="text-[8px] font-mono px-1 py-0.5 rounded shrink-0" style={{
                                   background: 'hsl(120 50% 25% / 0.3)',
                                   color: 'hsl(120 60% 60%)',
@@ -3570,14 +3588,13 @@ const CropOracle = () => {
                                   background: `${selectedZone?.color || 'hsl(45 80% 55%)'}20`,
                                   color: selectedZone?.color || 'hsl(45 80% 55%)',
                                 }}>
-                                  TAP TO SWAP
+                                  {plainMode ? 'Choose this plant' : 'TAP TO SWAP'}
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-1 flex-wrap mt-0.5">
                               <span className="text-[10px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
-                                {crop.frequency_hz}Hz • {zoneData?.name || crop.zone_name} • {crop.category}
-                                {crop.chord_interval && ` • ${crop.chord_interval}`}
+                                {plainMode ? 'Check the plant label with a grown-up.' : `${crop.frequency_hz}Hz · ${zoneData?.name || crop.zone_name} · ${crop.category} · ${crop.chord_interval || ''}`}
                               </span>
                               {(() => {
                                 const fam = getCropFamilyKey(crop);
@@ -3591,13 +3608,13 @@ const CropOracle = () => {
                                   </span>
                                 ) : null;
                               })()}
-                              <GrowthHabitBadge habit={crop.growth_habit} size="sm" />
-                              <TrapCropBadge description={crop.description} guildRole={crop.guild_role} size="sm" />
+                              <GrowthHabitBadge plainWords={plainMode} habit={crop.growth_habit} size="sm" />
+                              {!plainMode && <TrapCropBadge description={crop.description} guildRole={crop.guild_role} size="sm" />}
                             </div>
                           </div>
                           {crop.spacing_inches && (
                             <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(0 0% 30%)' }}>
-                              {crop.spacing_inches}"
+                              {plainMode ? `Leave ${crop.spacing_inches} inches between plants` : `${crop.spacing_inches}"`}
                             </span>
                           )}
                         </button>
@@ -3608,7 +3625,7 @@ const CropOracle = () => {
 
                 {searchQuery.length >= 2 && searchResults.length === 0 && (
                   <p className="text-center text-xs font-mono mt-3" style={{ color: 'hsl(0 0% 30%)' }}>
-                    No crops found for "{searchQuery}"
+                    No plants found for "{searchQuery}". Try another name.
                   </p>
                 )}
               </motion.div>
@@ -3707,7 +3724,7 @@ const CropOracle = () => {
                     border: '1px solid hsl(45 80% 55% / 0.3)',
                   }}
                 >
-                  START OVER
+                  {plainMode ? 'Start a new plan' : 'START OVER'}
                 </button>
               </div>
             </motion.div>
@@ -3732,7 +3749,7 @@ const CropOracle = () => {
               }}
             >
               <Leaf className="w-3.5 h-3.5" />
-              MY RECIPES ({savedRecipes.length})
+              {plainMode ? 'My saved garden plans' : 'MY RECIPES'} ({savedRecipes.length})
               {showSavedRecipes ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
 
@@ -3784,16 +3801,16 @@ const CropOracle = () => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-bubble text-sm" style={{ color: zone?.color || 'hsl(0 0% 70%)' }}>
-                                  {recipe.zone_vibe}
+                                  {plainMode ? (zone?.plainVibe || recipe.zone_vibe) : recipe.zone_vibe}
                                 </span>
                                 <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{
                                   background: 'hsl(0 0% 10%)',
                                   color: 'hsl(0 0% 45%)',
                                 }}>
-                                  {envLabel} {recipe.environment?.toUpperCase()}
+                                  {envLabel} {plainMode ? (ENVIRONMENTS.find(e => e.id === recipe.environment)?.label || recipe.environment) : recipe.environment?.toUpperCase()}
                                 </span>
                                 <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
-                                  {filledCount}/7 voices
+                                  {filledCount} {plainMode ? 'plants' : '/7 voices'}
                                 </span>
                               </div>
                               <p className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
@@ -3815,7 +3832,7 @@ const CropOracle = () => {
                                     border: '1px solid hsl(0 40% 30%)',
                                   }}
                                 >
-                                  {deletingRecipeId === recipe.id ? '...' : 'DELETE'}
+                                  {deletingRecipeId === recipe.id ? 'Deleting…' : (plainMode ? 'Delete plan' : 'DELETE')}
                                 </button>
                                 <button
                                   onClick={() => setConfirmDeleteId(null)}
@@ -3826,7 +3843,7 @@ const CropOracle = () => {
                                     border: '1px solid hsl(0 0% 18%)',
                                   }}
                                 >
-                                  KEEP
+                                  {plainMode ? 'Keep plan' : 'KEEP'}
                                 </button>
                               </div>
                             ) : (
@@ -3837,7 +3854,7 @@ const CropOracle = () => {
                                   background: 'hsl(0 0% 10%)',
                                   border: '1px solid hsl(0 0% 18%)',
                                 }}
-                                title="Delete recipe"
+                                aria-label="Delete garden plan" title="Delete garden plan"
                               >
                                 <Trash2 className="w-3 h-3" style={{ color: 'hsl(0 40% 50%)' }} />
                               </button>
@@ -3849,7 +3866,7 @@ const CropOracle = () => {
                             {chordSlots.map((slot, j) => (
                               <div key={j} className="flex items-center gap-2">
                                 <span className="text-[9px] font-mono w-20 shrink-0" style={{ color: 'hsl(0 0% 30%)' }}>
-                                  {slot.role || slot.label}
+                                  {plainMode ? (INTERVAL_ORDER[j]?.plainLabel || `Plant ${j + 1}`) : (slot.role || slot.label)}
                                 </span>
                                 <span className="text-[10px] font-body truncate" style={{
                                   color: slot.crop_name ? 'hsl(0 0% 60%)' : 'hsl(0 0% 20%)',
@@ -3881,7 +3898,7 @@ const CropOracle = () => {
                       }}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      CREATE NEW RECIPE
+                      {plainMode ? 'Start a new plan' : 'CREATE NEW RECIPE'}
                     </button>
                   </div>
                 </motion.div>

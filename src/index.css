@@ -5,6 +5,36 @@
 @tailwind utilities;
 
 @layer components {
+  .garden-plain-page > .fixed .absolute,
+  .garden-plain-page .garden-plan-controls .group > span.absolute { display: none; }
+  .garden-plain-page > .fixed > .flex { min-width: 0; }
+  .garden-plain-page > .fixed > button { min-width: 44px; flex-shrink: 0; }
+  .garden-plain-page .garden-plan-controls :is(p, span, label, button, input),
+  .garden-plain-page .garden-location-details :is(p, span, button) {
+    font-size: max(0.875rem, 1em);
+    line-height: 1.5;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  .garden-plain-page .garden-plan-controls :is(button, input, summary),
+  .garden-plain-page .garden-location-details :is(button, summary) {
+    min-height: 44px;
+    scroll-margin-top: 155px;
+  }
+  .garden-plain-page .garden-plan-controls .flex,
+  .garden-plain-page .garden-location-details .flex {
+    flex-wrap: wrap;
+  }
+  .garden-plain-page .garden-plan-controls .flex-1 { min-width: 0; }
+  .garden-plain-page .garden-plan-controls .truncate,
+  .garden-plain-page .garden-location-details .truncate {
+    white-space: normal;
+    overflow: visible;
+  }
+  .garden-plain-page .garden-plan-controls :is(p, span)[style],
+  .garden-plain-page .garden-location-details :is(p, span)[style] {
+    color: hsl(var(--foreground)) !important;
+  }
   .garden-tool-details {
     overflow-wrap: anywhere;
     font-size: 1rem;

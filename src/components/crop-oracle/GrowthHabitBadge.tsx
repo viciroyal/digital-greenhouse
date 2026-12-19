@@ -1,3 +1,4 @@
+import { plainGrowthHabit } from './gardenPlainWords';
 /**
  * GrowthHabitBadge — displays the growth_habit from the DB as a compact pill.
  * Shared by CropOracle chord cards, search results, star picker, and CropLibrary.
@@ -28,13 +29,14 @@ interface GrowthHabitBadgeProps {
   habit: string | null | undefined;
   /** 'sm' = 7px font (chord cards), 'md' = 8px (search results) */
   size?: 'sm' | 'md';
+  plainWords?: boolean;
 }
 
-const GrowthHabitBadge = ({ habit, size = 'sm' }: GrowthHabitBadgeProps) => {
+const GrowthHabitBadge = ({ habit, size = 'sm', plainWords = false }: GrowthHabitBadgeProps) => {
   if (!habit) return null;
   const key = habit.toLowerCase().trim();
   const meta = HABIT_META[key] || { ...FALLBACK, label: habit };
-  const fontSize = size === 'sm' ? 'text-[7px]' : 'text-[8px]';
+  const fontSize = plainWords ? 'text-sm' : size === 'sm' ? 'text-[7px]' : 'text-[8px]';
 
   return (
     <span
@@ -45,7 +47,7 @@ const GrowthHabitBadge = ({ habit, size = 'sm' }: GrowthHabitBadgeProps) => {
         border: `1px solid ${meta.color}25`,
       }}
     >
-      {meta.emoji} {meta.label}
+      {meta.emoji} {plainWords ? plainGrowthHabit(key) : meta.label}
     </span>
   );
 };

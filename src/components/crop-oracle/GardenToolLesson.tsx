@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 
 export const GARDEN_TOOL_LESSONS = {
   soil: { title: 'Get the soil ready', hint: 'Find out what your plants need to grow in.', steps: ['Find a pot or garden space with a grown-up.', 'Ask them to help choose soil for your plants.', 'Let a grown-up measure and mix any soil additives.'], adult: true },
-  calendar: { title: 'When to plant', hint: 'See when to start each plant.', steps: ['Find your plant below.', 'Look at its planting months.', 'Ask a grown-up to check the weather before planting.'], adult: false },
+  calendar: { title: 'When to plant', hint: 'See when to start each plant.', steps: ['Find your plant below.', 'Read when to plant and how to start.', 'Check the seed packet and weather with a grown-up.'], adult: false },
   propagation: { title: 'Start my seeds', hint: 'Take the first steps to grow a plant.', steps: ['Choose your seeds with a grown-up. Read the seed packet together.', 'Fill a small pot or seed tray with seed-starting mix.', 'Follow the packet for seed depth, water and light. Label your plant!'], adult: true },
-  pairing: { title: 'Choose plant neighbors', hint: 'Explore plants that can grow together.', steps: ['Tap an empty plant space.', 'Search for a plant you like.', 'Ask a grown-up to check spacing and whether the plants grow well together.'], adult: false },
+  pairing: { title: 'Choose plant neighbors', hint: 'Explore plants that can grow together.', steps: ['Tap Choose a plant in an empty space.', 'Search for a plant you like.', 'Read the neighbor note together. Ask a grown-up to check sunlight, water, and room to grow.'], adult: false },
   scent: { title: 'Plants that help with bugs', hint: 'Explore helper plants for your garden.', steps: ['Look at the plants.', 'Read how each one may help.', 'Pick one to learn about with a grown-up.'], adult: false },
   hole: { title: 'Plant a tree with a grown-up', hint: 'Plan a place for a tree.', steps: ['Choose a tree and a safe place with a grown-up.', 'Let the grown-up check underground pipes and wires before digging.', 'Ask them to check the tree label, dig and measure the hole.'], adult: true },
   suppliers: { title: 'Get supplies with a grown-up', hint: 'Find places to get seeds and supplies.', steps: ['Show your garden plan to a grown-up.', 'Make a list of what you need together.', 'Let the grown-up check prices and open shop links.'], adult: true },
@@ -23,7 +23,7 @@ export default function GardenToolLesson({ tool, onClose, children }: { tool: Ga
       <ol className="list-decimal pl-6 space-y-2 text-base leading-relaxed">
         {lesson.steps.map(step => <li key={step}>{step}</li>)}
       </ol>
-      <p className="my-4 rounded-xl bg-secondary p-3 text-sm leading-relaxed">{tool === 'scent' ? 'Ask a grown-up before touching or tasting a plant. Watch insects without touching them.' : 'Grown-up help needed for digging, soil additives, mixtures and purchases. Never taste an unknown plant or mushroom.'}</p>
+      <p className="my-4 rounded-xl bg-secondary p-3 text-sm leading-relaxed">{tool === 'pairing' ? 'Ask a grown-up to check sunlight, water, and room to grow before planting.' : tool === 'calendar' ? 'Check the seed packet and local weather with a grown-up before planting.' : tool === 'scent' ? 'Ask a grown-up before touching or tasting a plant. Watch insects without touching them.' : 'Grown-up help needed for digging, soil additives, mixtures and purchases. Never taste an unknown plant or mushroom.'}</p>
       {lesson.adult ? (
         <details className="mt-4">
           <summary className="min-h-11 py-3 cursor-pointer font-semibold">{tool === 'modal' ? 'More details — music names' : 'For grown-ups — more details'}</summary>
