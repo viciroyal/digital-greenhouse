@@ -8,6 +8,13 @@
       "when": 1797651913437,
       "tag": "0000_persist_current_garden_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797668484258,
+      "tag": "0001_planted_spot_records",
+      "breakpoints": true
     }
   ]
 }

@@ -9,3 +9,5 @@
 
 - Scene tasks use the shared TaskDialog with one URL-selected task, bounded internal scrolling, and state owned above the task. Why: one task stays readable without losing edits or creating nested dialogs.
 - Bed size is saved in feet regardless of the entry unit; convert inches only at the calculator boundary. Why: switching units must not change saved beds or planting quantities.
+
+- Planted-spot journals and photos use the verified garden-bed-settings owner; saved geometry identities come from its pure plantedSpots module shared with the UI. Why: ticks must not migrate to moved spots, and both sign-in methods need identical private access.

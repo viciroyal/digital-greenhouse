@@ -384,6 +384,37 @@ export type Database = {
         }
         Relationships: []
       }
+      planted_spot_records: {
+        Row: {
+          notes: string
+          owner_id: string
+          photo_path: string | null
+          planted: boolean
+          planted_at: string | null
+          spot_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          notes?: string
+          owner_id: string
+          photo_path?: string | null
+          planted?: boolean
+          planted_at?: string | null
+          spot_key: string
+          updated_at?: string
+        }
+        Update: {
+          notes?: string
+          owner_id?: string
+          photo_path?: string | null
+          planted?: boolean
+          planted_at?: string | null
+          spot_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

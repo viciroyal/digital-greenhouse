@@ -1,4 +1,7 @@
 # Current work
+- [x] Reviewed and answered: account verification, personalized weekly tasks, privacy/account controls, and a connected Plan → Plant → Care → Harvest journey.
+- [x] Add a private planted-spots pop-up from saved marks with ticks, photos, notes, and separate Save spot persistence.
+- [x] 230 tests passed; phone/desktop checks exercised ticks, notes, photo upload/removal, failed save/retry, drafts and reload with simulated storage. Live access rejected missing/forged tokens, forged owners and unsaved spots; real garden records were not changed.
 - [x] Mark planting spots (one at a time or a whole plant strip), build “My garden layout” from them with numbered circles and feet-and-inches distances, and save marks with Save bed settings; 224 tests and desktop/phone checks passed with simulated saves.
 - [x] Add measured rulers, row/column guides, and spot lookup in feet and inches (nearest ⅛ inch); 219 tests and desktop/phone checks passed with simulated saves, leaving the real garden unchanged.
 - [x] Add inches to presets and custom entry; verify unit switching, saved physical dimensions, and matching plant counts.

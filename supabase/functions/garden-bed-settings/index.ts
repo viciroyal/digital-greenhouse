@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
 import { z } from 'npm:zod@3';
+import { savedPlantingSpots, PHOTO_TYPES, MAX_PHOTO_BYTES, spotPhotoPrefix, isOwnSpotPhoto } from './plantedSpots.ts';
 
 // Trusted issuer from this app's public Clerk publishable key, never from a request.
 const clerkIssuer = 'https://ready-troll-19.clerk.accounts.dev';
@@ -31,6 +32,9 @@ const planSchema = z.object({
     && Object.values(p.marks ?? {}).reduce((sum, list) => sum + list.length, 0) <= 1500);
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('load') }).strict(),
+  z.object({ action: z.literal('planted-load') }).strict(),
+  z.object({ action: z.literal('planted-save'), spotKey: z.string().min(1).max(256), planted: z.boolean(), notes: z.string().max(2000), photoPath: z.string().max(1000).nullable() }).strict(),
+  z.object({ action: z.literal('photo-upload'), spotKey: z.string().min(1).max(256), mime: z.enum(['image/jpeg','image/png','image/webp']) }).strict(),
   z.object({ action: z.literal('save'), plan: planSchema }).strict(),
 ]);
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -64,6 +68,57 @@ Deno.serve(async req => {
       const { data, error } = await client.from('current_garden_plans').select('plan_data,updated_at').eq('owner_id', owner).maybeSingle();
       if (error) throw error;
       return json({ plan: data?.plan_data ?? null, savedAt: data?.updated_at ?? null });
+    }
+    if (parsed.data.action !== 'save') {
+      const body = parsed.data;
+      const bucket = client.storage.from('planted-spot-photos');
+      const prefix = `${encodeURIComponent(owner)}/`;
+      const { data: saved, error: planError } = await client.from('current_garden_plans').select('plan_data').eq('owner_id', owner).maybeSingle();
+      if (planError) throw planError;
+      const validPlan = planSchema.safeParse(saved?.plan_data);
+      const spots = validPlan.success ? savedPlantingSpots(validPlan.data) : [];
+      const keys = new Set(spots.map(s => s.key));
+      if (body.action === 'planted-load') {
+        // Only current saved spots are returned. Older journals remain private, not reassigned.
+        if (!keys.size) return json({ records: [] });
+        const records: Record<string, unknown>[] = [];
+        for (let offset = 0; ; ) {
+          const { data, error } = await client.from('planted_spot_records').select('spot_key,planted,planted_at,notes,photo_path,updated_at').eq('owner_id', owner).order('spot_key').range(offset, offset + 499);
+          if (error) throw error;
+          if (!data?.length) break;
+          for (const record of data) if (keys.has(record.spot_key)) {
+            let photoUrl: string | null = null;
+            if (record.photo_path?.startsWith(prefix)) {
+              const { data: link, error: linkError } = await bucket.createSignedUrl(record.photo_path, 3600);
+              if (linkError) throw linkError;
+              photoUrl = link.signedUrl;
+            }
+            records.push({ ...record, photoUrl });
+          }
+          offset += data.length;
+        }
+        return json({ records });
+      }
+      if (!keys.has(body.spotKey)) return json({ error: 'Save your marked spots before recording planting.' }, 400);
+      const spotPrefix = spotPhotoPrefix(owner, body.spotKey);
+      if (body.action === 'photo-upload') {
+        const extension = body.mime === 'image/jpeg' ? 'jpg' : body.mime === 'image/png' ? 'png' : 'webp';
+        const path = `${spotPrefix}${crypto.randomUUID()}.${extension}`;
+        const { data, error } = await bucket.createSignedUploadUrl(path);
+        if (error) throw error;
+        return json({ path, token: data.token });
+      }
+      if (body.photoPath !== null) {
+        if (!isOwnSpotPhoto(body.photoPath, owner, body.spotKey)) return json({ error: 'Choose your own garden photo.' }, 400);
+        const { data: info, error } = await bucket.info(body.photoPath);
+        if (error || !info || !PHOTO_TYPES.includes(info.contentType) || info.size > MAX_PHOTO_BYTES) return json({ error: 'Upload a JPG, PNG, or WebP photo under 5 MB.' }, 400);
+      }
+      const { data: existing, error: existingError } = await client.from('planted_spot_records').select('planted,planted_at,photo_path').eq('owner_id', owner).eq('spot_key', body.spotKey).maybeSingle();
+      if (existingError) throw existingError;
+      const { error } = await client.from('planted_spot_records').upsert({ owner_id: owner, spot_key: body.spotKey, planted: body.planted, planted_at: body.planted ? existing?.planted_at ?? new Date().toISOString() : null, notes: body.notes, photo_path: body.photoPath, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      if (existing?.photo_path?.startsWith(prefix) && existing.photo_path !== body.photoPath) await bucket.remove([existing.photo_path]);
+      return json({ saved: true });
     }
     const savedAt = new Date().toISOString();
     const { error } = await client.from('current_garden_plans').upsert({ owner_id: owner, plan_data: parsed.data.plan, updated_at: savedAt });
