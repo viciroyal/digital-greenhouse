@@ -281,7 +281,7 @@ const CropOracle = () => {
   const [deletingRecipeId, setDeletingRecipeId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [proMode, setProMode] = useState(false);
-  const [plainMode, setPlainMode] = useState(false);
+  const [plainMode, setPlainMode] = useState(true);
   const [hardinessZone, setHardinessZone] = useState<number | null>(null);
   const [hardinessSubZone, setHardinessSubZone] = useState<string | null>(null);
   const [selectedState, setSelectedState] = useState<string | null>(null);
@@ -1288,10 +1288,10 @@ const CropOracle = () => {
               }}
             >
               <span className="text-sm">{plainMode ? '📖' : '🎵'}</span>
-              {plainMode ? 'PLAIN' : 'MAJIC'}
+              {plainMode ? 'PLAIN WORDS' : 'MUSIC WORDS'}
             </button>
             <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: '1px solid hsl(45 40% 30%)', color: 'hsl(45 50% 70%)' }}>
-              {plainMode ? 'Switch to musical mode' : 'Use plain crop names'}
+              {plainMode ? 'Switch to music words' : 'Switch to plain words'}
             </span>
           </div>
 
@@ -1747,7 +1747,7 @@ const CropOracle = () => {
                 Where are you growing?
               </h2>
               <p className="text-center text-sm font-mono mb-2" style={{ color: 'hsl(0 0% 45%)' }}>
-                STEP 1 — THE ENVIRONMENT
+                Step 1 — Your Space
               </p>
               <motion.p
                 className="text-center text-[10px] font-mono tracking-wider mb-6"
@@ -1815,11 +1815,11 @@ const CropOracle = () => {
               transition={{ duration: 0.3 }}
             >
               <h2 className="text-center text-2xl md:text-3xl font-bubble mb-2" style={{ color: 'hsl(45 80% 55%)' }}>
-                What energy do you need?
+                {plainMode ? 'What do you want to grow?' : 'What energy do you need?'}
               </h2>
               <div className="flex items-center justify-center gap-2 mb-8">
                 <p className="text-sm font-mono" style={{ color: 'hsl(0 0% 45%)' }}>
-                  STEP 2 — Select all that apply
+                  Step 2 — What You Want to Grow · pick as many as you like
                 </p>
                 {selectedZones.length > 0 && (
                   <span
@@ -1985,7 +1985,7 @@ const CropOracle = () => {
                   : (plainMode ? (selectedZone.plainVibe || selectedZone.vibe) : selectedZone.vibe)} Recipe
               </h2>
               <p className="text-center text-sm font-mono mb-2" style={{ color: 'hsl(0 0% 45%)' }}>
-                STEP 3 — {plainMode ? (proMode ? 'FULL GARDEN PLAN' : 'SIMPLE PLAN') : (proMode ? 'THE 13TH CHORD' : 'THE TRIAD')}
+                Step 3 — {plainMode ? (proMode ? 'Your Full Garden Plan' : 'Your Garden Plan') : (proMode ? 'The 13th Chord' : 'The Triad')}
               </p>
               {/* ═══ Shuffle / Reroll Button ═══ */}
               <div className="flex justify-center gap-2 mb-2">

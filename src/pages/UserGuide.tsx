@@ -81,6 +81,19 @@ const UserGuide = () => {
           Everything you need to know — explained so a 5th grader can use it!
         </p>
 
+        <div className="rounded-2xl p-5 mb-6" style={{ background: 'hsl(130 30% 8%)', border: '2px solid hsl(130 50% 40% / 0.5)' }}>
+          <h2 className="font-['Chewy'] text-2xl mb-3" style={{ color: 'hsl(130 50% 70%)' }}>🌱 Start here</h2>
+          <p className="text-lg mb-2" style={{ color: 'hsl(40 50% 95%)' }}><strong>What is this for?</strong> Help anyone grow food, one simple step at a time.</p>
+          <p className="text-lg mb-4" style={{ color: 'hsl(40 50% 95%)' }}><strong>Our dream:</strong> Children and families learn to care for plants together.</p>
+          <ol className="list-decimal pl-6 space-y-1 text-lg" style={{ color: 'hsl(40 40% 88%)' }}>
+            <li>Pick your space.</li>
+            <li>Pick your sunshine.</li>
+            <li>Pick what you like.</li>
+            <li>See your garden!</li>
+          </ol>
+          <p className="text-base mt-4" style={{ color: 'hsl(40 40% 75%)' }}>Tap <strong>Home</strong> at the top to start. Ask a grown-up when you need help.</p>
+        </div>
+
         <Section title="What Is This App?" emoji="🤔">
           <p>PharmBoi is a <strong>garden planning tool</strong> that helps you figure out what to plant, where to plant it, and how to take care of your soil. Think of it like a recipe book — but for growing food!</p>
           <p>The app uses <strong>music ideas</strong> (like keys on a piano) to organize plants into groups called <strong>"Zones."</strong> Each zone has a color and a purpose, just like notes in a song work together.</p>
@@ -90,23 +103,23 @@ const UserGuide = () => {
         <Section title="First Garden (Home Page)" emoji="🌱">
           <p>When you first open the app, you land on <strong>My First Garden</strong> — a friendly 5-step wizard that helps beginners pick their space, location, and first crops.</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>Step 1:</strong> Choose your space — Windowsill, Patio, Small Bed, or Big Yard</li>
+            <li><strong>Step 1:</strong> Choose your space — Window, Porch, Garden Box, or Big Yard</li>
             <li><strong>Step 2:</strong> Set your location and grow zone</li>
             <li><strong>Step 3-5:</strong> Follow the guided setup to get your first planting recipe</li>
           </ul>
-          <p>Want to skip ahead? Tap <strong>"Skip to Advanced Studio →"</strong> at the bottom to enter the <strong>Studio Intake</strong> wizard.</p>
+          <p>Want to skip ahead? Tap <strong>"More tools for grown-ups →"</strong> at the bottom to enter the <strong>Studio Intake</strong> wizard.</p>
         </Section>
 
         <Section title="Studio Intake (Advanced Wizard)" emoji="🎛️">
           <p>The <strong>Studio Intake</strong> is a 4-step questionnaire that guides experienced growers into the Crop Oracle with pre-selected settings:</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>Step 1:</strong> Choose your environment — Pots, Raised Bed, Farm (Pro), High Tunnel (Pro), or Food Forest (Pro)</li>
-            <li><strong>Step 2:</strong> Select your sunlight level — Full Sun, Partial Sun, or Mostly Shade</li>
+            <li><strong>Step 1:</strong> Choose your environment — Pots, Garden Box, Farm, High Tunnel, or Food Forest</li>
+            <li><strong>Step 2:</strong> Select your sunlight level — Lots of Sun, Some Sun, or Mostly Shade</li>
             <li><strong>Step 3:</strong> Pick what you want to grow — select multiple crop categories (Root, Vine, Summer, Salad, Spice, Medicine, Shield). Each maps to a frequency zone</li>
             <li><strong>Step 4:</strong> Set your location (optional) — choose your state to auto-detect your hardiness zone</li>
           </ul>
-          <p>When you tap <strong>"Launch Studio"</strong>, the Crop Oracle opens with your environment and frequency zones pre-selected, skipping straight to your recipe.</p>
-          <p>You can also tap <strong>"Skip straight to Studio →"</strong> to bypass the intake and enter the Crop Oracle with a blank slate.</p>
+          <p>When you tap <strong>"Make My Plan"</strong>, the Crop Oracle opens with your environment and frequency zones pre-selected, skipping straight to your recipe.</p>
+          <p>You can also tap <strong>"Skip the questions →"</strong> to bypass the intake and enter the Crop Oracle with a blank slate.</p>
         </Section>
 
         <Section title="The Stage (Landing Page)" emoji="🎤">

@@ -14,23 +14,23 @@ type SunOption = 'full' | 'partial' | 'shade';
 type GoalOption = 'salads' | 'cooking' | 'herbs' | 'flowers';
 
 const SPACE_OPTIONS: { id: SpaceOption; label: string; desc: string; icon: React.ReactNode }[] = [
-  { id: 'windowsill', label: 'Windowsill', desc: 'A few pots on a ledge', icon: <Sprout className="w-6 h-6" /> },
-  { id: 'patio', label: 'Patio / Balcony', desc: '3–6 containers', icon: <Leaf className="w-6 h-6" /> },
-  { id: 'small-bed', label: 'Small Bed', desc: 'A 4×4 or 4×8 raised bed', icon: <TreePine className="w-6 h-6" /> },
-  { id: 'big-yard', label: 'Big Yard', desc: 'Multiple beds or in-ground rows', icon: <TreePine className="w-6 h-6" /> },
+  { id: 'windowsill', label: 'Window', desc: 'A few pots by the window', icon: <Sprout className="w-8 h-8" /> },
+  { id: 'patio', label: 'Porch', desc: 'Pots on a porch or balcony', icon: <Leaf className="w-8 h-8" /> },
+  { id: 'small-bed', label: 'Garden Box', desc: 'A wooden box filled with soil', icon: <TreePine className="w-8 h-8" /> },
+  { id: 'big-yard', label: 'Big Yard', desc: 'Lots of room to grow', icon: <TreePine className="w-8 h-8" /> },
 ];
 
 const SUN_OPTIONS: { id: SunOption; label: string; desc: string; icon: React.ReactNode }[] = [
-  { id: 'full', label: 'Full Sun', desc: '6+ hours of direct sunlight', icon: <Sun className="w-6 h-6" /> },
-  { id: 'partial', label: 'Partial Sun', desc: '3–6 hours of direct sunlight', icon: <SunMedium className="w-6 h-6" /> },
-  { id: 'shade', label: 'Mostly Shade', desc: 'Less than 3 hours direct', icon: <CloudSun className="w-6 h-6" /> },
+  { id: 'full', label: 'Lots of Sun', desc: 'Sunny most of the day', icon: <Sun className="w-8 h-8" /> },
+  { id: 'partial', label: 'Some Sun', desc: 'Sunny for part of the day', icon: <SunMedium className="w-8 h-8" /> },
+  { id: 'shade', label: 'Mostly Shade', desc: 'Not much sun', icon: <CloudSun className="w-8 h-8" /> },
 ];
 
 const GOAL_OPTIONS: { id: GoalOption; label: string; desc: string; icon: React.ReactNode }[] = [
-  { id: 'salads', label: 'Fresh Salads', desc: 'Lettuce, tomatoes, cucumbers', icon: <Salad className="w-6 h-6" /> },
-  { id: 'cooking', label: 'Cooking Staples', desc: 'Peppers, onions, beans', icon: <CookingPot className="w-6 h-6" /> },
-  { id: 'herbs', label: 'Herbs & Tea', desc: 'Basil, mint, chamomile', icon: <Leaf className="w-6 h-6" /> },
-  { id: 'flowers', label: 'Flowers & Color', desc: 'Pollinators and beauty', icon: <Flower2 className="w-6 h-6" /> },
+  { id: 'salads', label: 'Salad', desc: 'Lettuce, tomatoes, cucumbers', icon: <Salad className="w-8 h-8" /> },
+  { id: 'cooking', label: 'Dinner Veggies', desc: 'Peppers, onions, beans', icon: <CookingPot className="w-8 h-8" /> },
+  { id: 'herbs', label: 'Herbs and Tea', desc: 'Basil, mint, chamomile', icon: <Leaf className="w-8 h-8" /> },
+  { id: 'flowers', label: 'Flowers', desc: 'Pretty flowers that bees love', icon: <Flower2 className="w-8 h-8" /> },
 ];
 
 /* ─── CROP SELECTION LOGIC ─── */
@@ -209,10 +209,10 @@ const FirstGarden = () => {
   const canAdvance = (step === 0 && space) || (step === 1 && sun) || (step === 2 && goals.length > 0) || step === 3;
 
   const stepTitles = [
-    'How much space do you have?',
-    'How much sun does your spot get?',
+    'Where will your garden live?',
+    'How much sunshine does it get?',
     'What do you want to grow?',
-    'Where are you located?',
+    'Where do you live?',
   ];
 
   // Auto-dismiss the gate after 3.5s
@@ -237,10 +237,11 @@ const FirstGarden = () => {
         )}
       </AnimatePresence>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-4 max-w-lg mx-auto">
+      <div className="flex items-center justify-between px-4 pb-4 pt-20 sm:pt-4 max-w-lg mx-auto">
         <button
           onClick={handleBack}
-          className="p-2 rounded-full transition-colors"
+          aria-label="Back"
+          className="p-3 rounded-full transition-colors"
           style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 60%)' }}
         >
           <ArrowLeft className="w-5 h-5" />
@@ -251,10 +252,21 @@ const FirstGarden = () => {
             MY FIRST GARDEN
           </span>
         </div>
-        <div className="w-9" /> {/* spacer */}
+        <div className="w-11" /> {/* spacer */}
       </div>
 
+      {step < 4 && (
+        <p className="text-center text-base px-6 mb-4 max-w-lg mx-auto" style={{ color: 'hsl(0 0% 75%)' }}>
+          Help anyone grow food, one simple step at a time.
+        </p>
+      )}
+
       {/* Progress dots */}
+      {step < 4 && (
+        <p className="text-center text-base font-semibold mb-2" style={{ color: 'hsl(130 50% 65%)' }}>
+          Step {step + 1} of 4
+        </p>
+      )}
       <div className="flex justify-center gap-2 mb-8">
         {[0, 1, 2, 3, 4].map(i => (
           <div
@@ -268,7 +280,7 @@ const FirstGarden = () => {
         ))}
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pb-20">
+      <div className="max-w-lg mx-auto px-4 pb-56">
         <AnimatePresence mode="wait">
           {/* ─── STEPS 0-3: Questions ─── */}
           {step < 4 && step < 3 && (
@@ -279,29 +291,29 @@ const FirstGarden = () => {
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 85%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
                 {stepTitles[step]}
               </h2>
 
               {/* Usage hint */}
               <div className="flex items-center justify-center gap-2 mb-6">
                 <motion.p
-                  className="text-xs font-mono tracking-wide"
-                  style={{ color: 'hsl(130 50% 55% / 0.6)' }}
+                  className="text-base"
+                  style={{ color: 'hsl(130 50% 65%)' }}
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
-                  {step === 0 && '↓ Tap your space to get started'}
-                  {step === 1 && '☀ Select your sunlight level'}
-                  {step === 2 && '🌱 Select all that apply'}
+                  {step === 0 && 'Tap one.'}
+                  {step === 1 && 'Tap one.'}
+                  {step === 2 && 'Pick as many as you like.'}
                 </motion.p>
                 {step === 2 && goals.length > 0 && (
                   <span
-                    className="text-[10px] font-mono px-2 py-0.5 rounded-full"
-                    style={{ background: 'hsl(130 50% 55% / 0.15)', color: 'hsl(130 50% 55%)' }}
+                    className="text-sm font-semibold px-3 py-1 rounded-full"
+                    style={{ background: 'hsl(130 50% 55% / 0.15)', color: 'hsl(130 50% 65%)' }}
                   >
-                    {goals.length} selected
+                    {goals.length} picked
                   </span>
                 )}
               </div>
@@ -324,7 +336,7 @@ const FirstGarden = () => {
                           setGoals(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]);
                         }
                       }}
-                      className="flex items-center gap-4 p-4 rounded-xl text-left transition-all duration-300"
+                      className="flex items-center gap-4 p-4 min-h-20 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)',
                         border: `2px solid ${isSelected ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)'}`,
@@ -332,24 +344,24 @@ const FirstGarden = () => {
                       }}
                     >
                       <div
-                        className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center"
+                        className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center"
                         style={{
-                          background: isSelected ? 'hsl(130 50% 45% / 0.15)' : 'hsl(0 0% 10%)',
-                          color: isSelected ? 'hsl(130 50% 55%)' : 'hsl(0 0% 40%)',
+                          background: isSelected ? 'hsl(130 50% 45% / 0.2)' : 'hsl(0 0% 12%)',
+                          color: isSelected ? 'hsl(130 50% 60%)' : 'hsl(130 30% 55%)',
                         }}
                       >
                         {opt.icon}
                       </div>
                       <div className="flex-1">
-                        <div className="font-semibold text-sm" style={{ color: isSelected ? 'hsl(130 50% 70%)' : 'hsl(0 0% 70%)' }}>
+                        <div className="font-bold text-xl" style={{ color: isSelected ? 'hsl(130 50% 75%)' : 'hsl(0 0% 90%)' }}>
                           {opt.label}
                         </div>
-                        <div className="text-xs mt-0.5" style={{ color: 'hsl(0 0% 40%)' }}>
+                        <div className="text-base mt-0.5" style={{ color: 'hsl(0 0% 65%)' }}>
                           {opt.desc}
                         </div>
                       </div>
                       {isSelected && (
-                        <Check className="w-5 h-5 flex-shrink-0" style={{ color: 'hsl(130 50% 55%)' }} />
+                        <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(130 50% 55%)' }} />
                       )}
                     </button>
                   );
@@ -358,10 +370,21 @@ const FirstGarden = () => {
 
               {/* Next button */}
               <div className="mt-8 flex flex-col items-center gap-3">
+                <div className="flex items-center justify-center gap-3 w-full">
+                {step > 0 && (
+                <button
+                  onClick={handleBack}
+                  className="flex items-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg min-h-16"
+                  style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 80%)', border: '2px solid hsl(0 0% 22%)' }}
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Back
+                </button>
+                )}
                 <motion.button
                   onClick={handleNext}
                   disabled={!canAdvance}
-                  className="flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-sm transition-all duration-300"
+                  className="flex flex-1 max-w-xs items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
                   style={{
                     background: canAdvance ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)',
                     color: canAdvance ? 'hsl(0 0% 5%)' : 'hsl(0 0% 30%)',
@@ -382,29 +405,25 @@ const FirstGarden = () => {
                     animate={canAdvance ? { x: [0, 4, 0] } : {}}
                     transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
                   >
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-6 h-6" />
                   </motion.span>
                 </motion.button>
+                </div>
 
                 {/* Hint text */}
                 {!canAdvance && (
-                  <motion.p
-                    className="text-[10px] font-mono tracking-wider"
-                    style={{ color: 'hsl(0 0% 35%)' }}
-                    animate={{ opacity: [0.4, 0.8, 0.4] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  >
-                    ↑ Select an option above to continue
-                  </motion.p>
+                  <p className="text-base" style={{ color: 'hsl(0 0% 65%)' }}>
+                    {step === 2 ? 'Pick at least one to keep going.' : 'Pick one to keep going.'}
+                  </p>
                 )}
 
                 {/* Skip to Advanced */}
                 <button
                   onClick={() => navigate('/studio-intake')}
-                  className="text-[11px] font-mono tracking-wider transition-colors hover:underline mt-2"
-                  style={{ color: 'hsl(0 0% 35%)' }}
+                  className="text-base underline underline-offset-4 py-3 mt-2"
+                  style={{ color: 'hsl(0 0% 65%)' }}
                 >
-                  Skip to Advanced Studio →
+                  More tools for grown-ups →
                 </button>
               </div>
             </motion.div>
@@ -419,15 +438,15 @@ const FirstGarden = () => {
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 85%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
                 {stepTitles[3]}
               </h2>
-              <p className="text-xs text-center mb-6" style={{ color: 'hsl(0 0% 45%)' }}>
-                Select your state to filter crops for your climate zone
+              <p className="text-base text-center mb-6" style={{ color: 'hsl(130 50% 65%)' }}>
+                Ask a grown-up to help. Tap your state.
               </p>
 
               <div
-                className="grid grid-cols-4 gap-1.5 max-h-64 overflow-y-auto rounded-xl p-3"
+                className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto rounded-xl p-3"
                 style={{ background: 'hsl(0 0% 6%)', border: '1px solid hsl(0 0% 12%)' }}
               >
                 {US_STATES.map(state => {
@@ -441,15 +460,14 @@ const FirstGarden = () => {
                         setHardinessZone(info.zone);
                         setHardinessSubZone(info.subZone);
                       }}
-                      className="text-left px-2 py-1.5 rounded-md font-mono text-[10px] transition-all truncate"
+                      className="text-left px-3 py-3 min-h-11 rounded-lg text-base transition-all truncate"
                       style={{
                         background: isActive ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)',
                         border: `1.5px solid ${isActive ? 'hsl(130 50% 45%)' : 'hsl(0 0% 15%)'}`,
-                        color: isActive ? 'hsl(130 50% 65%)' : 'hsl(0 0% 55%)',
+                        color: isActive ? 'hsl(130 50% 70%)' : 'hsl(0 0% 80%)',
                       }}
                     >
-                      <span className="font-bold">{info.abbr}</span>
-                      <span className="ml-1 opacity-60">{info.subZone}</span>
+                      <span className="font-semibold">{state}</span>
                     </button>
                   );
                 })}
@@ -461,8 +479,8 @@ const FirstGarden = () => {
                   style={{ background: 'hsl(130 30% 10%)', border: '1px solid hsl(130 50% 30% / 0.4)' }}
                 >
                   <MapPin className="w-3.5 h-3.5" style={{ color: 'hsl(130 50% 55%)' }} />
-                  <span className="text-xs font-mono" style={{ color: 'hsl(130 50% 65%)' }}>
-                    {selectedState} — USDA Zone {hardinessSubZone}
+                  <span className="text-base" style={{ color: 'hsl(130 50% 70%)' }}>
+                    {selectedState} — growing zone {hardinessSubZone}
                   </span>
                   <button
                     onClick={() => {
@@ -470,17 +488,26 @@ const FirstGarden = () => {
                       setHardinessZone(null);
                       setHardinessSubZone(null);
                     }}
-                    className="ml-auto"
+                    aria-label="Clear state"
+                    className="ml-auto p-2"
                   >
-                    <X className="w-3.5 h-3.5" style={{ color: 'hsl(0 0% 45%)' }} />
+                    <X className="w-5 h-5" style={{ color: 'hsl(0 0% 65%)' }} />
                   </button>
                 </div>
               )}
 
-              <div className="mt-6 flex flex-col items-center gap-3">
+              <div className="mt-6 flex items-center justify-center gap-3">
+                <button
+                  onClick={handleBack}
+                  className="flex items-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg min-h-16"
+                  style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 80%)', border: '2px solid hsl(0 0% 22%)' }}
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Back
+                </button>
                 <motion.button
                   onClick={handleNext}
-                  className="flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-sm transition-all duration-300"
+                  className="flex flex-1 max-w-xs items-center justify-center gap-2 px-6 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
                   style={{
                     background: 'hsl(130 50% 45%)',
                     color: 'hsl(0 0% 5%)',
@@ -494,12 +521,12 @@ const FirstGarden = () => {
                   }}
                   transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
                 >
-                  {selectedState ? 'Show My Garden Plan' : 'Skip — Show All Crops'}
+                  {selectedState ? 'Show My Garden' : 'Skip'}
                   <motion.span
                     animate={{ x: [0, 4, 0] }}
                     transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
                   >
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-6 h-6" />
                   </motion.span>
                 </motion.button>
               </div>
@@ -529,42 +556,35 @@ const FirstGarden = () => {
                 >
                   🎉
                 </motion.div>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-3"
-                  style={{ background: 'hsl(130 30% 12%)', border: '1px solid hsl(130 50% 45% / 0.3)' }}>
-                  <Sprout className="w-4 h-4" style={{ color: 'hsl(130 50% 55%)' }} />
-                  <span className="text-xs font-mono" style={{ color: 'hsl(130 50% 65%)' }}>YOUR GARDEN PLAN</span>
-                </div>
-                <h2 className="text-xl font-bold" style={{ color: 'hsl(0 0% 90%)' }}>
-                  {goals.includes('salads') && goals.length === 1 ? '🥗 Fresh Salad Garden' :
-                   goals.includes('cooking') && goals.length === 1 ? '🍳 Kitchen Garden' :
-                   goals.includes('herbs') && goals.length === 1 ? '🌿 Herb & Tea Garden' :
-                   goals.includes('flowers') && goals.length === 1 ? '🌸 Flower Garden' :
-                   '🌱 Mixed Garden'}
+                <h2 className="text-3xl font-bold mb-2" style={{ color: 'hsl(130 50% 65%)' }}>
+                  Your Garden!
                 </h2>
-                <p className="text-xs mt-2" style={{ color: 'hsl(0 0% 50%)' }}>
-                  {space === 'windowsill' ? 'Windowsill' : space === 'patio' ? 'Patio containers' : space === 'small-bed' ? 'Small raised bed' : 'Yard beds'} · {sun === 'full' ? 'Full sun' : sun === 'partial' ? 'Partial sun' : 'Shade'} · {recipe.length} plants
+                <p className="text-xl font-bold" style={{ color: 'hsl(0 0% 90%)' }}>
+                  {goals.includes('salads') && goals.length === 1 ? '🥗 Salad Garden' :
+                   goals.includes('cooking') && goals.length === 1 ? '🍳 Dinner Veggie Garden' :
+                   goals.includes('herbs') && goals.length === 1 ? '🌿 Herb and Tea Garden' :
+                   goals.includes('flowers') && goals.length === 1 ? '🌸 Flower Garden' :
+                   '🌱 Mix-and-Match Garden'}
+                </p>
+                <p className="text-base mt-2" style={{ color: 'hsl(0 0% 70%)' }}>
+                  {space === 'windowsill' ? 'Window' : space === 'patio' ? 'Porch' : space === 'small-bed' ? 'Garden box' : 'Big yard'} · {sun === 'full' ? 'Lots of sun' : sun === 'partial' ? 'Some sun' : 'Mostly shade'} · {recipe.length} plants
                   {selectedState && hardinessSubZone && (
                     <span> · Zone {hardinessSubZone} ({STATE_HARDINESS_ZONES[selectedState]?.abbr})</span>
                   )}
                 </p>
-                <motion.p
-                  className="text-[10px] font-mono tracking-wider mt-3"
-                  style={{ color: 'hsl(130 50% 55% / 0.5)' }}
-                  animate={{ opacity: [0.3, 0.7, 0.3] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
-                  ↓ Here's what to plant — scroll to explore
-                </motion.p>
+                <p className="text-base mt-3" style={{ color: 'hsl(130 50% 65%)' }}>
+                  Here is what to plant. Scroll down to see.
+                </p>
               </motion.div>
 
               {isLoading ? (
                 <div className="text-center py-12">
                   <Sprout className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'hsl(130 50% 45%)' }} />
-                  <p className="text-xs mt-3 font-mono" style={{ color: 'hsl(0 0% 40%)' }}>Finding the perfect plants...</p>
+                  <p className="text-base mt-3" style={{ color: 'hsl(0 0% 70%)' }}>Finding your plants...</p>
                 </div>
               ) : recipe.length === 0 ? (
                 <div className="text-center py-12">
-                  <p className="text-sm" style={{ color: 'hsl(0 0% 50%)' }}>No crops matched your criteria. Try adjusting your selections.</p>
+                  <p className="text-base" style={{ color: 'hsl(0 0% 75%)' }}>We could not find plants for that. Go back and try other choices.</p>
                 </div>
               ) : (
                 <div className="grid gap-4">
@@ -604,35 +624,35 @@ const FirstGarden = () => {
                             {i + 1}
                           </motion.div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-base" style={{ color: 'hsl(0 0% 90%)' }}>
+                            <h3 className="font-bold text-xl" style={{ color: 'hsl(0 0% 92%)' }}>
                               {crop.common_name || crop.name}
                             </h3>
                             {crop.scientific_name && (
-                              <p className="text-[10px] italic mt-0.5" style={{ color: 'hsl(0 0% 35%)' }}>{crop.scientific_name}</p>
+                              <p className="text-xs italic mt-0.5" style={{ color: 'hsl(0 0% 55%)' }}>{crop.scientific_name}</p>
                             )}
 
                             {/* Quick stats row */}
                             <div className="flex gap-2 mt-2 flex-wrap">
                               {crop.harvest_days && (
-                                <span className="text-[10px] font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                   style={{ background: 'hsl(200 30% 12%)', color: 'hsl(200 50% 65%)', border: '1px solid hsl(200 40% 25% / 0.3)' }}>
                                   ⏱ {crop.harvest_days} days
                                 </span>
                               )}
                               {crop.est_yield_lbs_per_plant != null && (
-                                <span className="text-[10px] font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                   style={{ background: 'hsl(130 30% 12%)', color: 'hsl(130 50% 65%)', border: '1px solid hsl(130 40% 25% / 0.3)' }}>
                                   🌾 ~{crop.est_yield_lbs_per_plant} lbs
                                 </span>
                               )}
                               {crop.hardiness_zone_min != null && crop.hardiness_zone_max != null && (
-                                <span className="text-[10px] font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                   style={{ background: 'hsl(140 30% 12%)', color: 'hsl(140 50% 60%)', border: '1px solid hsl(140 40% 25% / 0.3)' }}>
                                   🌍 Zone {Math.floor(crop.hardiness_zone_min)}–{Math.floor(crop.hardiness_zone_max)}
                                 </span>
                               )}
                               {hardinessZone && crop.planting_season && crop.planting_season.length > 0 && (
-                                <span className="text-[10px] font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                   style={{ background: 'hsl(200 40% 12%)', color: 'hsl(200 60% 60%)', border: '1px solid hsl(200 40% 25% / 0.3)' }}>
                                   📅 {getZoneAwarePlantingWindows(crop.planting_season, hardinessZone).map(w => w.window).join(' · ')}
                                 </span>
@@ -644,7 +664,7 @@ const FirstGarden = () => {
                               <div className="flex gap-1.5 mt-2 flex-wrap">
                                 {synergies.map((note, k) => (
                                   <span key={k}
-                                    className="text-[10px] font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                    className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                     style={{
                                       background: note.type === 'companion' ? 'hsl(270 30% 12%)' : 'hsl(0 30% 12%)',
                                       color: note.type === 'companion' ? 'hsl(270 50% 70%)' : 'hsl(0 50% 65%)',
@@ -659,19 +679,19 @@ const FirstGarden = () => {
 
                             {/* Step-by-step instructions */}
                             <div className="mt-3 space-y-1.5">
-                              <p className="text-[10px] font-mono tracking-wider uppercase mb-1" style={{ color: 'hsl(130 50% 50% / 0.6)' }}>
+                              <p className="text-base font-semibold mb-1" style={{ color: 'hsl(130 50% 65%)' }}>
                                 How to grow it:
                               </p>
                               {instructions.map((inst, j) => (
                                 <motion.div
                                   key={j}
-                                  className="flex items-start gap-2.5 text-xs rounded-lg px-2.5 py-1.5"
-                                  style={{ color: 'hsl(0 0% 60%)', background: 'hsl(0 0% 5%)' }}
+                                  className="flex items-start gap-2.5 text-base rounded-lg px-2.5 py-2"
+                                  style={{ color: 'hsl(0 0% 80%)', background: 'hsl(0 0% 5%)' }}
                                   initial={{ opacity: 0, x: -10 }}
                                   animate={{ opacity: 1, x: 0 }}
                                   transition={{ delay: i * 0.12 + j * 0.08 + 0.3 }}
                                 >
-                                  <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold mt-0.5"
+                                  <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
                                     style={{ background: 'hsl(130 40% 15%)', color: 'hsl(130 50% 55%)', border: '1px solid hsl(130 50% 45% / 0.2)' }}>
                                     {j + 1}
                                   </span>
@@ -695,24 +715,24 @@ const FirstGarden = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
               >
-                <p className="text-xs font-mono tracking-wider uppercase mb-1" style={{ color: 'hsl(45 60% 60%)' }}>🚀 What's Next?</p>
-                <p className="text-[11px] mb-4" style={{ color: 'hsl(45 40% 60%)' }}>
-                  Print your plan or explore the full garden studio with companion planting, soil protocols & more
+                <p className="text-lg font-bold mb-1" style={{ color: 'hsl(45 60% 65%)' }}>For grown-ups</p>
+                <p className="text-base mb-4" style={{ color: 'hsl(45 40% 70%)' }}>
+                  Print this plan, or open more tools for bigger gardens and soil help.
                 </p>
-                <div className="flex gap-3 justify-center print:hidden">
+                <div className="flex flex-wrap gap-3 justify-center print:hidden">
                   <motion.button
                     onClick={handlePrint}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono transition-all"
-                    style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 55%)', border: '1px solid hsl(0 0% 18%)' }}
+                    className="flex items-center gap-2 px-5 py-3 min-h-12 rounded-xl text-base font-semibold transition-all"
+                    style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 85%)', border: '1px solid hsl(0 0% 25%)' }}
                     whileHover={{ scale: 1.03, borderColor: 'hsl(0 0% 30%)' }}
                     whileTap={{ scale: 0.97 }}
                   >
-                    <Printer className="w-3.5 h-3.5" />
-                    PRINT PLAN
+                    <Printer className="w-5 h-5" />
+                    Print Plan
                   </motion.button>
                   <motion.button
                     onClick={() => navigate('/crop-oracle')}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono transition-all"
+                    className="flex items-center gap-2 px-5 py-3 min-h-12 rounded-xl text-base font-semibold transition-all"
                     style={{
                       background: 'hsl(130 40% 15%)',
                       color: 'hsl(130 50% 70%)',
@@ -729,8 +749,8 @@ const FirstGarden = () => {
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                   >
-                    <Sprout className="w-3.5 h-3.5" />
-                    OPEN STUDIO
+                    <Sprout className="w-5 h-5" />
+                    More Tools
                     <motion.span animate={{ x: [0, 3, 0] }} transition={{ duration: 1, repeat: Infinity }}>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </motion.span>
@@ -746,8 +766,8 @@ const FirstGarden = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
               >
-                <p className="text-[11px]" style={{ color: 'hsl(45 40% 60%)' }}>
-                  💡 <strong>Tip:</strong> Start with just 2–3 plants. You can always add more once you see how they grow!
+                <p className="text-base" style={{ color: 'hsl(45 40% 70%)' }}>
+                  💡 <strong>Tip:</strong> Start with 2 or 3 plants. You can add more later!
                 </p>
               </motion.div>
             </motion.div>

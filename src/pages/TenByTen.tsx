@@ -99,7 +99,7 @@ const TenByTen = () => {
   return (
     <div className="min-h-screen" style={{ background: 'hsl(140 15% 5%)' }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-4 max-w-lg mx-auto">
+      <div className="flex items-center justify-between px-4 pb-4 pt-20 sm:pt-4 max-w-lg mx-auto">
         <button onClick={() => navigate(-1)} className="p-2 rounded-full transition-colors" style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 60%)' }}>
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -116,6 +116,7 @@ const TenByTen = () => {
           <img src={collectivelySustainable} alt="Collectively Sustainable" className="w-20 mb-5" style={{ mixBlendMode: 'screen', filter: 'drop-shadow(0 0 12px hsl(45 60% 50% / 0.4))' }} />
           <h1 className="text-3xl md:text-4xl font-bold text-center mb-1" style={{ color: 'hsl(0 0% 90%)' }}>10 × 10</h1>
           <p className="text-xs text-center font-mono tracking-wide" style={{ color: 'hsl(130 50% 55% / 0.6)' }}>by Collectively Sustainable</p>
+          <p className="text-lg text-center mt-4" style={{ color: 'hsl(0 0% 85%)' }}>A garden the size of a small room. Here is what to plant.</p>
         </motion.div>
 
         {/* ═══ ZONE SELECTOR ═══ */}
@@ -125,7 +126,7 @@ const TenByTen = () => {
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-10">
           <div className="flex items-center gap-2 mb-4">
             <ShoppingCart className="w-4 h-4" style={{ color: 'hsl(45 60% 55%)' }} />
-            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>Soil Materials</h2>
+            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>What to buy (for grown-ups)</h2>
           </div>
           <div className="grid gap-3">
             {SOIL_MATERIALS.map((mat, i) => <MaterialCard key={i} mat={mat} />)}
@@ -140,7 +141,7 @@ const TenByTen = () => {
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-8">
           <div className="flex items-center gap-2 mb-2">
             <Leaf className="w-4 h-4" style={{ color: 'hsl(130 50% 55%)' }} />
-            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>Choose Your Sun Exposure</h2>
+            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>How much sunshine?</h2>
           </div>
           {selectedState && (
             <p className="text-[11px] font-mono mb-4" style={{ color: 'hsl(200 50% 55%)' }}>
@@ -151,9 +152,9 @@ const TenByTen = () => {
             {SUN_OPTIONS.map(opt => {
               const isActive = selectedSun === opt.id;
               return (
-                <button key={opt.id} onClick={() => setSelectedSun(opt.id)} className="flex flex-col items-center gap-2 p-5 rounded-xl transition-all duration-300" style={{ background: isActive ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)', border: `2px solid ${isActive ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)'}`, boxShadow: isActive ? '0 0 20px hsl(130 50% 45% / 0.25)' : 'none', color: isActive ? 'hsl(130 50% 55%)' : 'hsl(0 0% 45%)' }}>
+                <button key={opt.id} onClick={() => setSelectedSun(opt.id)} className="flex flex-col items-center gap-2 p-5 min-h-24 rounded-2xl transition-all duration-300" style={{ background: isActive ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)', border: `2px solid ${isActive ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)'}`, boxShadow: isActive ? '0 0 20px hsl(130 50% 45% / 0.25)' : 'none', color: isActive ? 'hsl(130 50% 55%)' : 'hsl(0 0% 45%)' }}>
                   {opt.icon}
-                  <span className="text-sm font-semibold" style={{ color: isActive ? 'hsl(130 50% 70%)' : 'hsl(0 0% 65%)' }}>{opt.label}</span>
+                  <span className="text-lg font-bold" style={{ color: isActive ? 'hsl(130 50% 72%)' : 'hsl(0 0% 88%)' }}>{opt.label}</span>
                 </button>
               );
             })}
@@ -181,9 +182,9 @@ const TenByTen = () => {
 
         {/* Prompt if nothing selected */}
         {!selectedSun && (
-          <motion.p className="text-center text-xs font-mono tracking-wider mt-4" style={{ color: 'hsl(0 0% 35%)' }} animate={{ opacity: [0.4, 0.8, 0.4] }} transition={{ duration: 2, repeat: Infinity }}>
-            ↑ Select your sun exposure to see planting options
-          </motion.p>
+          <p className="text-center text-base mt-4" style={{ color: 'hsl(0 0% 70%)' }}>
+            Tap one to see what to plant.
+          </p>
         )}
       </div>
     </div>
