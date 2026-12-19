@@ -60,6 +60,25 @@ export type Database = {
           },
         ]
       }
+      current_garden_plans: {
+        Row: {
+          owner_id: string
+          plan_data: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          owner_id: string
+          plan_data: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          owner_id?: string
+          plan_data?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       field_journal: {
         Row: {
           created_at: string

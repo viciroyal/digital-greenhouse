@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkle
 import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
 import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChecklist';
 import { emptyBed, estimateBed, reconcileBed } from '@/components/crop-oracle/bedEstimate';
+import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
+import { bedFromSaved, readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
 import PageHeader from '@/components/layout/PageHeader';
 import { PLAN_SECTIONS, jumpTo } from '@/components/crop-oracle/planSections';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
@@ -297,6 +299,21 @@ const CropOracle = () => {
   const [activeToolPanel, setActiveToolPanel] = useState<'soil' | 'calendar' | 'modal' | 'scent' | 'propagation' | 'suppliers' | 'hole' | 'pairing' | null>(null);
   const [recipeSeed, setRecipeSeed] = useState(0);
   const [bedSettings, setBedSettings] = useState(emptyBed);
+  const savedBed = useSavedBedPlan(userId);
+  const previousBedOwner = useRef<string | null>(null);
+  useEffect(() => {
+    if (previousBedOwner.current && previousBedOwner.current !== savedBed.owner) {
+      setBedSettings(emptyBed()); setManualOverrides({}); setStep(1); setEnvironment(null); setSelectedZone(null);
+      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError('');
+      arrivedFromIntake.current = false;
+    }
+    previousBedOwner.current = savedBed.owner;
+  }, [savedBed.owner]);
+  const restoredOwner = useRef<string | null>(null);
+  const restoringPlan = useRef(false);
+  const arrivedFromIntake = useRef(!!(location.state as any)?.fromIntake);
+  const [bedSavedSignature, setBedSavedSignature] = useState('');
+  const [bedSaveError, setBedSaveError] = useState('');
   useEffect(() => { if (step !== 3) setBedSettings(emptyBed()); }, [step, environment, selectedZone]);
   // Track previously-used crop families per slot (last 2 shuffles) to ensure diversity
   const prevSlotFamilies = useRef<Record<string, string[][]>>({});
@@ -384,6 +401,7 @@ const CropOracle = () => {
   // Reset saved state when recipe changes
   useEffect(() => {
     setIsSaved(false);
+    if (restoringPlan.current) { restoringPlan.current = false; return; }
     setManualOverrides({});
     setPreSwapCrops({});
     setLockedSlots(new Set());
@@ -1141,7 +1159,50 @@ const CropOracle = () => {
   const currentBed = useMemo(() => reconcileBed(bedSettings, bedPlants), [bedSettings, bedPlants]);
   useEffect(() => { setBedSettings(current => reconcileBed(current, bedPlants)); }, [bedPlants]);
   const bedEstimate = useMemo(() => estimateBed(currentBed, bedPlants), [currentBed, bedPlants]);
-  const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate };
+  const bedSnapshot = useMemo(() => {
+    // Freeze effective spacing as well as explicit overrides so saved counts remain stable.
+    const choices = Object.fromEntries(Object.entries(currentBed.choices).map(([id, choice]) => {
+      const row = bedEstimate.rows.find(row => row.plant.id === id);
+      return [id, { ...choice, spacing: choice.spacing || (row?.spacing ? String(row.spacing) : '') }];
+    }));
+    return readSavedBedPlan({ bed: { ...currentBed, choices }, environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, slots: chordCard.map(slot => slot.crop?.id || null) });
+  }, [currentBed, bedEstimate, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, chordCard]);
+  const bedSignature = JSON.stringify(bedSnapshot);
+
+  useEffect(() => {
+    if (!savedBed.owner) { restoredOwner.current = null; setBedSavedSignature(''); return; }
+    if (!savedBed.load.isSuccess || !allCrops || restoredOwner.current === savedBed.owner) return;
+    restoredOwner.current = savedBed.owner;
+    const plan = savedBed.load.data?.plan;
+    if (!plan || arrivedFromIntake.current || step !== 1) return;
+    const zones = ZONES.filter(z => plan.zoneHz.includes(z.hz));
+    if (!zones.length) { setBedSaveError('Your saved plant group could not be found. Please make and save a new plan.'); return; }
+    const overrides: Record<number, MasterCrop> = {};
+    plan.slots.forEach((id, index) => {
+      const crop = allCrops.find(c => c.id === id);
+      if (crop) overrides[index] = crop;
+    });
+    restoringPlan.current = true;
+    setEnvironment(plan.environment); setSelectedZones(zones); setSelectedZone(zones[0]);
+    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState);
+    setManualOverrides(overrides); setBedSettings(bedFromSaved(plan)); setStep(3);
+    setBedSavedSignature(JSON.stringify(plan));
+    if (plan.slots.some(id => id && !allCrops.some(c => c.id === id))) setBedSaveError('A saved plant is no longer available. Check your counts before saving again.');
+  }, [savedBed.owner, savedBed.load.isSuccess, savedBed.load.data, allCrops, step]);
+
+  const saveBedSettings = async () => {
+    if (!bedSnapshot || !bedEstimate.validSize) return;
+    setBedSaveError('');
+    try {
+      const result = await savedBed.save.mutateAsync(bedSnapshot);
+      setBedSavedSignature(JSON.stringify(result.plan));
+    } catch { setBedSaveError('Your bed settings were not saved. Check your connection and try Save bed settings again.'); }
+  };
+  const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate,
+    persistence: { message: bedSaveError || (savedBed.load.isError ? 'Saved bed settings could not be loaded. Check your connection before saving.' : !savedBed.owner ? 'Sign in to keep your bed size and spacing after reload.' : bedSavedSignature === bedSignature ? 'Bed settings saved. They will return after reload.' : 'You have changes to save.'),
+      onSave: savedBed.owner ? saveBedSettings : undefined, busy: savedBed.save.isPending || savedBed.load.isLoading,
+      canSave: !!bedSnapshot && bedEstimate.validSize && !savedBed.load.isError,
+      onSignIn: !savedBed.owner ? () => navigate('/auth') : undefined } };
 
   /* ─── Modal Signature: derive musical mode from filled intervals ─── */
   const modalSignature = useMemo(() => {
@@ -1667,6 +1728,8 @@ const CropOracle = () => {
           else navigate('/studio-intake');
         }}
       />
+      {savedBed.owner && savedBed.load.isLoading && <p className="page-shell p-4 text-base" role="status">Loading your saved bed settings…</p>}
+      {step !== 3 && savedBed.load.isError && <p className="page-shell p-4 text-base" role="alert">Saved bed settings could not be loaded. Check your connection and reload to try again.</p>}
 
       <div className="page-shell pt-4 text-foreground">
         <p className="page-lede">Choose your plants. Learn what to do next. Grow with a grown-up.</p>

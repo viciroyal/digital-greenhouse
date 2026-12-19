@@ -4,3 +4,4 @@
 - The Home / Help / Sign In buttons come from `NavButtons` in `src/components/GlobalNav.tsx`; the floating copy is only for pages not listed in `PAGES_WITH_TOP_ROW`. Why: the buttons must never be drawn twice or cover a page's own controls.
 - Which pages show the floating extras (music player, growth seed, discovery hints, logos) is decided only in `src/lib/floatingExtras.ts`; `SeedGrowthIndicator` stays mounted everywhere so discoveries keep counting. Why: planning pages must stay free of floating items without losing progress tracking.
 - Shared text sizes and spacing use the `page-*` and `section-title` classes in `src/index.css`. Why: one text scale across pages.
+- Current bed-plan snapshots are private Lovable Cloud rows accessed only by the `garden-bed-settings` function, which verifies the existing Clerk or Cloud session and derives ownership itself. Why: the app has both identity systems and must never trust a client-supplied owner.

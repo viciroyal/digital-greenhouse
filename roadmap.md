@@ -1,4 +1,7 @@
 # Current work
+- [x] Save private bed settings and current plan in Lovable Cloud; restore both calculator views after reload.
+- [x] Verify Cloud-session ownership, missing/forged token rejection, saving errors, and phone/desktop reload counts; update Help and run 205 garden checks.
+- [ ] Verify bed saving with the existing Clerk sign-in (waits on the owner signing in; the test browser has a Cloud session, not a Clerk session).
 - [x] Add shared bed-size picker, equal-strip plant estimates, and seed-shopping quantities.
 - [x] Test estimate rules and shared state (200 checks passed); walk through phone and desktop; update Help.
 - [x] Explain how bed spacing, planting spots, and seed-packet directions determine seed quantities.

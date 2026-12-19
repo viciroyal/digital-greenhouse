@@ -7,9 +7,10 @@ export interface BedCalculatorProps {
   settings: BedSettings;
   onChange: (settings: BedSettings) => void;
   estimate: BedEstimate;
+  persistence?: { message: string; onSave?: () => void; busy: boolean; canSave: boolean; onSignIn?: () => void };
 }
 
-export default function BedSizeCalculator({ plants, settings, onChange, estimate }: BedCalculatorProps) {
+export default function BedSizeCalculator({ plants, settings, onChange, estimate, persistence }: BedCalculatorProps) {
   const id = useId();
   const changeChoice = (plantId: string, patch: Partial<BedSettings['choices'][string]>) => onChange({ ...settings, choices: { ...settings.choices, [plantId]: { included: true, start: '', spacing: '', ...settings.choices[plantId], ...patch } } });
   return (
@@ -56,7 +57,12 @@ export default function BedSizeCalculator({ plants, settings, onChange, estimate
       </div>}
       <p className="text-sm leading-relaxed">{seedNotice}</p>
       <p className="text-sm leading-relaxed">Check seeds per packet before buying. This is a simple grid estimate, not a promise that the plants are good neighbors. Ask a grown-up to check room, row spacing, and your planting layout.</p>
-      <p className="text-sm leading-relaxed">Estimate one bed at a time. Bed settings stay while this plan is open, but are not saved on reload or in saved garden plans.</p>
+      {persistence ? <div className="rounded-xl border border-border p-3 space-y-2">
+        <p aria-live="polite" className="text-base">{persistence.message}</p>
+        {persistence.onSave && <button onClick={persistence.onSave} disabled={persistence.busy || !persistence.canSave} className="min-h-11 rounded-xl bg-primary text-primary-foreground px-4 disabled:opacity-50">{persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}
+        {persistence.onSignIn && <button onClick={persistence.onSignIn} className="min-h-11 rounded-xl border border-border px-4">Sign in to save bed settings</button>}
+        <p className="text-sm">Save after making changes. Your latest saved bed and plant choices return when you reload. This does not replace items in My saved garden plans.</p>
+      </div> : <p className="text-sm leading-relaxed">Estimate one bed at a time. Bed settings stay while this plan is open.</p>}
     </section>
   );
 }
