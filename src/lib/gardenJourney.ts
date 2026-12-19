@@ -36,7 +36,8 @@ export function nextGardenAction(s: JourneyState): NextAction {
   if (!s.bedSized) return { step: 'plan', text: 'Choose your bed size.', button: 'Choose bed size', action: 'bed' };
   if (!s.signedIn) return { step: 'plan', text: 'Sign in to save your garden.', button: 'Sign in', action: 'signin' };
   if (!s.saved) return { step: 'plan', text: 'Save your bed settings.', button: 'Save bed settings', action: 'save' };
-  if (s.jobsDone < s.jobsTotal) return { step: 'ready', text: 'Do your before-planting jobs.', button: 'Open my jobs', action: 'jobs' };
+  // Job ticks are not saved, so a garden with planted spots counts as ready.
+  if (s.jobsDone < s.jobsTotal && s.planted < 1) return { step: 'ready', text: 'Do your before-planting jobs.', button: 'Open my jobs', action: 'jobs' };
   if (s.marked < 1) return { step: 'plant', text: 'Mark where your plants go.', button: 'Mark plant spots', action: 'details' };
   if (s.planted < s.marked) return { step: 'plant', text: 'Tick the spots you have planted.', button: 'Open planted plants', action: 'planted' };
   return { step: 'care', text: 'See this week’s jobs.', button: 'This week’s jobs', action: 'weekly' };
@@ -46,7 +47,7 @@ export function nextGardenAction(s: JourneyState): NextAction {
 export function finishedSteps(s: JourneyState): JourneyStepId[] {
   const done: JourneyStepId[] = [];
   if (s.bedSized && s.signedIn && s.saved) done.push('plan');
-  if (s.jobsTotal > 0 && s.jobsDone >= s.jobsTotal) done.push('ready');
+  if ((s.jobsTotal > 0 && s.jobsDone >= s.jobsTotal) || s.planted > 0) done.push('ready');
   if (s.marked > 0 && s.planted >= s.marked) done.push('plant');
   return done;
 }

@@ -17,7 +17,11 @@ describe('garden journey next action', () => {
     expect(nextGardenAction({ ...all, saved: false })).toMatchObject({ step: 'plan', text: 'Save your bed settings.', action: 'save' });
   });
   it('asks for the before-planting jobs until all are ticked', () => {
-    expect(nextGardenAction({ ...all, jobsDone: 4 })).toMatchObject({ step: 'ready', text: 'Do your before-planting jobs.', action: 'jobs' });
+    expect(nextGardenAction({ ...all, jobsDone: 4, planted: 0 })).toMatchObject({ step: 'ready', text: 'Do your before-planting jobs.', action: 'jobs' });
+  });
+  it('skips the unsaved job ticks once a spot has been planted', () => {
+    expect(nextGardenAction({ ...all, jobsDone: 0, planted: 1 })).toMatchObject({ step: 'plant', action: 'planted' });
+    expect(finishedSteps({ ...all, jobsDone: 0 })).toEqual(['plan', 'ready', 'plant']);
   });
   it('asks to mark spots when none are marked', () => {
     expect(nextGardenAction({ ...all, marked: 0, planted: 0 })).toMatchObject({ step: 'plant', text: 'Mark where your plants go.', action: 'details' });

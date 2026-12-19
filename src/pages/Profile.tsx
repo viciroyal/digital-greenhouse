@@ -1,3 +1,4 @@
+import ContinueGardenButton from '@/components/crop-oracle/ContinueGardenButton';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
@@ -546,6 +547,7 @@ const Profile = () => {
 
           <p className="text-center text-base text-foreground mb-4">{displayName || 'Garden friend'}</p>
           <div className="grid gap-3">
+            <ContinueGardenButton />
             <button className="scene-button" onClick={() => setProfileTask('account')}>Account details</button>
             {isAdmin && <button className="scene-button" onClick={() => setProfileTask('admin')}>Admin tools</button>}
           </div>

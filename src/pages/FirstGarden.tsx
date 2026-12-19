@@ -1,3 +1,4 @@
+import { GardenJourneyBar } from '@/components/crop-oracle/GardenJourneyBar';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
@@ -258,6 +259,7 @@ const FirstGarden = () => {
         onBack={step > 0 ? handleBack : undefined}
       />
 
+      {step < 4 && <div className="page-shell mt-3"><GardenJourneyBar selected="plan" done={[]} /></div>}
       {step < 4 && (
         <p className="page-lede page-shell mt-4 mb-4">
           Help anyone grow food, one simple step at a time.

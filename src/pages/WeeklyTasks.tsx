@@ -1,5 +1,11 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import PageHeader from '@/components/layout/PageHeader';
+import { GardenJourneyBar } from '@/components/crop-oracle/GardenJourneyBar';
+import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
+import { usePlantedSpots } from '@/hooks/usePlantedSpots';
+import { careJobs, careZone } from '@/lib/careJobs';
+import { allSavedSpots, type PlacesPlan } from '../../supabase/functions/garden-bed-settings/plantedSpots';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMasterCrops, MasterCrop } from '@/hooks/useMasterCrops';
@@ -58,7 +64,22 @@ const getPlantMonths = (seasons: string[]): Set<number> => {
 const WeeklyTasks = () => {
   const { data: allCrops } = useMasterCrops();
   const lunar = useMemo(() => getLunarPhase(), []);
-  const [hardinessZone] = useState<number>(8); // Default Zone 8, could be user-configured
+  const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => setUserId(session?.user?.id ?? null));
+    supabase.auth.getSession().then(({ data: { session } }) => setUserId(session?.user?.id ?? null));
+    return () => subscription.unsubscribe();
+  }, []);
+  // The saved garden gives the growing zone and the planted spots to care for.
+  const savedGarden = useSavedBedPlan(userId);
+  const gardenPlan = savedGarden.load.data?.plan ?? null;
+  const journal = usePlantedSpots(userId, JSON.stringify(gardenPlan), !!gardenPlan);
+  const { zone: hardinessZone, chosen: zoneChosen } = careZone(gardenPlan?.hardinessZone);
+  const gardenSpots = useMemo(() => gardenPlan ? allSavedSpots(gardenPlan as PlacesPlan) : [], [gardenPlan]);
+  const gardenJobs = useMemo(() => careJobs(gardenSpots, journal.load.data ?? [],
+    new Map((allCrops ?? []).map(crop => [crop.id, { name: crop.common_name || crop.name, harvestDays: crop.harvest_days }])), new Date()),
+    [gardenSpots, journal.load.data, allCrops]);
   const [expandedType, setExpandedType] = useState<string | null>(null);
 
   // Fetch user's saved recipes
@@ -300,30 +321,26 @@ const WeeklyTasks = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <Link to="/crop-oracle" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-apothecary text-xs">Back to Studio</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Moon className="w-3 h-3" style={{ color: 'hsl(270 40% 60%)' }} />
-            <span className="text-[9px] font-mono" style={{ color: 'hsl(270 40% 60%)' }}>
-              {lunar.phase} · {lunar.plantingType}
-            </span>
-          </div>
-        </div>
-
-        {/* Title */}
-        <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <Calendar className="w-6 h-6" style={{ color: 'hsl(140 50% 50%)' }} />
-            <h1 className="text-2xl root-text">THIS WEEK</h1>
-          </div>
-          <p className="font-apothecary text-xs text-muted-foreground">{weekLabel} · Zone {hardinessZone}</p>
-        </div>
-
+      <PageHeader title="This week’s jobs" icon={<Calendar className="w-5 h-5 text-primary" aria-hidden="true" />} onBack={() => navigate('/crop-oracle')} />
+      <div className="page-shell py-4">
+        <GardenJourneyBar selected="care" done={[]} onSelect={id => id !== 'care' && navigate(`/crop-oracle?step=${id}`)} />
+        <h1 className="section-title mt-5">Look after my garden</h1>
+        <p className="page-note">{weekLabel} · Growing zone {hardinessZone}{zoneChosen ? '' : ' (not chosen yet)'}</p>
+        {!zoneChosen && <p className="text-base mt-2">We are using Zone 8 for now. Ask a grown-up to pick your growing zone in your garden plan, under All garden tools, then save.</p>}
+        <section aria-label="My garden jobs" className="my-4 space-y-3">
+          {!savedGarden.owner ? <p className="text-base">Sign in and save your garden to see jobs for your own plants.</p>
+            : savedGarden.load.isLoading || journal.load.isLoading ? <p role="status" className="text-base">Loading your garden jobs…</p>
+            : savedGarden.load.isError || journal.load.isError ? <p role="alert" className="text-base">Your garden jobs did not load. Check your connection and open this page again.</p>
+            : !gardenSpots.length ? <div className="space-y-3"><p className="text-base">Mark plant spots in your garden plan and save. Your jobs will appear here.</p><button className="scene-button scene-primary" onClick={() => navigate('/crop-oracle?step=plant')}>Go to my garden plan</button></div>
+            : <ul className="space-y-3">{gardenJobs.map(job => <li key={job.id} className="flex gap-3 rounded-xl border border-border bg-card p-4">
+                <span aria-hidden="true" className="text-2xl">{job.icon}</span>
+                <span><span className="block text-base font-semibold">{job.title}</span><span className="block text-base mt-1">{job.help}</span></span>
+              </li>)}</ul>}
+          {savedGarden.owner && gardenSpots.length > 0 && <button className="scene-button" onClick={() => navigate('/crop-oracle?step=plant')}>Open planted plants</button>}
+        </section>
+        <details className="rounded-xl border border-border p-3">
+        <summary className="scene-button w-full justify-start">More jobs for grown-ups</summary>
+        <p className="text-sm my-3">{lunar.phase} · {lunar.plantingType}. These jobs come from saved recipes and the season.</p>
         {/* Summary badges */}
         <div className="flex items-center justify-center gap-3 mb-6">
           {urgentCount > 0 && (
@@ -465,12 +482,7 @@ const WeeklyTasks = () => {
           })}
         </div>
 
-        {/* Footer */}
-        {weeklyTasks.length > 0 && (
-          <div className="text-center mt-8 font-apothecary text-[10px] text-muted-foreground/50">
-            Tasks auto-generated from your saved recipes · {lunar.phase} · Zone {hardinessZone}
-          </div>
-        )}
+        </details>
       </div>
     </div>
   );

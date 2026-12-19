@@ -1,3 +1,4 @@
+import ContinueGardenButton from '@/components/crop-oracle/ContinueGardenButton';
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '@/components/layout/PageHeader';
@@ -200,7 +201,8 @@ const Index = () => {
             </motion.div>
           </div>
 
-          <div className="relative flex flex-wrap justify-center gap-3 mt-5">
+          <ContinueGardenButton className="relative mt-5 w-full max-w-xs text-center" />
+          <div className="relative flex flex-wrap justify-center gap-3 mt-3">
             <button className="scene-button" onClick={() => setTask('event')}>Event & shop</button>
             <button className="scene-button" onClick={() => setTask('credits')}>Credits</button>
           </div>

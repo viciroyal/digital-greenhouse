@@ -1,8 +1,6 @@
 # Current work
-- [ ] Journey phase 1: four-step garden row (Plan, Get ready, Plant, Care), one next action, per-step helpers, Help text.
-- [ ] Journey phase 2: show the step row on My First Garden and Garden Planner; 10 × 10 "Use this in my garden plan".
-- [ ] Journey phase 3: This week's jobs uses the chosen growing zone and the saved garden's planted spots.
-- [ ] Journey phase 4: Help grouped by the four steps; "Continue my garden" on Profile and the music page.
+- [x] One garden journey (Plan, Get ready, Plant, Care): step row, one next action and per-step helpers on the garden plan; step row on My First Garden and Garden Planner; This week's jobs from the saved zone and planted spots; Help grouped by step; Continue my garden on Music. Tests and phone/desktop walkthroughs passed with simulated saving.
+- [ ] Check Continue my garden on the signed-in Profile page (waits on the owner signing in with Clerk; the test browser cannot).
 - [x] Carry My First Garden picks into the studio, sort them into beds/pots by listed neighbors, and save several garden places; 241 tests and phone/desktop walkthroughs passed with simulated saving.
 - [ ] Confirm a several-place garden saves to the real account (waits on the owner tapping Save bed settings; checks used simulated saving to leave the real garden unchanged).
 - [x] Reviewed and answered: account verification, personalized weekly tasks, privacy/account controls, and a connected Plan → Plant → Care → Harvest journey.

@@ -14,10 +14,12 @@
   .scene-primary { @apply bg-primary text-primary-foreground; }
   .scene-actions { @apply grid grid-cols-5 gap-2 shrink-0; }
   .journey-steps { @apply grid grid-cols-4 gap-2 shrink-0; }
-  .journey-step { @apply w-full gap-2 px-2 leading-tight; }
+  .journey-step { @apply w-full gap-2 px-2 text-center leading-tight; }
   .journey-step-number { @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-sm; }
   .scene-button[aria-current="step"] { @apply border-primary bg-primary/15 font-semibold; }
   .scene-button[aria-current="step"] .journey-step-number { @apply border-primary bg-primary text-primary-foreground; }
+  span.journey-step { @apply border-transparent bg-transparent text-muted-foreground; }
+  span.journey-step[aria-current="step"] { @apply border-primary bg-primary/15 text-foreground; }
   .journey-next { @apply flex flex-wrap items-center justify-between gap-2 shrink-0 rounded-xl border border-primary/40 bg-card px-3 py-2; }
   .journey-helpers { @apply flex flex-wrap gap-2 shrink-0; }
   .journey-main { @apply border-primary/60 font-semibold; }

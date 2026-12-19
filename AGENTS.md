@@ -13,3 +13,5 @@
 - Planted-spot journals and photos use the verified garden-bed-settings owner; saved geometry identities come from its pure plantedSpots module shared with the UI. Why: ticks must not migrate to moved spots, and both sign-in methods need identical private access.
 
 - A saved garden holds several garden places: the plan's own bed is the first place and further beds or pots live in `extraPlaces`; sorting rules live only in `gardenPlaces.ts`, and spot keys for places other than `main` carry a place-id prefix. Why: older single-bed saves and their planted journals keep working unchanged.
+
+- The garden journey (steps, per-step helpers and the next-action order) lives only in `src/lib/gardenJourney.ts`; pages render it with `GardenJourneyBar` and `ContinueGardenButton` and open existing pop-ups rather than adding new ones. Why: every page must name the same step and the same next action.

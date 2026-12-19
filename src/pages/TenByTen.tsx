@@ -117,6 +117,7 @@ const TenByTen = () => {
             <p className="text-xl font-bubble">A garden the size of a small room</p>
             <p className="text-base">{activeSun ? activeSun.label + ' · Choose Plants to see your planting options.' : 'Choose your sunshine to see what to plant.'}</p>
             <button className="scene-button" onClick={() => setTask(activeSun ? 'plants' : 'sun')}>{activeSun ? 'See planting options' : 'Choose sunshine'}</button>
+            <button className="scene-button" onClick={() => navigate('/crop-oracle')}>Make my own garden plan</button>
           </div>
           <nav aria-label="10 by 10 actions" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {([['sun','Sunshine'],['plants','Plants'],['supplies','Shopping list'],['zone','Growing zone']] as const).map(([key,label]) => <button key={key} className="scene-button" onClick={() => setTask(key)}>{label}</button>)}

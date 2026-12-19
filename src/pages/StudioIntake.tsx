@@ -1,3 +1,4 @@
+import { GardenJourneyBar } from '@/components/crop-oracle/GardenJourneyBar';
 import PageHeader from '@/components/layout/PageHeader';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -98,6 +99,7 @@ const StudioIntake = () => {
         onBack={handleBack}
       />
 
+      <div className="page-shell mt-3"><GardenJourneyBar selected="plan" done={[]} /></div>
       <p className="page-lede page-shell mt-4 mb-4">
         More choices for bigger gardens.
       </p>

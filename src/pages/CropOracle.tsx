@@ -1339,12 +1339,16 @@ const CropOracle = () => {
   const nextAction = nextGardenAction(journeyState);
   const stepParam = searchParams.get('step');
   const journeyStep: JourneyStepId = isJourneyStep(stepParam) ? stepParam : nextAction.step;
-  const lastNextStep = useRef(nextAction.step);
+  // A step the gardener tapped stays chosen while the garden loads; it follows along once they finish an action.
+  const lastNextStep = useRef<JourneyStepId | null>(null);
+  const journeySettled = step === 3 && !savedBed.load.isLoading && !plantedJournal.load.isLoading;
   useEffect(() => {
-    if (lastNextStep.current === nextAction.step) return;
+    if (!journeySettled) { lastNextStep.current = null; return; }
+    const previous = lastNextStep.current;
     lastNextStep.current = nextAction.step;
+    if (previous === null || previous === nextAction.step) return;
     setSearchParams(current => { const copy = new URLSearchParams(current); copy.delete('step'); return copy; }, { replace: true });
-  }, [nextAction.step]);
+  }, [nextAction.step, journeySettled]);
   const runJourneyAction = (action: JourneyAction) => {
     setActiveToolPanel(null);
     if (action === 'save') saveBedSettings();
@@ -1935,6 +1939,7 @@ const CropOracle = () => {
 
       {/* Content Area */}
       <div className={step === 3 ? "scene-shell" : "page-shell pb-16"}>
+        {step !== 3 && <div className="mt-3 mb-4"><GardenJourneyBar selected="plan" done={[]} /></div>}
         <AnimatePresence mode="wait">
           {/* ═══ STEP 1: Environment ═══ */}
           {step === 1 && (
