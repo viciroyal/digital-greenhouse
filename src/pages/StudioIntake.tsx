@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -90,30 +91,17 @@ const StudioIntake = () => {
   }, [stateSearch]);
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(260 20% 5%)' }}>
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 pb-4 pt-20 sm:pt-4 max-w-lg mx-auto">
-        <button
-          onClick={handleBack}
-          aria-label="Back"
-          className="p-3 rounded-full transition-colors"
-          style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 60%)' }}
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div className="flex items-center gap-2">
-          <Sprout className="w-5 h-5" style={{ color: 'hsl(45 80% 55%)' }} />
-          <span className="font-mono text-sm tracking-wider" style={{ color: 'hsl(45 80% 55%)' }}>
-            GARDEN PLANNER
-          </span>
-        </div>
-        <div className="w-11" />
-      </div>
+    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(260 20% 5%)' }}>
+      <PageHeader
+        title="Garden Planner"
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(45 80% 55%)' }} aria-hidden="true" />}
+        onBack={handleBack}
+      />
 
-      <p className="text-center text-base px-6 mb-4 max-w-lg mx-auto" style={{ color: 'hsl(0 0% 75%)' }}>
+      <p className="page-lede page-shell mt-4 mb-4">
         More choices for bigger gardens.
       </p>
-      <p className="text-center text-base font-semibold mb-2" style={{ color: 'hsl(45 80% 65%)' }}>
+      <p className="page-step mb-2" style={{ color: 'hsl(45 80% 65%)' }}>
         Step {step + 1} of 4
       </p>
 
@@ -131,7 +119,7 @@ const StudioIntake = () => {
         ))}
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pb-56">
+      <div className="page-shell pb-16">
         <AnimatePresence mode="wait">
           {/* ─── STEP 0: Space / Environment ─── */}
           {step === 0 && (
@@ -458,7 +446,7 @@ const StudioIntake = () => {
 
         {/* Navigation buttons */}
         <div className="mt-8 flex flex-col items-center gap-3">
-          <div className="flex items-center justify-center gap-3 w-full">
+          <div className="flex items-center justify-between gap-3 w-full">
           {step > 0 && (
             <button
               onClick={handleBack}
@@ -472,7 +460,7 @@ const StudioIntake = () => {
           <motion.button
             onClick={handleNext}
             disabled={!canAdvance}
-            className="flex flex-1 max-w-xs items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
+            className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
             style={{
               background: canAdvance
                 ? 'linear-gradient(135deg, hsl(45 80% 50%) 0%, hsl(35 80% 40%) 100%)'

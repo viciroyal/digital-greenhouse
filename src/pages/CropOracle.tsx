@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Leaf, Sprout, Tractor, Home as HomeIcon, Sparkles, Save, Check, LogIn, Moon, Search, AlertTriangle, X, Undo2, Droplets, Trash2, ChevronDown, ChevronUp, Thermometer, CloudRain, User, MapPin, Navigation, Printer, Beaker, Calendar, Music, TreePine, Shield, Shuffle, Shovel, Lock, Unlock, Sun, CloudSun, Cloud } from 'lucide-react';
 import GardenToolLesson, { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
 import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChecklist';
+import PageHeader from '@/components/layout/PageHeader';
+import { PLAN_SECTIONS, jumpTo } from '@/components/crop-oracle/planSections';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
 import { harvestDuration, plainGrowthHabit } from '@/components/crop-oracle/gardenPlainWords';
 import TrapCropBadge from '@/components/crop-oracle/TrapCropBadge';
@@ -1212,98 +1214,9 @@ const CropOracle = () => {
     );
   }
 
-  return (
-    <div
-      className={`min-h-screen relative ${plainMode ? 'garden-plain-page' : ''}`}
-      style={{ background: 'linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 2%) 100%)' }}
-    >
-      {/* Top Header Bar — unified to prevent mobile overlap */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 py-2 safe-area-top"
-        style={{
-          background: 'hsl(0 0% 3% / 0.85)',
-          backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid hsl(0 0% 12%)',
-        }}
-      >
-        <button
-          onClick={() => navigate('/stage')}
-          aria-label="Go to the Stage" className="min-w-11 min-h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 shrink-0"
-          style={{
-            background: 'hsl(0 0% 10%)',
-            border: '1px solid hsl(0 0% 20%)',
-          }}
-        >
-          <ArrowLeft className="w-4 h-4" style={{ color: 'hsl(0 0% 60%)' }} />
-        </button>
-
-        {/* Step indicators — inline in header on mobile */}
-        <div className="hidden sm:flex items-center gap-1.5">
-          {[1, 2, 3].map(s => (
-            <div
-              key={s}
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold transition-all"
-              style={{
-                background: step >= s
-                  ? (s === 3 && selectedZone ? selectedZone.color + '30' : 'hsl(45 80% 55% / 0.2)')
-                  : 'hsl(0 0% 8%)',
-                border: `1.5px solid ${step >= s ? (s === 3 && selectedZone ? selectedZone.color : 'hsl(45 80% 55%)') : 'hsl(0 0% 15%)'}`,
-                color: step >= s ? 'hsl(45 80% 55%)' : 'hsl(0 0% 30%)',
-              }}
-            >
-              {s}
-            </div>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="relative group min-w-0">
-            <button
-              onClick={() => setProMode(!proMode)}
-              className="flex items-center gap-1.5 px-3 min-h-11 rounded-full text-sm font-semibold transition-all min-w-0"
-              style={{
-                background: proMode
-                  ? 'linear-gradient(135deg, hsl(270 40% 18%), hsl(270 30% 12%))'
-                  : 'hsl(0 0% 10%)',
-                border: `1px solid ${proMode ? 'hsl(270 50% 40%)' : 'hsl(0 0% 20%)'}`,
-                color: proMode ? 'hsl(270 60% 75%)' : 'hsl(120 40% 60%)',
-                boxShadow: proMode ? '0 0 12px hsl(270 50% 30% / 0.3)' : 'none',
-              }}
-            >
-              <span aria-hidden="true" className="text-sm">{proMode ? '🎛️' : '🌱'}</span>
-              {proMode ? 'Simple garden choices' : 'More garden choices'}
-            </button>
-            <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: '1px solid hsl(270 40% 30%)', color: 'hsl(270 50% 70%)' }}>
-              {proMode ? 'Show a 3-plant plan' : 'Show a 7-plant plan and more growing spaces'}
-            </span>
-          </div>
-
-          <div className="relative group hidden sm:block">
-            <button
-              aria-label={userId ? 'View your profile' : 'Sign in to save your plan'}
-              onClick={() => navigate(userId ? '/profile' : '/auth')}
-              className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110"
-              style={{
-                background: 'hsl(0 0% 10%)',
-                border: userId ? '1px solid hsl(51 80% 50% / 0.4)' : '1px solid hsl(0 0% 20%)',
-                boxShadow: userId ? '0 0 8px hsl(51 80% 50% / 0.15)' : 'none',
-              }}
-            >
-              {userId ? (
-                <User className="w-4 h-4" style={{ color: 'hsl(51 80% 60%)' }} />
-              ) : (
-                <LogIn className="w-4 h-4" style={{ color: 'hsl(0 0% 60%)' }} />
-              )}
-            </button>
-            <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 rounded-lg text-[8px] font-mono tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50" style={{ background: 'hsl(0 0% 8% / 0.95)', border: '1px solid hsl(45 40% 30%)', color: 'hsl(45 50% 70%)' }}>
-              {userId ? 'View your profile' : (plainMode ? 'Sign in to save your plan' : 'Sign in to save recipes')}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-2xl px-4 pt-32 text-foreground">
-        <p className="text-base">Choose your plants. Learn what to do next. Grow with a grown-up.</p>
-        <p className="text-sm mt-2">{proMode ? 'Your full plan has up to 7 plants.' : 'Start small with up to 3 plants.'}</p>
+  /* ─── Blocks that sit at the top of the question steps and move into
+     their own sections on the finished plan (step 3) ─── */
+  const musicSettings = (
         <details aria-label="Music word settings" className="mt-2 rounded-xl border border-border bg-card p-3">
           <summary className="min-h-11 py-2 cursor-pointer font-semibold">Music & garden learning</summary>
           <p className="text-sm mb-2">Music names are optional. Plain words help you plan your garden.</p>
@@ -1311,9 +1224,9 @@ const CropOracle = () => {
             {plainMode ? 'Show music words' : 'Use plain words'}
           </button>
         </details>
-      </div>
+  );
 
-      {/* ═══ Celestial Banner ═══ */}
+  const weatherBanner = (
       <motion.div
         className="mx-auto max-w-2xl px-4 pt-4"
         initial={{ opacity: 0, y: -10 }}
@@ -1329,7 +1242,7 @@ const CropOracle = () => {
         >
           {/* Moon Phase — left */}
           {!plainMode && <span className="text-xl">{lunar.phaseEmoji}</span>}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1" style={{ minWidth: "12rem" }}>
             {plainMode ? <p className="text-base text-foreground">Check the weather with a grown-up before planting.</p> : <><div className="flex items-center gap-2 flex-wrap">
               <span className="text-[9px] font-mono px-1.5 py-0.5 rounded" style={{
                 background: 'hsl(40 30% 18% / 0.4)',
@@ -1451,8 +1364,9 @@ const CropOracle = () => {
           </div>
         </div>
       </motion.div>
+  );
 
-      {/* ═══ Zone Quick-Selector ═══ */}
+  const zoneBlock = (
       <motion.div
         className="mx-auto max-w-2xl px-4 mt-2"
         initial={{ opacity: 0 }}
@@ -1663,8 +1577,9 @@ const CropOracle = () => {
         </div>
         </details>
       </motion.div>
+  );
 
-      {/* ═══ Weather Alert Banners ═══ */}
+  const weatherAlerts = (
       <AnimatePresence>
         {!weather.isLoading && weather.alerts.length > 0 && weather.alerts.map((alert, i) => (
           <motion.div
@@ -1724,15 +1639,52 @@ const CropOracle = () => {
           </motion.div>
         ))}
       </AnimatePresence>
+  );
+
+  return (
+    <div
+      className={`min-h-screen relative overflow-x-clip ${plainMode ? 'garden-plain-page' : ''}`}
+      style={{ background: 'linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 2%) 100%)' }}
+    >
+      <PageHeader
+        title={step === 3 ? 'My Garden Plan' : 'Garden Planner'}
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(45 80% 55%)' }} aria-hidden="true" />}
+        onBack={() => {
+          if (activeToolPanel) { setActiveToolPanel(null); return; }
+          if (step === 3) setStep(2);
+          else if (step === 2) setStep(1);
+          else navigate('/studio-intake');
+        }}
+      />
+
+      <div className="page-shell pt-4 text-foreground">
+        <p className="page-lede">Choose your plants. Learn what to do next. Grow with a grown-up.</p>
+        <p className="page-step mt-3" style={{ color: 'hsl(45 80% 65%)' }}>Step {step} of 3</p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <p className="page-note">{proMode ? 'Your full plan has up to 7 plants.' : 'Start small with up to 3 plants.'}</p>
+          <button
+            onClick={() => setProMode(!proMode)}
+            title={proMode ? 'Show a 3-plant plan' : 'Show a 7-plant plan and more growing spaces'}
+            className="flex items-center gap-2 px-4 min-h-11 rounded-full text-base font-semibold border border-border bg-card text-foreground"
+          >
+            <span aria-hidden="true">{proMode ? '🎛️' : '🌱'}</span>
+            {proMode ? 'Simple garden choices' : 'More garden choices'}
+          </button>
+        </div>
+        {step !== 3 && musicSettings}
+      </div>
+
+      {step !== 3 && weatherBanner}
+      {step !== 3 && zoneBlock}
+      {step !== 3 && weatherAlerts}
 
       {/* 2-Week Task Dashboard */}
-      <TwoWeekDashboard />
+      {step !== 3 && <TwoWeekDashboard />}
 
-      {/* Spacer for fixed header */}
       <div className="h-2" />
 
       {/* Content Area */}
-      <div className="max-w-2xl mx-auto px-4 pb-36">
+      <div className="page-shell pb-16">
         <AnimatePresence mode="wait">
           {/* ═══ STEP 1: Environment ═══ */}
           {step === 1 && (
@@ -1983,10 +1935,17 @@ const CropOracle = () => {
               <h2 className="text-center text-2xl md:text-3xl font-bubble mb-1" style={{ color: selectedZone.color }}>
                 {plainMode ? 'Your Garden Plan' : `Your ${selectedZones.length > 1 ? selectedZones.map(z => z.vibe).join(' + ') : selectedZone.vibe} Recipe`}
               </h2>
-              <p className="text-center text-sm font-mono mb-2" style={{ color: 'hsl(0 0% 45%)' }}>
+              {!plainMode && <p className="text-center text-sm font-mono mb-2" style={{ color: 'hsl(0 0% 45%)' }}>
                 Step 3 — {plainMode ? (proMode ? 'Your Full Garden Plan' : 'Your Garden Plan') : (proMode ? 'The 13th Chord' : 'The Triad')}
-              </p>
+              </p>}
               {plainMode && <p className="text-center text-base mb-4">{selectedZones.map(z => z.plainVibe || z.vibe).join(' + ')}<br />Try different plants. Plants you keep will stay.</p>}
+              <nav aria-label="Jump to" className="flex flex-wrap items-center justify-center gap-2 mb-6 no-print">
+                <span className="page-note w-full text-center">Jump to:</span>
+                {PLAN_SECTIONS.map(([id, label]) => (
+                  <button key={id} className="page-jump" onClick={() => jumpTo(id, true)}>{label}</button>
+                ))}
+              </nav>
+              <div id="plan-plants" className="page-section" style={{ marginTop: 0 }} />
               {/* ═══ Shuffle / Reroll Button ═══ */}
               <div className="flex justify-center gap-2 mb-2">
                 <div className="relative group">
@@ -2178,159 +2137,6 @@ const CropOracle = () => {
                   );
                 })}
               </div>
-              <BeforePlantingChecklist />
-              <h3 className="text-xl font-bubble text-foreground mb-2">What would you like to do?</h3>
-              <p className="text-base text-foreground mb-4">Choose a tool. Follow a few simple steps.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                {([
-                  { id: 'soil' as const, icon: '🪴' },
-                  { id: 'calendar' as const, icon: '📅' },
-                  { id: 'propagation' as const, icon: '🌱' },
-                  { id: 'pairing' as const, icon: '🌿' },
-                  ...((environment === 'food-forest' || proMode) ? [{ id: 'scent' as const, icon: '🐞' }] : []),
-                  ...(environment === 'food-forest' ? [{ id: 'hole' as const, icon: '🌳' }] : []),
-                  ...(proMode ? [{ id: 'suppliers' as const, icon: '🛒' }] : []),
-                  { id: 'modal' as const, icon: '🎵' },
-                ]).map(tool => (
-                  <button key={tool.id} aria-pressed={activeToolPanel === tool.id}
-                    onClick={() => setActiveToolPanel(activeToolPanel === tool.id ? null : tool.id)}
-                    className="min-h-20 p-4 flex gap-3 text-left rounded-xl border border-border bg-card text-foreground"
-                    style={{ outline: activeToolPanel === tool.id ? `2px solid ${selectedZone.color}` : undefined }}>
-                    <span aria-hidden="true" className="text-2xl">{tool.icon}</span>
-                    <span><span className="block text-base font-semibold">{GARDEN_TOOL_LESSONS[tool.id].title}</span>
-                    <span className="block text-sm mt-1">{GARDEN_TOOL_LESSONS[tool.id].hint}</span></span>
-                  </button>
-                ))}
-              </div>
-              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} onClose={() => setActiveToolPanel(null)}>
-              {/* ═══ Inline Tool Panels ═══ */}
-              <AnimatePresence mode="wait">
-                {activeToolPanel === 'soil' && (
-                  <motion.div
-                    key="soil-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <SoilLinkPanel
-                      frequencyHz={selectedZone.hz}
-                      environment={environment!}
-                      zoneColor={selectedZone.color}
-                      zoneName={selectedZone.name}
-                    />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'calendar' && chordCard.length > 0 && (
-                  <motion.div
-                    key="calendar-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <PlantingCalendar
-                      crops={chordCard.map(s => s.crop || null)}
-                      labels={chordCard.map(s => s.label)}
-                      zoneColor={selectedZone.color}
-                      hardinessZone={hardinessZone}
-                    />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'modal' && (
-                  <motion.div
-                    key="modal-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <ModalReference />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'scent' && allCrops && (
-                  <motion.div
-                    key="scent-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <ScentCorridorPanel
-                      frequencyHz={selectedZone.hz}
-                      zoneColor={selectedZone.color}
-                      zoneName={selectedZone.name}
-                      chordCrops={chordCard.map(s => s.crop || null)}
-                      allCrops={allCrops}
-                    />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'propagation' && (
-                  <motion.div
-                    key="propagation-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <PropagationPanel
-                      zoneColor={selectedZone.color}
-                      zoneName={selectedZone.name}
-                      environment={environment || undefined}
-                      hardinessZone={hardinessZone}
-                    />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'hole' && (
-                  <motion.div
-                    key="hole-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <FoodForestHoleProtocol zoneColor={selectedZone.color} />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'suppliers' && (
-                  <motion.div
-                    key="suppliers-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <ProSuppliersPanel
-                      zoneColor={selectedZone.color}
-                      zoneName={selectedZone.name}
-                    />
-                  </motion.div>
-                )}
-                {activeToolPanel === 'pairing' && (
-                  <motion.div
-                    key="pairing-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
-                    <CustomPairingPanel
-                      zoneColor={selectedZone.color}
-                      zoneName={selectedZone.name}
-                      availableCrops={recipeCrops}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              </GardenToolLesson>}
 
               {<motion.div
                 className="mb-4"
@@ -3685,6 +3491,178 @@ const CropOracle = () => {
                 )}
               </motion.div>
 
+              <section id="plan-before" className="page-section">
+                <BeforePlantingChecklist />
+              </section>
+
+              <section id="plan-tools" className="page-section" aria-label="Garden tools">
+              <h3 className="section-title mb-2">Garden tools</h3>
+              {!activeToolPanel && <p className="page-note mb-4">Choose a tool. Follow a few simple steps.</p>}
+              {!activeToolPanel && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                {([
+                  { id: 'soil' as const, icon: '🪴' },
+                  { id: 'calendar' as const, icon: '📅' },
+                  { id: 'propagation' as const, icon: '🌱' },
+                  { id: 'pairing' as const, icon: '🌿' },
+                  ...((environment === 'food-forest' || proMode) ? [{ id: 'scent' as const, icon: '🐞' }] : []),
+                  ...(environment === 'food-forest' ? [{ id: 'hole' as const, icon: '🌳' }] : []),
+                  ...(proMode ? [{ id: 'suppliers' as const, icon: '🛒' }] : []),
+                  { id: 'modal' as const, icon: '🎵' },
+                ]).map(tool => (
+                  <button key={tool.id}
+                    onClick={() => { setActiveToolPanel(tool.id); jumpTo('plan-tools'); }}
+                    className="min-h-20 p-4 flex gap-3 text-left rounded-xl border border-border bg-card text-foreground">
+                    <span aria-hidden="true" className="text-2xl">{tool.icon}</span>
+                    <span><span className="block text-base font-semibold">{GARDEN_TOOL_LESSONS[tool.id].title}</span>
+                    <span className="block text-sm mt-1">{GARDEN_TOOL_LESSONS[tool.id].hint}</span></span>
+                  </button>
+                ))}
+              </div>}
+              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} onClose={() => { setActiveToolPanel(null); jumpTo('plan-tools'); }}>
+              {/* ═══ Inline Tool Panels ═══ */}
+              <AnimatePresence mode="wait">
+                {activeToolPanel === 'soil' && (
+                  <motion.div
+                    key="soil-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <SoilLinkPanel
+                      frequencyHz={selectedZone.hz}
+                      environment={environment!}
+                      zoneColor={selectedZone.color}
+                      zoneName={selectedZone.name}
+                    />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'calendar' && chordCard.length > 0 && (
+                  <motion.div
+                    key="calendar-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <PlantingCalendar
+                      crops={chordCard.map(s => s.crop || null)}
+                      labels={chordCard.map(s => s.label)}
+                      zoneColor={selectedZone.color}
+                      hardinessZone={hardinessZone}
+                    />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'modal' && (
+                  <motion.div
+                    key="modal-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <ModalReference />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'scent' && allCrops && (
+                  <motion.div
+                    key="scent-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <ScentCorridorPanel
+                      frequencyHz={selectedZone.hz}
+                      zoneColor={selectedZone.color}
+                      zoneName={selectedZone.name}
+                      chordCrops={chordCard.map(s => s.crop || null)}
+                      allCrops={allCrops}
+                    />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'propagation' && (
+                  <motion.div
+                    key="propagation-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <PropagationPanel
+                      zoneColor={selectedZone.color}
+                      zoneName={selectedZone.name}
+                      environment={environment || undefined}
+                      hardinessZone={hardinessZone}
+                    />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'hole' && (
+                  <motion.div
+                    key="hole-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <FoodForestHoleProtocol zoneColor={selectedZone.color} />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'suppliers' && (
+                  <motion.div
+                    key="suppliers-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <ProSuppliersPanel
+                      zoneColor={selectedZone.color}
+                      zoneName={selectedZone.name}
+                    />
+                  </motion.div>
+                )}
+                {activeToolPanel === 'pairing' && (
+                  <motion.div
+                    key="pairing-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden mb-2"
+                  >
+                    <CustomPairingPanel
+                      zoneColor={selectedZone.color}
+                      zoneName={selectedZone.name}
+                      availableCrops={recipeCrops}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              </GardenToolLesson>}
+              </section>
+
+              <section id="plan-next" className="page-section" aria-label="What to do next">
+                <h3 className="section-title mb-2">What to do next</h3>
+                <div className="-mx-4">
+                  {weatherBanner}
+                  {weatherAlerts}
+                  <TwoWeekDashboard />
+                </div>
+              </section>
+
+              <section id="plan-grownups" className="page-section" aria-label="For grown-ups">
+                <h3 className="section-title mb-2">For grown-ups</h3>
+                <p className="page-note">Ask a grown-up to help with these.</p>
+                <div className="-mx-4">{zoneBlock}</div>
+                {musicSettings}
               <details className="mt-4 rounded-xl border border-border p-4 text-foreground"><summary className="min-h-11 py-2 font-semibold cursor-pointer">For grown-ups — print my plan</summary>
               {/* Print Button */}
               <motion.div
@@ -3708,6 +3686,8 @@ const CropOracle = () => {
               </motion.div>
 
               </details>
+              </section>
+
               {/* Navigation */}
               <div className="flex items-center justify-between mt-8">
                 <button
@@ -3911,7 +3891,7 @@ const CropOracle = () => {
       </div>
 
       {/* Griot Oracle — Floating Help */}
-      <GriotOracle />
+      {!plainMode && <GriotOracle />}
 
     </div>
   );

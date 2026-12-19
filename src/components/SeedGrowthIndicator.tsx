@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
+import { showsFloatingExtras } from '@/lib/floatingExtras';
 import FlourishingCelebration from './seed-growth/FlourishingCelebration';
 import {
   ALL_DISCOVERIES,
@@ -84,13 +85,17 @@ const SeedGrowthIndicator = () => {
     []
   );
 
+  // Discoveries are tracked on every page; the seed itself only shows where
+  // floating extras are allowed.
+  if (!showsFloatingExtras(location.pathname)) return null;
+
   return (
     <>
       <FlourishingCelebration active={progress >= 100} />
 
       {/* Fixed indicator button */}
       <motion.button
-        className="fixed top-[4.25rem] left-4 z-50 flex flex-col items-center gap-1 cursor-pointer group"
+        className={`fixed top-[4.75rem] left-4 z-50 flex flex-col items-center gap-1 cursor-pointer group ${location.pathname === '/' ? 'max-sm:top-1 max-sm:left-[4.5rem] max-sm:scale-75 max-sm:origin-top-left' : ''}`}
         onClick={() => setShowPanel(!showPanel)}
         initial={{ opacity: 0, scale: 0 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -200,7 +205,7 @@ const SeedGrowthIndicator = () => {
       <AnimatePresence>
         {justDiscovered && ALL_DISCOVERIES[justDiscovered] && (
           <motion.div
-            className="fixed top-32 left-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl"
+            className="fixed top-36 left-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl"
             style={{
               background: 'hsl(0 0% 8% / 0.95)',
               border: `1px solid ${stage.color}`,
@@ -233,7 +238,7 @@ const SeedGrowthIndicator = () => {
       <AnimatePresence>
         {showPanel && (
           <motion.div
-            className="fixed top-32 left-4 z-50 w-72 rounded-2xl overflow-hidden"
+            className="fixed top-36 left-4 z-50 w-72 rounded-2xl overflow-hidden"
             style={{
               background: 'hsl(0 0% 6% / 0.95)',
               border: '1px solid hsl(130 40% 25% / 0.3)',

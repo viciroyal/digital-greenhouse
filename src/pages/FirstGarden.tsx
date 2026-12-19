@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -222,7 +223,7 @@ const FirstGarden = () => {
   }, []);
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(140 15% 5%)' }}>
+    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(140 15% 5%)' }}>
       {/* Eshu Gate Opening */}
       <AnimatePresence>
         {showGate && (
@@ -236,34 +237,21 @@ const FirstGarden = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 pb-4 pt-20 sm:pt-4 max-w-lg mx-auto">
-        <button
-          onClick={handleBack}
-          aria-label="Back"
-          className="p-3 rounded-full transition-colors"
-          style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 60%)' }}
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div className="flex items-center gap-2">
-          <Sprout className="w-5 h-5" style={{ color: 'hsl(130 50% 55%)' }} />
-          <span className="font-mono text-sm tracking-wider" style={{ color: 'hsl(130 50% 55%)' }}>
-            MY FIRST GARDEN
-          </span>
-        </div>
-        <div className="w-11" /> {/* spacer */}
-      </div>
+      <PageHeader
+        title="My First Garden"
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(130 50% 55%)' }} aria-hidden="true" />}
+        onBack={step > 0 ? handleBack : undefined}
+      />
 
       {step < 4 && (
-        <p className="text-center text-base px-6 mb-4 max-w-lg mx-auto" style={{ color: 'hsl(0 0% 75%)' }}>
+        <p className="page-lede page-shell mt-4 mb-4">
           Help anyone grow food, one simple step at a time.
         </p>
       )}
 
       {/* Progress dots */}
       {step < 4 && (
-        <p className="text-center text-base font-semibold mb-2" style={{ color: 'hsl(130 50% 65%)' }}>
+        <p className="page-step mb-2" style={{ color: 'hsl(130 50% 65%)' }}>
           Step {step + 1} of 4
         </p>
       )}
@@ -280,7 +268,7 @@ const FirstGarden = () => {
         ))}
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pb-56">
+      <div className="page-shell pb-56">
         <AnimatePresence mode="wait">
           {/* ─── STEPS 0-3: Questions ─── */}
           {step < 4 && step < 3 && (
@@ -370,7 +358,7 @@ const FirstGarden = () => {
 
               {/* Next button */}
               <div className="mt-8 flex flex-col items-center gap-3">
-                <div className="flex items-center justify-center gap-3 w-full">
+                <div className="flex items-center justify-between gap-3 w-full">
                 {step > 0 && (
                 <button
                   onClick={handleBack}
@@ -384,7 +372,7 @@ const FirstGarden = () => {
                 <motion.button
                   onClick={handleNext}
                   disabled={!canAdvance}
-                  className="flex flex-1 max-w-xs items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
+                  className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
                   style={{
                     background: canAdvance ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)',
                     color: canAdvance ? 'hsl(0 0% 5%)' : 'hsl(0 0% 30%)',
@@ -496,7 +484,7 @@ const FirstGarden = () => {
                 </div>
               )}
 
-              <div className="mt-6 flex items-center justify-center gap-3">
+              <div className="mt-6 flex items-center justify-between gap-3">
                 <button
                   onClick={handleBack}
                   className="flex items-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg min-h-16"
@@ -507,7 +495,7 @@ const FirstGarden = () => {
                 </button>
                 <motion.button
                   onClick={handleNext}
-                  className="flex flex-1 max-w-xs items-center justify-center gap-2 px-6 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
+                  className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-6 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
                   style={{
                     background: 'hsl(130 50% 45%)',
                     color: 'hsl(0 0% 5%)',

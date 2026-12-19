@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -97,45 +98,21 @@ const TenByTen = () => {
   const activeSun = SUN_OPTIONS.find(s => s.id === selectedSun);
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(140 15% 5%)' }}>
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 pb-4 pt-20 sm:pt-4 max-w-lg mx-auto">
-        <button onClick={() => navigate(-1)} className="p-2 rounded-full transition-colors" style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 60%)' }}>
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div className="flex items-center gap-2">
-          <Sprout className="w-5 h-5" style={{ color: 'hsl(130 50% 55%)' }} />
-          <span className="font-mono text-sm tracking-wider" style={{ color: 'hsl(130 50% 55%)' }}>10 × 10</span>
-        </div>
-        <div className="w-9" />
-      </div>
+    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(140 15% 5%)' }}>
+      <PageHeader
+        title="10 × 10"
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(130 50% 55%)' }} aria-hidden="true" />}
+        onBack={() => navigate(-1)}
+      />
 
-      <div className="max-w-lg mx-auto px-4 pb-24">
+      <div className="page-shell pb-16">
         {/* Hero */}
         <motion.div className="flex flex-col items-center mt-6 mb-10" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <img src={collectivelySustainable} alt="Collectively Sustainable" className="w-20 mb-5" style={{ mixBlendMode: 'screen', filter: 'drop-shadow(0 0 12px hsl(45 60% 50% / 0.4))' }} />
-          <h1 className="text-3xl md:text-4xl font-bold text-center mb-1" style={{ color: 'hsl(0 0% 90%)' }}>10 × 10</h1>
+          <h1 className="page-title mb-1">10 × 10</h1>
           <p className="text-xs text-center font-mono tracking-wide" style={{ color: 'hsl(130 50% 55% / 0.6)' }}>by Collectively Sustainable</p>
-          <p className="text-lg text-center mt-4" style={{ color: 'hsl(0 0% 85%)' }}>A garden the size of a small room. Here is what to plant.</p>
+          <p className="page-lede mt-4">A garden the size of a small room. Here is what to plant.</p>
         </motion.div>
-
-        {/* ═══ ZONE SELECTOR ═══ */}
-        <ZoneSelector selectedState={selectedState} onStateChange={setSelectedState} />
-
-        {/* ═══ SOIL MATERIALS ═══ */}
-        <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-10">
-          <div className="flex items-center gap-2 mb-4">
-            <ShoppingCart className="w-4 h-4" style={{ color: 'hsl(45 60% 55%)' }} />
-            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>What to buy (for grown-ups)</h2>
-          </div>
-          <div className="grid gap-3">
-            {SOIL_MATERIALS.map((mat, i) => <MaterialCard key={i} mat={mat} />)}
-          </div>
-          <div className="mt-4 rounded-xl px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(130 30% 8%)', border: '1px solid hsl(130 50% 45% / 0.2)' }}>
-            <span className="text-xs font-mono uppercase tracking-wider" style={{ color: 'hsl(0 0% 50%)' }}>Estimated Total</span>
-            <span className="text-lg font-bold font-mono" style={{ color: 'hsl(130 50% 60%)' }}>${totalCost.toFixed(2)}</span>
-          </div>
-        </motion.section>
 
         {/* ═══ SUN SELECTION ═══ */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-8">
@@ -186,6 +163,26 @@ const TenByTen = () => {
             Tap one to see what to plant.
           </p>
         )}
+
+        {/* ═══ SOIL MATERIALS ═══ */}
+        <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <ShoppingCart className="w-4 h-4" style={{ color: 'hsl(45 60% 55%)' }} />
+            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>What to buy (for grown-ups)</h2>
+          </div>
+          <div className="grid gap-3">
+            {SOIL_MATERIALS.map((mat, i) => <MaterialCard key={i} mat={mat} />)}
+          </div>
+          <div className="mt-4 rounded-xl px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(130 30% 8%)', border: '1px solid hsl(130 50% 45% / 0.2)' }}>
+            <span className="text-xs font-mono uppercase tracking-wider" style={{ color: 'hsl(0 0% 50%)' }}>Estimated Total</span>
+            <span className="text-lg font-bold font-mono" style={{ color: 'hsl(130 50% 60%)' }}>${totalCost.toFixed(2)}</span>
+          </div>
+        </motion.section>
+
+
+        {/* ═══ ZONE SELECTOR ═══ */}
+        <ZoneSelector selectedState={selectedState} onStateChange={setSelectedState} />
+
       </div>
     </div>
   );

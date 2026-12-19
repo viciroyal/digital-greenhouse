@@ -15,11 +15,23 @@ import DiscoveryHint from "@/components/seed-growth/DiscoveryHint";
 import SovereignEmblemLink from "@/components/SovereignEmblemLink";
 import GlobalNav from "@/components/GlobalNav";
 import { useLocation } from "react-router-dom";
+import { showsFloatingExtras } from "@/lib/floatingExtras";
 
-const MiniMusicPlayerGuard = () => {
+// The music page has its own player; everywhere else the floating extras
+// (music, growth seed, hints, logos) show only on the pages listed in
+// showsFloatingExtras, so planning pages stay clear.
+const FloatingExtras = () => {
   const { pathname } = useLocation();
-  if (pathname === "/stage") return null;
-  return <MiniMusicPlayer />;
+  const show = showsFloatingExtras(pathname);
+  return (
+    <>
+      {show && pathname !== "/stage" && <MiniMusicPlayer />}
+      {/* Stays mounted on every page so discoveries keep counting. */}
+      <SeedGrowthIndicator />
+      {show && <DiscoveryHint />}
+      {show && <SovereignEmblemLink />}
+    </>
+  );
 };
 
 import AuthLayout from "./pages/AuthLayout";
@@ -101,11 +113,6 @@ const AppRoutes = () => (
     />
 
     {/* PROTECTED */}
-    <Route path="/crop-oracle" element={
-      <Suspense fallback={<div className="min-h-screen bg-background" />}>
-        <CropOracle />
-      </Suspense>
-    } />
 
     <Route
       path="/profile"
@@ -331,10 +338,7 @@ identityPreview:
 
               <BrowserRouter>
                 <AppRoutes />
-                <MiniMusicPlayerGuard />
-                <SeedGrowthIndicator />
-                <DiscoveryHint />
-                <SovereignEmblemLink />
+                <FloatingExtras />
                 <GlobalNav />
               </BrowserRouter>
             </TooltipProvider>

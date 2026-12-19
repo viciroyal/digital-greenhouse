@@ -1,86 +1,64 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { BookOpen, Home, LogIn, User } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { hasSharedTopRow } from '@/lib/floatingExtras';
 
-const GlobalNav = () => {
+const pill = 'pointer-events-auto flex items-center gap-1.5 px-3 sm:px-4 min-h-11 rounded-full text-sm font-semibold transition-transform duration-300 hover:scale-105 shrink-0';
+const green = {
+  background: 'hsl(230 30% 12% / 0.85)',
+  border: '1px solid hsl(140 50% 35% / 0.4)',
+  color: 'hsl(140 50% 70%)',
+  backdropFilter: 'blur(12px)',
+};
+const gold = {
+  background: 'hsl(230 30% 12% / 0.85)',
+  border: '1px solid hsl(45 70% 45% / 0.5)',
+  color: 'hsl(45 70% 75%)',
+  backdropFilter: 'blur(12px)',
+};
+
+/** Home, Help and Sign In / Profile — the same three buttons on every page. */
+export const NavButtons = () => {
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  // Hide on auth page itself
-  if (pathname.startsWith('/auth')) return null;
-
   return (
-    <motion.nav
-      className={`fixed right-4 z-40 flex items-center gap-2 pointer-events-none ${pathname.startsWith('/crop-oracle') ? 'top-16' : 'top-4'}`}
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.3 }}
-    >
+    <nav aria-label="Main" className="flex items-center gap-2 pointer-events-none">
       {pathname !== '/' && (
-        <button
-          onClick={() => navigate('/')}
-          className="pointer-events-auto flex items-center gap-1.5 px-4 min-h-11 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-105"
-          style={{
-            background: 'hsl(230 30% 12% / 0.85)',
-            border: '1px solid hsl(140 50% 35% / 0.4)',
-            color: 'hsl(140 50% 70%)',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          <Home size={18} />
+        <button onClick={() => navigate('/')} className={pill} style={green}>
+          <Home size={18} aria-hidden="true" />
           <span>Home</span>
         </button>
       )}
-      <button
-        onClick={() => navigate('/user-guide')}
-        className="pointer-events-auto flex items-center gap-1.5 px-4 min-h-11 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-105"
-        style={{
-          background: 'hsl(230 30% 12% / 0.85)',
-          border: '1px solid hsl(140 50% 35% / 0.4)',
-          color: 'hsl(140 50% 70%)',
-          backdropFilter: 'blur(12px)',
-        }}
-      >
-        <BookOpen size={18} />
+      <button onClick={() => navigate('/user-guide')} className={pill} style={green}>
+        <BookOpen size={18} aria-hidden="true" />
         <span>Help</span>
       </button>
-
-      {/* Login / Profile */}
       {isSignedIn ? (
-        <button
-          onClick={() => navigate('/profile')}
-          className="pointer-events-auto flex items-center gap-1.5 px-4 min-h-11 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-105"
-          style={{
-            background: 'hsl(230 30% 12% / 0.85)',
-            border: '1px solid hsl(45 70% 45% / 0.5)',
-            color: 'hsl(45 70% 75%)',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          <User size={18} />
-          <span>
-            {user?.firstName || 'Profile'}
-          </span>
+        <button onClick={() => navigate('/profile')} className={pill} style={gold}>
+          <User size={18} aria-hidden="true" />
+          <span className="truncate max-w-[5rem]">{user?.firstName || 'Profile'}</span>
         </button>
       ) : (
-        <button
-          onClick={() => navigate('/auth')}
-          className="pointer-events-auto flex items-center gap-1.5 px-4 min-h-11 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-105"
-          style={{
-            background: 'linear-gradient(135deg, hsl(45 80% 50% / 0.15), hsl(45 70% 40% / 0.1))',
-            border: '1px solid hsl(45 70% 45% / 0.5)',
-            color: 'hsl(45 70% 75%)',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          <LogIn size={18} />
+        <button onClick={() => navigate('/auth')} className={pill} style={gold}>
+          <LogIn size={18} aria-hidden="true" />
           <span>Sign In</span>
         </button>
       )}
-    </motion.nav>
+    </nav>
+  );
+};
+
+/** Floating copy of the buttons for pages without the shared top row. */
+const GlobalNav = () => {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/auth') || hasSharedTopRow(pathname)) return null;
+  return (
+    <div className="fixed top-4 right-4 z-40 pointer-events-none">
+      <NavButtons />
+    </div>
   );
 };
 

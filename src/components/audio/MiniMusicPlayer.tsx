@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, SkipBack, SkipForward, Music, X, ChevronUp, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { trackData, type TrackData } from '@/data/trackData';
@@ -22,8 +21,8 @@ const formatTime = (time: number) => {
 };
 
 const MiniMusicPlayer = () => {
-  const isGardenPlanner = useLocation().pathname === '/crop-oracle';
-  const [isOpen, setIsOpen] = useState(true);
+  // On phones the player starts as a small round button so it never covers the page.
+  const [isOpen, setIsOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 640);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const {
@@ -44,7 +43,7 @@ const MiniMusicPlayer = () => {
       {/* Floating Music Trigger — matches Stage aesthetic */}
       {!isOpen && (
         <motion.button
-          className={`${isGardenPlanner ? 'relative mx-auto my-8 mb-36' : 'fixed bottom-8 right-6 z-50'} w-16 h-16 rounded-full overflow-hidden flex items-center justify-center group`}
+          className={`fixed bottom-4 right-4 z-50 w-16 h-16 rounded-full overflow-hidden flex items-center justify-center group`}
           aria-label="Open music player"
           onClick={() => setIsOpen(true)}
           style={{
@@ -92,7 +91,7 @@ const MiniMusicPlayer = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className={`${isGardenPlanner ? 'relative mx-auto my-8 mb-36' : 'fixed right-4 bottom-4 z-50'} rounded-2xl overflow-hidden max-w-[calc(100%-2rem)]`}
+            className={`fixed right-4 bottom-4 z-50 rounded-2xl overflow-hidden max-w-[calc(100%-2rem)]`}
             style={{
               width: '340px',
               background: 'linear-gradient(180deg, hsl(20 30% 10% / 0.97) 0%, hsl(20 25% 6% / 0.99) 100%)',

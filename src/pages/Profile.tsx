@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -456,7 +457,9 @@ const Profile = () => {
   }
 
   return (
-    <main className="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
+    <>
+    <PageHeader title="Profile" onBack={() => navigate(-1)} />
+    <main className="min-h-[calc(100vh-4rem)] relative overflow-hidden flex items-center justify-center p-4">
       {/* Background */}
       <div
         className="fixed inset-0 pointer-events-none"
@@ -483,25 +486,6 @@ const Profile = () => {
           />
         ))}
       </div>
-
-      {/* Back button */}
-      <motion.button
-        className="fixed top-6 left-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full"
-        style={{
-          background: 'hsl(20 30% 12% / 0.9)',
-          border: '1px solid hsl(40 40% 30%)',
-          backdropFilter: 'blur(10px)',
-        }}
-        whileHover={{ scale: 1.05, x: -5 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={() => navigate('/')}
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <ArrowLeft className="w-4 h-4" style={{ color: 'hsl(40 50% 70%)' }} />
-        <span className="text-sm font-body" style={{ color: 'hsl(40 50% 70%)' }}>Return</span>
-      </motion.button>
 
       {/* Profile Card */}
       <motion.div
@@ -912,6 +896,7 @@ const Profile = () => {
         </div>
       </motion.div>
     </main>
+    </>
   );
 };
 

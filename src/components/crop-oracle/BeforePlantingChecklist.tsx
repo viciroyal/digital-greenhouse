@@ -33,10 +33,12 @@ export default function BeforePlantingChecklist() {
                 aria-describedby={`before-planting-help-${job.id}`}
                 className="h-11 w-11 rounded-xl"
               />
-              <label htmlFor={`before-planting-${job.id}`} className="min-w-0 flex-1 cursor-pointer min-h-11 text-base leading-relaxed">
-                <span className="block font-semibold"><span aria-hidden="true">{job.icon} </span>{index + 1}. {job.title}</span>
-                <span id={`before-planting-help-${job.id}`} className="block mt-1">{job.help}</span>
-              </label>
+              <div className="min-w-0 flex-1 text-base leading-relaxed">
+                <label htmlFor={`before-planting-${job.id}`} className="flex items-center min-h-11 cursor-pointer font-semibold">
+                  <span><span aria-hidden="true">{job.icon} </span>{index + 1}. {job.title}</span>
+                </label>
+                <p id={`before-planting-help-${job.id}`} className="mt-1">{job.help}</p>
+              </div>
             </div>
           </li>
         ))}

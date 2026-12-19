@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, ChevronDown, ChevronUp } from 'lucide-react';
@@ -59,27 +60,24 @@ const UserGuide = () => {
         }
       `}</style>
 
-      {/* Header */}
-      <header className="no-print sticky top-0 z-50 flex items-center justify-between px-4 py-3" style={{ background: 'hsl(0 0% 4% / 0.95)', borderBottom: '1px solid hsl(0 0% 15%)' }}>
-        <button onClick={() => navigate(-1)} className="flex items-center gap-2 font-['Space_Mono'] text-xs" style={{ color: 'hsl(40 40% 70%)' }}>
-          <ArrowLeft className="w-4 h-4" /> BACK
-        </button>
-        <button
-          onClick={handleExportPDF}
-          className="flex items-center gap-2 px-4 py-2 rounded-full font-['Space_Mono'] text-xs"
-          style={{ background: 'hsl(350 75% 50%)', color: 'hsl(40 50% 95%)' }}
-        >
-          <Download className="w-4 h-4" /> EXPORT PDF
-        </button>
-      </header>
+      <PageHeader title="Help" onBack={() => navigate(-1)} />
 
-      <main className="max-w-2xl mx-auto px-4 py-8">
+      <main className="page-shell py-8">
         <h1 className="font-['Chewy'] text-3xl md:text-4xl text-center mb-2" style={{ color: 'hsl(40 50% 95%)' }}>
           🌿 PharmBoi User Guide
         </h1>
-        <p className="text-center font-['Space_Mono'] text-sm mb-8" style={{ color: 'hsl(40 40% 60%)' }}>
+        <p className="text-center font-['Space_Mono'] text-sm mb-4" style={{ color: 'hsl(40 40% 60%)' }}>
           Everything you need to know — explained so a 5th grader can use it!
         </p>
+        <div className="no-print flex justify-center mb-8">
+          <button
+            onClick={handleExportPDF}
+            className="flex items-center gap-2 px-5 min-h-11 rounded-full text-base font-semibold"
+            style={{ background: 'hsl(350 75% 50%)', color: 'hsl(40 50% 95%)' }}
+          >
+            <Download className="w-5 h-5" aria-hidden="true" /> Export PDF
+          </button>
+        </div>
 
         <div className="rounded-2xl p-5 mb-6" style={{ background: 'hsl(130 30% 8%)', border: '2px solid hsl(130 50% 40% / 0.5)' }}>
           <h2 className="font-['Chewy'] text-2xl mb-3" style={{ color: 'hsl(130 50% 70%)' }}>🌱 Start here</h2>
@@ -194,7 +192,7 @@ const UserGuide = () => {
         </Section>
 
         <Section title="Practical garden tools" emoji="🧰">
-          <p>In your garden plan, find <strong>What would you like to do?</strong> Tap a big tool button and follow its short steps.</p>
+          <p>In your garden plan, find <strong>Garden tools</strong> Tap a big tool button and follow its short steps.</p>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
             <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. ‘When it may be ready’ is an estimate.</li>
