@@ -20,8 +20,8 @@ const switchConfig = [
   {
     id: 'A',
     name: 'FIRE',
-    culture: 'Vedic (Agnihotra)',
-    task: 'Clear the Atmosphere',
+    culture: 'Learn about the Vedic fire tradition',
+    task: 'Read — no fires',
     chakra: 'Solar Plexus',
     color: 'hsl(45 90% 55%)', // Yellow
     icon: Flame,
@@ -29,8 +29,8 @@ const switchConfig = [
   {
     id: 'B',
     name: 'FLOW',
-    culture: 'Chinese (Feng Shui)',
-    task: 'Unblock the Meridian',
+    culture: 'Modern landscape analogy',
+    task: 'Observe real water flow',
     chakra: 'Heart',
     color: 'hsl(140 50% 45%)', // Green
     icon: Compass,
@@ -38,8 +38,8 @@ const switchConfig = [
   {
     id: 'C',
     name: 'VOICE',
-    culture: 'Aboriginal (Songlines)',
-    task: 'Sing to the Stomata',
+    culture: 'Personal music, not Songlines',
+    task: 'Listen for enjoyment',
     chakra: 'Throat',
     color: 'hsl(210 70% 55%)', // Blue
     icon: AudioLines,
@@ -47,8 +47,8 @@ const switchConfig = [
   {
     id: 'D',
     name: 'RECEIVER',
-    culture: 'Dogon (Antenna)',
-    task: 'Install the Coil',
+    culture: 'Modern electroculture claim',
+    task: 'Ask for evidence',
     chakra: 'Third Eye',
     color: 'hsl(280 60% 55%)', // Indigo
     icon: Star,

@@ -24,17 +24,10 @@ export const NavButtons = () => {
         <BookOpen size={18} aria-hidden="true" />
         <span>Help</span>
       </button>
-      {isSignedIn ? (
-        <button onClick={() => navigate('/profile')} className={`${pill} page-nav-account`}>
-          <User size={18} aria-hidden="true" />
-          <span className="truncate max-w-[5rem]">{user?.firstName || 'Profile'}</span>
-        </button>
-      ) : (
-        <button onClick={() => navigate('/auth')} className={`${pill} page-nav-account`}>
-          <LogIn size={18} aria-hidden="true" />
-          <span>Sign In</span>
-        </button>
-      )}
+      <button onClick={() => navigate('/profile')} className={`${pill} page-nav-account`}>
+        <User size={18} aria-hidden="true" />
+        <span>My garden</span>
+      </button>
     </nav>
   );
 };

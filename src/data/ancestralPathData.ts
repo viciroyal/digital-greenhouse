@@ -71,7 +71,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     sourceTitle: 'Regenerative Agriculture Principles',
     sourceAuthor: 'Gabe Brown / Ray Archuleta',
     civilizationOrigin: 'Modern Regenerative',
-    wisdomQuote: 'When soil is depleted, plant—do not fertilize. Cover crops heal; fertilizers mask. The land knows how to recover if you let it.',
+    wisdomQuote: 'Cover crops can protect soil and keep living roots in the ground. A soil test and local advice help a grown-up decide whether nutrients are also needed.',
     reflectionPrompt: 'Your soil is tired. Instead of feeding it like a patient, let it grow its own medicine.',
   },
 
@@ -80,7 +80,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     sourceTitle: 'Natural Farming Synthesis',
     sourceAuthor: 'Carver / Fukuoka',
     civilizationOrigin: 'Cross-Cultural Wisdom',
-    wisdomQuote: 'Let the plants do the work of feeding themselves. The bean fixes nitrogen not for you, but for its neighbors.',
+    wisdomQuote: 'Legumes can work with bacteria in their roots to take nitrogen from the air. This does not mean every living bean immediately feeds all its neighbors.',
     reflectionPrompt: 'Where in your life can you let something natural do the work you have been forcing?',
   },
 
@@ -100,7 +100,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     key: 'steiner-organism',
     sourceTitle: 'Spiritual Foundations for the Renewal of Agriculture',
     sourceAuthor: 'Rudolf Steiner',
-    civilizationOrigin: 'Biodynamics (Austria/Germany)',
+    civilizationOrigin: 'Modern biodynamic movement; begun in 1924 at Koberwitz, now in Poland',
     wisdomQuote: 'The farm is a living organism with organs and a soul. The compost pile is the stomach, digesting the cosmos. Align your sprays with the moon—ascending for leaves, descending for roots.',
     reflectionPrompt: 'If your farm has a soul, what is it trying to tell you during the full moon?',
   },
@@ -109,8 +109,8 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     key: 'hermetic-vibration',
     sourceTitle: 'The Kybalion',
     sourceAuthor: 'Three Initiates',
-    civilizationOrigin: 'Hermetic / Egyptian',
-    wisdomQuote: 'Nothing rests; everything moves; everything vibrates. The difference between matter and spirit is the rate of vibration. Your crops resonate at specific frequencies—396Hz for roots, 528Hz for life.',
+    civilizationOrigin: 'Modern esoteric writing; The Kybalion, published in Chicago in 1908',
+    wisdomQuote: 'This app uses sound and color as a creative way to organize learning. Its crop-frequency map is not an ancient Egyptian farming rule or established plant science.',
     reflectionPrompt: 'What frequency is your garden humming at today? Can you feel it?',
   },
 
@@ -131,7 +131,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     sourceTitle: 'The Pale Fox',
     sourceAuthor: 'Marcel Griaule & Germaine Dieterlen',
     civilizationOrigin: 'Dogon (Mali, West Africa)',
-    wisdomQuote: 'The seed holds the pattern of the universe. The Dogon say the star Sirius gave humanity the first seeds. When you save a seed, you save a star.',
+    wisdomQuote: 'Seed saving is practiced by many farming communities. This app does not verify a Dogon star-based farming method. Learn from community-led sources rather than treating every cultural story as science.',
     reflectionPrompt: 'What lineage does your seed carry? When you save it, you join an unbroken chain stretching back to the stars.',
   },
 
@@ -140,7 +140,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     sourceTitle: 'Egyptian Agricultural Wisdom',
     sourceAuthor: 'Kemet / Nile Valley',
     civilizationOrigin: 'Kemetic (Ancient Egypt)',
-    wisdomQuote: 'The Nile flood brought the gift of black soil. The Egyptians called it Kemet—the black land. Your bed is your Nile. Sea minerals are the memory of that ancient flood.',
+    wisdomQuote: 'Ancient Egyptian communities farmed land nourished by Nile floods. That history does not prove a modern sea-mineral fertilizer recipe.',
     reflectionPrompt: 'What ancient waters flow through your garden? How can you honor the flood that feeds you?',
   },
 
@@ -149,7 +149,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     sourceTitle: 'Creek/Muscogee Oral Tradition',
     sourceAuthor: 'Muscogee Nation',
     civilizationOrigin: 'Muscogee/Creek (Southeast US)',
-    wisdomQuote: 'Build up, not down. The mound catches the blessing. The ancestors are below; the sun is above. Raise the bed to meet them both.',
+    wisdomQuote: 'Muscogee ancestral mounds have cultural and historical importance. An ordinary raised garden bed is not a ceremonial mound, and the app does not attribute broadforking to Muscogee teachings.',
     reflectionPrompt: 'When you raise your bed, you are building a small mountain. What will you grow on this sacred ground?',
   },
 
@@ -170,7 +170,7 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     sourceTitle: 'The One-Straw Revolution',
     sourceAuthor: 'Masanobu Fukuoka',
     civilizationOrigin: 'Japanese Natural Farming',
-    wisdomQuote: 'To plow is to wound. To till is to kill. The soil is a living city with streets and homes. Broadforking aerates; tilling destroys. Consider occultation—tarping kills weeds without killing microbes.',
+    wisdomQuote: 'Reducing unnecessary digging can help protect soil structure. Fukuoka taught a natural-farming approach in Japan; not every no-till tool or covering method was his invention.',
     reflectionPrompt: 'Before you disturb the soil, ask: Is there a gentler way? What would Fukuoka do?',
   },
 
@@ -196,8 +196,8 @@ export const wisdomDatabase: Record<string, WisdomEntry> = {
     key: 'knf-imu',
     sourceTitle: 'Korean Natural Farming',
     sourceAuthor: 'Master Cho Han-Kyu',
-    civilizationOrigin: 'Korean / JADAM',
-    wisdomQuote: 'Cultivate Indigenous Microorganisms. The microbes of YOUR land are your best teachers. Go to the forest, collect the white mold under the leaves—this is your IMO.',
+    civilizationOrigin: 'Korea — Korean Natural Farming; distinct from JADAM',
+    wisdomQuote: 'Korean Natural Farming uses local materials and microorganisms. Do not collect unknown molds or make microbial mixtures without a trained grown-up.',
     reflectionPrompt: 'Have you met the indigenous microbes of your land? They have been waiting for you.',
   },
 };

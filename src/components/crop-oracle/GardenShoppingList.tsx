@@ -1,3 +1,5 @@
+import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
+import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { seedNotice, type BedEstimate } from './bedEstimate';
@@ -22,12 +24,15 @@ const SUPPLIES = {
 } as const;
 
 export default function GardenShoppingList({ tool, estimate }: { tool: keyof typeof SUPPLIES; estimate?: BedEstimate }) {
-  const [ready, setReady] = useState<string[]>([]);
+  const [params] = useSearchParams();
+  const list = useGardenToolRecord<{ quantity: string; ready: string[] }>(`shopping:${params.get('place') || 'main'}:${tool}`, { quantity: '', ready: [] });
   const items = SUPPLIES[tool];
   const title = tool === 'propagation' ? 'My seed shopping list' : 'My tree shopping list';
   const quantityKey = estimate ? JSON.stringify(estimate.rows.map(row => [row.plant.id, row.start, row.seeds, row.spots])) : '';
-  useEffect(() => { setReady(current => current.filter(id => id !== 'seeds')); }, [quantityKey]);
+  const ready = list.value.quantity === quantityKey ? list.value.ready : list.value.ready.filter(id => id !== 'seeds');
+  const setReady = (update: (current: string[]) => string[]) => list.save.mutate({ quantity: quantityKey, ready: update(ready) });
 
+  if (list.load.isLoading) return <p role="status">Loading shopping list…</p>;
   return (
     <section aria-label={title} className="my-5 rounded-2xl border border-border bg-background p-4 sm:p-5 text-foreground">
       <h4 className="text-xl font-bubble">{title}</h4>
@@ -38,7 +43,7 @@ export default function GardenShoppingList({ tool, estimate }: { tool: keyof typ
           <li key={item.id} className={`rounded-xl border p-3 ${ready.includes(item.id) ? 'border-primary bg-primary/10' : 'border-border bg-card'}`}>
             <div className="flex items-start gap-3">
               <Checkbox id={`${tool}-supply-${item.id}`} className="h-11 w-11 shrink-0 rounded-xl"
-                checked={ready.includes(item.id)} aria-describedby={`${tool}-supply-help-${item.id}`}
+                disabled={list.load.isError || list.save.isPending} checked={ready.includes(item.id)} aria-describedby={`${tool}-supply-help-${item.id}`}
                 onCheckedChange={checked => setReady(current => checked === true
                   ? current.includes(item.id) ? current : [...current, item.id]
                   : current.filter(id => id !== item.id))} />
@@ -76,7 +81,7 @@ export default function GardenShoppingList({ tool, estimate }: { tool: keyof typ
       <p className="mt-3 text-sm leading-relaxed">{tool === 'propagation'
         ? 'A grow light or heat mat is not on this basic list. Ask a grown-up if your seeds need one. Only a grown-up sets up electrical equipment or mixes ingredients.'
         : 'Do not buy soil powders, fertilizer, or tree supports unless a grown-up checks that this tree needs them. Only a grown-up digs, lifts the tree, or mixes soil ingredients.'}</p>
-      <p className="mt-3 text-sm leading-relaxed">You can untick an item. This list is not saved. It starts fresh when you close this tool or reload.</p>
+      <p className="mt-3 text-sm leading-relaxed">{list.save.isError ? list.save.error.message : list.load.isError ? list.load.error.message : list.save.isPending ? "Saving shopping list…" : "Your ticks are saved as you change them. Check quantities again if your bed changes."}</p>
     </section>
   );
 }

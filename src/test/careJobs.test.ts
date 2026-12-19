@@ -17,7 +17,12 @@ describe('care jobs', () => {
   });
   it('gives a watering check and a ready estimate from the planted date', () => {
     const jobs = careJobs(spots, [{ spot_key: 'a1', planted: true, planted_at: '2026-06-01T12:00:00Z' }, { spot_key: 'b1', planted: true, planted_at: '2026-06-01T12:00:00Z' }], plants, today);
-    expect(jobs.map(job => job.title)).toEqual(['Plant 1 more spot', 'Check the soil for Basil', 'Basil may be ready in about 40 days', 'Check the soil for Mint']);
+    expect(jobs.map(job => job.title)).toEqual(['Plant 1 more spot', 'Check the soil for Basil', 'Basil may be ready in about 40 days', 'Check the soil for Mint', 'Check when Mint may be ready']);
+  });
+  it('asks for missing dates rather than inventing a harvest estimate', () => {
+    const jobs = careJobs([{ key: 'a1', plantId: 'a' }], [{ spot_key: 'a1', planted: true, planted_at: null }], plants, today);
+    expect(jobs.some(job => job.title === 'Check when Basil may be ready')).toBe(true);
+    expect(jobs.some(job => job.title.includes('about'))).toBe(false);
   });
   it('says a plant may be ready once its days have passed', () => {
     const jobs = careJobs(spots, [{ spot_key: 'a1', planted: true, planted_at: '2026-03-01T12:00:00Z' }], plants, today);

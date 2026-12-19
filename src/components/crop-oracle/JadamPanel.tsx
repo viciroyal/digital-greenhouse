@@ -408,6 +408,7 @@ const JadamPanel = ({ frequencyHz, zoneColor, zoneName, environment }: JadamPane
 
   return (
     <div className="space-y-2">
+      <p className="rounded-xl bg-secondary p-3 text-base">JADAM comes from modern South Korea. These app recipe variants are reference ideas, not verified ancient recipes or automatic treatment recommendations. Soil tests, crop needs, and product guidance come first. Children must not mix or apply pesticides, sulfur, or caustic ingredients.</p>
       {/* Tab Switcher */}
       <div className="flex gap-1">
         {[
@@ -443,7 +444,7 @@ const JadamPanel = ({ frequencyHz, zoneColor, zoneName, environment }: JadamPane
 
       {/* Joseon (Morning Calm) attribution */}
       <p className="text-sm font-body text-center pt-1" style={{ color: 'hsl(var(--foreground))' }}>
-        JADAM 자연농업 · Joseon (Morning Calm) Lineage · Ultra-Low-Cost Sovereignty
+        JADAM · South Korea · Founded by Youngsang Cho in 1991. Mixtures are for trained grown-ups, not children.
       </p>
     </div>
   );

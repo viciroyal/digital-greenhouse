@@ -118,22 +118,18 @@ const AppRoutes = () => (
     <Route
       path="/profile"
       element={
-        <ProtectedRoute>
           <Suspense fallback={<PageLoading />}>
             <Profile />
           </Suspense>
-        </ProtectedRoute>
       }
     />
 
     <Route
       path="/testing-docs"
       element={
-        <ProtectedRoute>
           <Suspense fallback={<PageLoading />}>
             <TestingSuiteDocs />
           </Suspense>
-        </ProtectedRoute>
       }
     />
 
@@ -204,7 +200,7 @@ const App = () => (
       signIn: {
         start: {
           title: "Welcome to your garden",
-          subtitle: "Sign in to keep your garden.",
+          subtitle: "Sign in to open your garden on other devices.",
           actionText: "Sign in",
         },
 
@@ -225,7 +221,7 @@ const App = () => (
       signUp: {
         start: {
           title: "Welcome to your garden",
-          subtitle: "Create an account to keep your garden.",
+          subtitle: "Create an optional account for cross-device saving.",
           actionText: "Sign up",
         },
 

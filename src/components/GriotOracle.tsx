@@ -76,21 +76,6 @@ const GriotOracle = () => {
     setIsLoading(true);
 
     try {
-      // Get user session for authenticated requests
-      const { data: { session } } = await supabase.auth.getSession();
-
-      if (!session?.access_token) {
-        const authErrorMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          role: 'griot',
-          content: 'Sign in to access the Field Advisor. Your questions require an authenticated session.',
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, authErrorMessage]);
-        setIsLoading(false);
-        return;
-      }
-
       const conversationHistory = messages
         .filter((m) => m.id !== 'welcome')
         .slice(-20) // Limit context window to last 20 messages
@@ -107,13 +92,14 @@ const GriotOracle = () => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           },
           body: JSON.stringify({ messages: conversationHistory }),
         }
       );
 
       const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "The garden helper could not answer. Try again later.");
 
       const griotMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -128,7 +114,7 @@ const GriotOracle = () => {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'griot',
-        content: 'Connection error. Please check your network and try again.',
+        content: error instanceof Error ? error.message : "The garden helper could not answer. Try again later.",
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -148,6 +134,7 @@ const GriotOracle = () => {
     <>
       {/* Cowrie Shell Trigger */}
       <motion.button
+        aria-label="Ask the garden learning helper"
         className="fixed bottom-32 right-6 z-50 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer group"
         onClick={() => {
           if (isCropOracle) {
@@ -407,6 +394,7 @@ const GriotOracle = () => {
                 }}
               >
                 <input
+                  aria-label="My gardening question"
                   ref={inputRef}
                   type="text"
                   value={inputValue}
@@ -422,6 +410,7 @@ const GriotOracle = () => {
                 />
                 <motion.button
                   onClick={sendMessage}
+                  aria-label="Send my gardening question"
                   disabled={!inputValue.trim() || isLoading}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}

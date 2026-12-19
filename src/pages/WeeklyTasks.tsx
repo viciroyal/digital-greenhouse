@@ -1,3 +1,4 @@
+import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '@/components/layout/PageHeader';
@@ -82,26 +83,13 @@ const WeeklyTasks = () => {
     [gardenSpots, journal.load.data, allCrops]);
   const [expandedType, setExpandedType] = useState<string | null>(null);
 
-  // Fetch user's saved recipes
-  const { data: savedRecipes, isLoading: recipesLoading } = useQuery({
-    queryKey: ['saved-recipes-tasks'],
-    queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return [];
-      const { data, error } = await supabase
-        .from('saved_recipes')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data || [];
-    },
-    staleTime: 1000 * 60 * 5,
-  });
-
+  const recipeRecord = useGardenToolRecord<any[]>('recipes', [], userId);
+  const savedRecipes = recipeRecord.value;
+  const recipesLoading = recipeRecord.load.isLoading;
   // Fetch bed plantings for harvest tracking
   const { data: plantings } = useQuery({
-    queryKey: ['weekly-plantings'],
+    queryKey: ['weekly-plantings', savedGarden.owner],
+    enabled: !savedGarden.device,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('bed_plantings')
@@ -127,6 +115,7 @@ const WeeklyTasks = () => {
   // Generate weekly tasks from saved recipes + bed plantings
   const weeklyTasks = useMemo((): WeeklyTask[] => {
     const tasks: WeeklyTask[] = [];
+    if (!zoneChosen) return tasks;
     const now = new Date();
     const today = now.getTime();
     const currentMonth = now.getMonth();
@@ -325,8 +314,8 @@ const WeeklyTasks = () => {
       <div className="page-shell py-4">
         <GardenJourneyBar selected="care" done={[]} onSelect={id => id !== 'care' && navigate(`/crop-oracle?step=${id}`)} />
         <h1 className="section-title mt-5">Look after my garden</h1>
-        <p className="page-note">{weekLabel} · Growing zone {hardinessZone}{zoneChosen ? '' : ' (not chosen yet)'}</p>
-        {!zoneChosen && <p className="text-base mt-2">We are using Zone 8 for now. Ask a grown-up to pick your growing zone in your garden plan, under All garden tools, then save.</p>}
+        <p className="page-note">{weekLabel} · {zoneChosen ? `Growing zone ${hardinessZone}` : 'Growing zone not chosen yet'}</p>
+        {!zoneChosen && <p className="text-base mt-2">Choose your growing zone with a grown-up under More tools, then save. Zone-based planting dates are not shown until you choose.</p>}
         <section aria-label="My garden jobs" className="my-4 space-y-3">
           {!savedGarden.owner ? <p className="text-base">Sign in and save your garden to see jobs for your own plants.</p>
             : savedGarden.load.isLoading || journal.load.isLoading ? <p role="status" className="text-base">Loading your garden jobs…</p>

@@ -1,11 +1,13 @@
+import { renderGarden as render, resetGardenDevice } from './gardenTestProviders';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { emptyBed, estimateBed, parseSpacing, reconcileBed, type BedPlant } from '@/components/crop-oracle/bedEstimate';
 import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChecklist';
 import GardenToolLesson from '@/components/crop-oracle/GardenToolLesson';
 
 afterEach(cleanup);
+beforeEach(resetGardenDevice);
 const plants: BedPlant[] = [{ id: 'a', name: 'Lettuce', spacing_inches: '12' }, { id: 'b', name: 'Kale', spacing_inches: '12' }];
 const bed = (crops = plants, width = '4', length = '4') => reconcileBed({ ...emptyBed(), width, length }, crops);
 
@@ -102,7 +104,7 @@ function SharedBed() {
 }
 
 describe('Shared bed picker and shopping quantities', () => {
-  it('shares sizes and starting choices between Before planting and the seed tool, keeps settings on close, and resets for a new plan', () => {
+  it('shares sizes and starting choices between Before planting and the seed tool, keeps settings on close, and resets for a new plan', async () => {
     render(<SharedBed />);
     const before = within(screen.getByRole('region', { name: 'Before I plant' }));
     fireEvent.click(before.getByRole('button', { name: '4 × 4 feet' }));
@@ -119,16 +121,21 @@ describe('Shared bed picker and shopping quantities', () => {
     expect(before.queryByText('Plan for 32 seeds.')).not.toBeInTheDocument();
     expect(before.getByText('Choose a bed size, or enter a positive width and length.')).toBeInTheDocument();
   });
-  it('clears only seed-packets readiness when quantities change, and does not tick gardening jobs', () => {
+  it('clears only seed-packets readiness when quantities change, and does not tick gardening jobs', async () => {
     render(<SharedBed />);
     const before = within(screen.getByRole('region', { name: 'Before I plant' }));
     fireEvent.click(before.getByRole('button', { name: '4 × 4 feet' }));
     fireEvent.click(before.getByRole('button', { name: 'Seeds' }));
     fireEvent.click(screen.getByText('Open seeds'));
     const lesson = within(screen.getByRole('region', { name: 'Start my seeds lesson' }));
-    const seeds = lesson.getByRole('checkbox', { name: 'Seed packets' });
+    const seeds = await lesson.findByRole('checkbox', { name: 'Seed packets' });
     const water = lesson.getByRole('checkbox', { name: 'A small watering can' });
-    fireEvent.click(seeds); fireEvent.click(water);
+    fireEvent.click(seeds);
+    await waitFor(() => expect(seeds).toBeChecked());
+    await waitFor(() => expect(seeds).toBeEnabled());
+    fireEvent.click(water);
+    await waitFor(() => expect(water).toBeChecked());
+    await waitFor(() => expect(water).toBeEnabled());
     fireEvent.click(lesson.getByRole('button', { name: '4 × 8 feet' }));
     expect(seeds).not.toBeChecked();
     expect(water).toBeChecked();

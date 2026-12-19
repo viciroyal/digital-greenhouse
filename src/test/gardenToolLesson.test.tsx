@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, cleanup } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderGarden as render, resetGardenDevice } from './gardenTestProviders';
+import { fireEvent, screen, cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import GardenToolLesson from '@/components/crop-oracle/GardenToolLesson';
 
 afterEach(cleanup);
+beforeEach(resetGardenDevice);
 
 describe('Practical garden tool lessons', () => {
   it('gives the bug tool its own touching and tasting warning', () => {

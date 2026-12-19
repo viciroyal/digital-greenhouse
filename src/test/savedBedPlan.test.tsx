@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { IDBFactory } from 'fake-indexeddb';
+const resetGardenDevice = () => Object.defineProperty(globalThis, 'indexedDB', { value: new IDBFactory(), configurable: true });
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { cleanup, renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -8,7 +10,8 @@ import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn(), token: vi.fn(), session: vi.fn(), clerkId: null as string | null }));
 vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: mocks.clerkId, getToken: mocks.token, isLoaded: true }) }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: mocks.invoke }, auth: { getSession: mocks.session } } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: mocks.invoke }, auth: { getSession: mocks.session, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } } }));
+beforeEach(() => { resetGardenDevice(); mocks.session.mockResolvedValue({ data: { session: null } }); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); mocks.clerkId = null; });
 const id = '12345678-1234-4234-8234-123456789012';
 const plan: SavedBedPlan = { bed: { width: '4', length: '4', custom: false, choices: { [id]: { included: true, start: 'seeds', spacing: '12' } } }, environment: 'raised-bed', zoneHz: [639], proMode: false, hardinessZone: null, hardinessSubZone: null, selectedState: null, slots: [id] };
@@ -31,11 +34,12 @@ describe('Saved bed settings', () => {
     expect(readSavedBedPlan({ ...plan, bed: { ...plan.bed, choices: { [id]: { included: true, start: 'seeds', spacing: 'Infinity' } } } })).toBeNull();
     expect(readSavedBedPlan({ ...plan, slots: ['not-an-id'] })).toBeNull();
   });
-  it('does not read or save privately for signed-out visitors', async () => {
+  it('saves on the device for signed-out visitors without calling private endpoints', async () => {
     const { result } = renderHook(() => useSavedBedPlan(null), { wrapper });
-    expect(result.current.owner).toBeNull();
-    expect(mocks.invoke).not.toHaveBeenCalled();
-    await act(async () => { await expect(result.current.save.mutateAsync(plan)).rejects.toThrow('Sign in'); });
+    await waitFor(() => expect(result.current.load.isSuccess).toBe(true));
+    expect(result.current.owner).toBe('device');
+    await act(async () => { await result.current.save.mutateAsync(plan); });
+    expect(result.current.load.data?.plan).toEqual(plan);
     expect(mocks.invoke).not.toHaveBeenCalled();
   });
   it('saves using a verified-session bearer token, without a client-supplied owner, and reloads the snapshot', async () => {
@@ -50,11 +54,11 @@ describe('Saved bed settings', () => {
     await waitFor(() => expect(result.current.load.data?.plan).toEqual(plan));
   });
   it('reports failed saving and does not replace the previously saved snapshot', async () => {
-    mocks.session.mockResolvedValue({ data: { session: { access_token: 'test-only-token' } } });
+    mocks.session.mockResolvedValue({ data: { session: { user: { id: 'test-cloud-user' }, access_token: 'test-only-token' } } });
     mocks.invoke.mockResolvedValueOnce({ data: { plan, savedAt: 'old' }, error: null }).mockResolvedValueOnce({ data: null, error: new Error('offline') });
     const { result } = renderHook(() => useSavedBedPlan('test-cloud-user'), { wrapper });
     await waitFor(() => expect(result.current.load.isSuccess).toBe(true));
-    await act(async () => { await expect(result.current.save.mutateAsync({ ...plan, bed: { ...plan.bed, width: '8' } })).rejects.toThrow('could not be saved'); });
+    await act(async () => { await expect(result.current.save.mutateAsync({ ...plan, bed: { ...plan.bed, width: '8' } })).rejects.toThrow('Not saved or loaded'); });
     expect(result.current.load.data?.plan?.bed.width).toBe('4');
   });
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Info } from 'lucide-react';
 import { motion } from 'framer-motion';
 import WisdomOverlay from './WisdomOverlay';
+import { getWisdomByKey } from '@/data/ancestralPathData';
 
 interface LearnMoreButtonProps {
   wisdomKey: string;
@@ -17,6 +18,7 @@ interface LearnMoreButtonProps {
  */
 const LearnMoreButton = ({ wisdomKey, size = 'sm', className = '' }: LearnMoreButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  if (!getWisdomByKey(wisdomKey)) return null;
 
   const sizeClasses = {
     sm: 'w-4 h-4',

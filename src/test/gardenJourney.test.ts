@@ -10,8 +10,10 @@ describe('garden journey next action', () => {
   it('asks for a bed size first', () => {
     expect(nextGardenAction({ ...all, bedSized: false, saved: false, jobsDone: 0 })).toMatchObject({ step: 'plan', text: 'Choose your bed size.', action: 'bed' });
   });
-  it('asks signed-out gardeners to sign in at the saving point', () => {
-    expect(nextGardenAction({ ...all, signedIn: false, saved: false })).toMatchObject({ step: 'plan', text: 'Sign in to save your garden.', action: 'signin' });
+  it('lets signed-out gardeners save on their device without a sign-in step', () => {
+    expect(nextGardenAction({ ...all, signedIn: false, saved: false })).toMatchObject({ step: 'plan', text: 'Save your bed settings.', action: 'save' });
+    expect(nextGardenAction({ ...all, signedIn: false })).toMatchObject({ step: 'care', action: 'weekly' });
+    expect(finishedSteps({ ...all, signedIn: false })).toEqual(['plan', 'ready', 'plant']);
   });
   it('asks to save when there are changes', () => {
     expect(nextGardenAction({ ...all, saved: false })).toMatchObject({ step: 'plan', text: 'Save your bed settings.', action: 'save' });

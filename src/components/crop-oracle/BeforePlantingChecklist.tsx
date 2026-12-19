@@ -11,7 +11,7 @@ const JOBS = [
 ] as const;
 export const BEFORE_PLANTING_JOB_COUNT = JOBS.length;
 
-export default function BeforePlantingChecklist({ bed, checked, onCheckedChange }: { bed?: BedCalculatorProps; checked?: string[]; onCheckedChange?: (done: string[]) => void }) {
+export default function BeforePlantingChecklist({ bed, checked, onCheckedChange, persistenceMessage, busy }: { busy?: boolean; persistenceMessage?: string; bed?: BedCalculatorProps; checked?: string[]; onCheckedChange?: (done: string[]) => void }) {
   const [localDone, setLocalDone] = useState<string[]>([]);
   const done = checked ?? localDone;
   const setDone = (update: (current: string[]) => string[]) => onCheckedChange ? onCheckedChange(update(done)) : setLocalDone(update);
@@ -32,6 +32,7 @@ export default function BeforePlantingChecklist({ bed, checked, onCheckedChange 
               <Checkbox
                 id={`before-planting-${job.id}`}
                 checked={done.includes(job.id)}
+                disabled={busy}
                 onCheckedChange={(checked) => setDone(current => checked === true
                   ? current.includes(job.id) ? current : [...current, job.id]
                   : current.filter(id => id !== job.id))}
@@ -49,7 +50,7 @@ export default function BeforePlantingChecklist({ bed, checked, onCheckedChange 
         ))}
       </ul>
       {allDone && <p className="mt-4 rounded-xl bg-primary/10 p-3 text-base font-semibold">Great teamwork! Show your list to a grown-up. Decide together if today is a good day to plant.</p>}
-      <p className="mt-3 text-sm leading-relaxed">You can untick a job to try it again. This list is not saved. It starts fresh when you leave this plan or reload.</p>
+      <p className="mt-3 text-sm leading-relaxed">{persistenceMessage || 'You can untick a job to try it again. This list is not saved unless opened from your garden plan.'}</p>
     </section>
   );
 }

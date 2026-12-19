@@ -1,25 +1,17 @@
-import { useAuth } from '@clerk/clerk-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { readSavedBedPlan, type SavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
+import { deviceRead, deviceWrite } from '@/lib/deviceGarden';
+import { useGardenStorage } from './useGardenStorage';
 
 export function useSavedBedPlan(cloudUserId: string | null) {
-  const { userId: clerkUserId, getToken, isLoaded } = useAuth();
+  const storage = useGardenStorage(cloudUserId);
+  const { owner, isLoaded, call } = storage;
   const queryClient = useQueryClient();
-  const owner = clerkUserId ? `clerk:${clerkUserId}` : cloudUserId ? `cloud:${cloudUserId}` : null;
   const key = ['current-bed-plan', owner];
-  const call = async (body: unknown) => {
-    if (!owner) throw new Error('Sign in to save your bed settings.');
-    const token = clerkUserId ? await getToken() : (await supabase.auth.getSession()).data.session?.access_token;
-    if (!token) throw new Error('Sign in to save your bed settings.');
-    const { data, error } = await supabase.functions.invoke('garden-bed-settings', { body, headers: { Authorization: `Bearer ${token}` } });
-    if (error || data?.error) throw new Error('Your bed settings could not be saved or loaded. Please try again.');
-    return data;
-  };
   const load = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const data = await call({ action: 'load' });
+      const data = storage.device ? (await deviceRead<{ plan: unknown; savedAt: string }>('bed-plan')) ?? { plan: null, savedAt: null } : await call({ action: 'load' });
       const plan = data.plan === null ? null : readSavedBedPlan(data.plan);
       if (data.plan !== null && !plan) throw new Error('Saved bed settings need checking. Please save this plan again.');
       return { plan, savedAt: data.savedAt as string | null };
@@ -29,10 +21,12 @@ export function useSavedBedPlan(cloudUserId: string | null) {
   });
   const save = useMutation({
     mutationFn: async (plan: SavedBedPlan) => {
-      const data = await call({ action: 'save', plan });
+      if (!readSavedBedPlan(plan)) throw new Error('Check your bed settings before saving.');
+      const data = storage.device ? { savedAt: new Date().toISOString() } : await call({ action: 'save', plan });
+      if (storage.device) await deviceWrite('bed-plan', { plan, savedAt: data.savedAt });
       return { plan, savedAt: data.savedAt as string };
     },
     onSuccess: data => { queryClient.setQueryData(key, data); },
   });
-  return { owner, isLoaded, load, save };
+  return { owner, isLoaded, load, save, device: storage.device };
 }

@@ -44,7 +44,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'ROOT',
       title: 'THE ROOT',
       culture: 'Muscogee & Maroons',
-      description: 'We ask the Muscogee for permission to enter the Red Clay. We use the Broadfork to open the Base Chakra of the farm without breaking the spine.',
+      description: 'Raised beds and gentle soil care are used in many places. Do not treat Muscogee ceremonial mounds as a garden-building recipe.',
     },
   ],
   
@@ -55,7 +55,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'WOMB',
       title: 'THE WOMB',
       culture: 'Olmec (Xi)',
-      description: 'The Olmecs knew the stone flows like water. We apply Basalt to magnetize the Sacral Chakra of the soil. The Mother Culture understood the womb of the Earth.',
+      description: 'Rock dust is a soil amendment, not a verified Olmec energy practice. Ask a grown-up to use a soil test before adding minerals.',
     },
   ],
   
@@ -66,7 +66,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'A',
       title: 'THE FIRE',
       culture: 'Vedic (India)',
-      description: 'Ignite the Agnihotra Fire to clear the atmosphere. The Rishis understood that fire at sunrise and sunset calibrates the Solar Plexus of the field.',
+      description: 'Agnihotra is a Vedic religious fire tradition from India. Its spiritual meaning is not proof that fire improves crops. Children must not light fires.',
       icon: Flame,
     },
     {
@@ -74,7 +74,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'B',
       title: 'THE FLOW',
       culture: 'Chinese (Tao)',
-      description: 'Unblock the Meridians (Feng Shui) to let Chi flow. The Heart Chakra of the soil requires balanced dragon veins. Locate the acupoints.',
+      description: 'Earth acupuncture is a modern spiritual landscape analogy, not established soil science. Observe real water flow; do not install rods.',
       icon: Compass,
     },
     {
@@ -82,7 +82,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'C',
       title: 'THE VOICE',
       culture: 'Aboriginal',
-      description: 'Sing the Songlines to open the stomata. The Throat Chakra of the plant receives the frequency. The land remembers the songs.',
+      description: 'Songlines carry place-connected Aboriginal cultural knowledge. This app’s singing activity is not a Songline practice or a proven way to open plant pores.',
       icon: AudioLines,
     },
     {
@@ -90,7 +90,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'D',
       title: 'THE SIGNAL',
       culture: 'Dogon',
-      description: 'Align the Antenna to Sirius B for cosmic download. The Third Eye of the farm receives the star transmission. Point north, ground deep.',
+      description: 'Passive copper garden antennas lack reliable evidence of crop benefits. They are not a verified ancient Dogon farming method.',
       icon: Star,
     },
   ],
@@ -102,7 +102,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'GOLD',
       title: 'THE GOLD',
       culture: 'Ancient Kemit',
-      description: 'We measure the light (Brix). Kemit teaches us that high nutrient density is the crystallization of consciousness. 12+ Brix is the threshold.',
+      description: 'A refractometer estimates dissolved solids in plant juice. It is not an ancient Egyptian test or a universal measure of nutrition or pest resistance.',
       icon: Sparkles,
     },
   ],
@@ -114,7 +114,7 @@ const levelCulturalProtocols: Record<number, CulturalProtocol[]> = {
       stepId: 'RETURN',
       title: 'THE RETURN',
       culture: 'Maroon Grandmothers',
-      description: 'The seed is the capsule of time. We braid the future into the present. You do not own the harvest until you own the seed. You are now the Ancestor.',
+      description: 'Seed saving carries useful varieties into another season. Many communities share this knowledge; do not claim one origin without a source.',
     },
   ],
 };

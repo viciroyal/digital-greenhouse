@@ -33,7 +33,7 @@ export default function PlantedPlantsList({ plan, plants, journal, drafts, onDra
   if (!plan || !spots.length) return <div className="space-y-3"><p>Mark the spots you want to plant, then tap Save bed settings. Your planted list will appear here.</p><button className="scene-button" onClick={onMarkSpots}>Mark plant spots</button></div>;
   return <section aria-label="Planted plants list" className="space-y-4 text-base">
     <p>Tick a spot only after you have planted it. Add a photo or a few words, then tap Save spot.</p>
-    <p className="text-sm text-muted-foreground">Your photos and notes are private. This list uses your saved marks. Moving a spot makes a new planting job; old notes are not moved onto another plant.</p>
+    <p className="text-sm text-muted-foreground">{journal.device ? 'Your photos and notes stay in this browser. People using this browser can see them.' : 'Your photos and notes stay in your private account.'} This list uses your saved marks. Moving a spot makes a new planting job; old notes are not moved onto another plant.</p>
     {journal.load.isLoading ? <p role="status">Loading your planted list…</p> : journal.load.isError ? <div role="alert"><p>Your planted list did not load. Try again before making changes.</p><button className="scene-button" onClick={() => journal.load.refetch()}>Try again</button></div> : <>
       <p role="status" className="rounded-xl bg-secondary p-3 font-semibold">{plantedCount} of {spots.length} spots planted</p>
       {active && draft ? <article aria-label="Planting spot details" className="rounded-xl border border-border p-4 space-y-4">

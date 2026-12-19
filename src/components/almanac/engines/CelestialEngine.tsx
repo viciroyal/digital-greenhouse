@@ -596,6 +596,8 @@ const CelestialEngine = () => {
         </div>
       </div>
 
+      {(simulatedPhase || simulatedElement) && <p className="mx-4 rounded-xl bg-secondary p-3 text-base">Practice view — these are not the current sky conditions. Tap a selected practice button again to return to the real Moon display.</p>}
+      <p className="mx-4 text-sm">Moon and zodiac planting calendars are traditions, not required planting rules. Check your growing zone, packet, and local weather.</p>
       {/* Simulation Controls */}
       <div className="px-4 pb-2">
         <div className="flex items-center gap-2 mb-2">

@@ -13,13 +13,13 @@ export default function AuthLayout() {
     <div className="page-shell py-8">
       <div className="auth-card mx-auto max-w-md rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-sm">
         <h1 className="page-title text-left">Keep your garden growing</h1>
-        <p className="text-muted-foreground mt-2 mb-6">Sign in to save your garden, planting spots, photos and notes. Ask a grown-up to help.</p>
+        <p className="text-muted-foreground mt-2 mb-6">Your garden already saves on this device. Sign in only if you want to open it on other devices. Ask a grown-up to help.</p>
         <div className="grid grid-cols-2 gap-2 mb-6" role="group" aria-label="Account options">
           <button className={`scene-button ${!isSignUp ? 'scene-primary' : ''}`} aria-pressed={!isSignUp} onClick={() => setIsSignUp(false)}>Sign in</button>
           <button className={`scene-button ${isSignUp ? 'scene-primary' : ''}`} aria-pressed={isSignUp} onClick={() => setIsSignUp(true)}>Sign up</button>
         </div>
         {!isLoaded && <p role="status" className="text-muted-foreground text-base">Opening secure sign-in… If it does not appear, reload and check your connection.</p>}
-        {isSignUp ? <SignUp routing="virtual" afterSignUpUrl="/crop-oracle" /> : <SignIn routing="virtual" afterSignInUrl="/crop-oracle" />}
+        {isSignUp ? <SignUp routing="virtual" afterSignUpUrl="/profile" /> : <SignIn routing="virtual" afterSignInUrl="/profile" />}
       </div>
     </div>
   </main>;

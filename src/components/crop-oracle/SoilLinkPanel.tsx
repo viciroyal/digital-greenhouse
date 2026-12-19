@@ -4,16 +4,20 @@ import { ChevronDown, Beaker, Leaf } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import JadamPanel from './JadamPanel';
+import SavedSoilConfigs from '@/components/almanac/engines/soil/SavedSoilConfigs';
 
 interface SoilLinkPanelProps {
   frequencyHz: number;
   environment: string;
   zoneColor: string;
   zoneName: string;
+  bedWidth?: number;
+  bedLength?: number;
 }
 
-const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLinkPanelProps) => {
+const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName, bedWidth = 0, bedLength = 0 }: SoilLinkPanelProps) => {
   const [open, setOpen] = useState(true);
+  const [loadedConfig, setLoadedConfig] = useState<{ name: string; bed_width: number; bed_length: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'master-mix' | 'jadam'>('master-mix');
 
   const { data: amendments } = useQuery({
@@ -34,7 +38,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
       const hasAffinity = a.frequency_affinity?.includes(frequencyHz);
       const baseQty = parseFloat(a.quantity_per_60ft) || 0;
       // 2x boost when frequency matches
-      const qty = hasAffinity ? baseQty * 2 : baseQty;
+      const qty = baseQty;
       let scaledQty = qty;
       if (environment === 'pot') {
         // Scale down to ~1 gallon container equivalent
@@ -111,7 +115,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
               {activeTab === 'master-mix' && (
                 <div className="space-y-1.5">
                   <p className="text-sm font-body mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    5-QUART MASTER MIX • {isPot ? 'SCALED FOR CONTAINER' : '60-FT BED'} • ⚡ = ZONE BOOST (2×)
+                    Reference ingredients — not amounts for your saved bed. Music groups do not decide soil doses.
                   </p>
                   {soilRecipe.map(a => (
                     <div
@@ -135,7 +139,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
                         className="text-sm font-body font-bold"
                         style={{ color: a.boosted ? zoneColor : 'hsl(var(--muted-foreground))' }}
                       >
-                        {a.displayQty.toFixed(isPot ? 2 : 1)} {unit}
+                        Check soil test and product label
                       </span>
                       <span
                         className="text-sm font-body px-1.5 py-0.5 rounded"
@@ -149,10 +153,12 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
                     </div>
                   ))}
                   <p className="text-sm font-body pt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    For grown-ups: check product labels before applying any additive. tbsp means tablespoon; qt means quart. The app's music-based amounts are not a soil test recommendation.
+                    For grown-ups: match any additive to soil-test results, the actual planting area, and product directions. Do not double an amount because of a music frequency.
                   </p>
                 </div>
               )}
+              <SavedSoilConfigs environment={isPot ? 'pot' : 'raised_bed'} bedWidth={bedWidth} bedLength={bedLength} selectedHz={frequencyHz} onLoad={config => { setLoadedConfig(config); setActiveTab('master-mix'); }} />
+              {loadedConfig && <p role="status" className="text-base">Loaded soil reference: {loadedConfig.name}{loadedConfig.bed_width && loadedConfig.bed_length ? ` · ${loadedConfig.bed_width} × ${loadedConfig.bed_length} feet` : ''}. This opens a saved reference; it does not resize your garden bed.</p>}
 
               {/* JADAM Tab */}
               {activeTab === 'jadam' && (

@@ -24,6 +24,7 @@ export function careJobs(spots: CareSpot[], records: CareRecord[], plants: Map<s
     const plant = plants.get(plantId) ?? { name: 'your plant', harvestDays: null };
     jobs.push({ id: `water-${plantId}`, icon: '💧', title: `Check the soil for ${plant.name}`, help: `Touch the soil at your ${count(mine.length, 'planted spot')}. If it feels dry, water gently with a grown-up.` });
     const dates = mine.map(spot => plantedAt.get(spot.key)).filter((d): d is string => !!d).map(d => new Date(d).getTime()).filter(Number.isFinite);
+    if (!plant.harvestDays || dates.length < mine.length) jobs.push({ id: `check-date-${plantId}`, icon: '📅', title: `Check when ${plant.name} may be ready`, help: 'A planting date or harvest time is missing. Check the packet and your notes with a grown-up; do not guess.' });
     if (plant.harvestDays && dates.length) {
       const left = Math.ceil(plant.harvestDays - (today.getTime() - Math.min(...dates)) / DAY);
       jobs.push(left <= 0

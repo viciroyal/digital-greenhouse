@@ -1,3 +1,4 @@
+import FarmingMethods from '@/components/crop-oracle/FarmingMethods';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
@@ -56,6 +57,13 @@ const UserGuide = () => {
           </button>
         </div>
 
+        <Section title="Saving without signing in" emoji="🌱">
+          <p>Every garden tool works without an account. Tap <strong>Save bed settings</strong> to keep your beds, plants, size, spacing, and marks. Tap <strong>Save spot</strong> for planted ticks, notes, and photos. Jobs, shopping ticks, soil settings, saved plans, and lessons can stay on this device too.</p>
+          <p>This garden stays in this browser. Clearing browser data removes it. People using this browser can see it. Device saving does not mean every page works without internet.</p>
+          <p>Open <strong>My garden</strong> for settings. Signing in is optional for opening your garden on other devices. After signing in, choose whether to copy the device garden or open the account garden. Nothing is uploaded until you choose. If both have gardens, copying the device garden replaces the account garden; the device copy remains.</p>
+          <p>Garden learning records your personal notes and files, not a review or certification. Cultural traditions and scientific evidence are explained separately.</p>
+        </Section>
+        <Section title="Farming methods & cultures" emoji="🌍"><FarmingMethods /></Section>
         <div className="rounded-2xl border border-border bg-card p-4 mb-5 text-foreground">
           <h2 className="text-xl font-bubble mb-2">Start here</h2>
           <p className="text-base">Pick your space. Pick your sunshine. Pick what you like. See your garden.</p>
@@ -154,7 +162,7 @@ const UserGuide = () => {
         </Section>
 
         <Section title="Saving Your Recipe" emoji="💾">
-          <p>Log in with your account, then click <strong>"Save"</strong> to store your recipe. You can load saved recipes later from the <strong>📋 Saved Recipes</strong> panel.</p>
+          <p>Click <strong>"Save my garden plan"</strong>, without needing an account, to store your recipe. You can load saved recipes later from the <strong>📋 Saved Recipes</strong> panel.</p>
         </Section>
 
         <Section title="Food Forest Mode" emoji="🌳">
@@ -216,8 +224,8 @@ const UserGuide = () => {
           </ul>
           <p>Use <strong>Move up</strong> and <strong>Move down</strong> to order your practice plant spaces. A grown-up should check sunlight, water, and room to grow. Tap <strong>Back to my garden plan</strong> to close a tool. Soil amounts, mixtures, shopping links and tree measurements stay under <strong>For grown-ups — more details</strong>.</p>
           <p>Use <strong>Change this plant</strong> to pick another plant, or the lock button to <strong>Keep this plant</strong>. <strong>Try other plants</strong> changes plants you have not kept.</p>
-          <p>In <strong>Before planting</strong>, choose <strong>My garden bed size</strong> and the plant types for this bed. Each type gets an equal strip; several plants can fit in each strip. Choose <strong>Seeds</strong> or <strong>Small plants / other starts</strong> for each type. The seed estimate counts one seed per planting spot, with no automatic extras. Check the packet’s spacing and seeds per packet with a grown-up before buying. Sign in and tap <strong>Save bed settings</strong> after making changes. Your latest saved bed size, spacing, and plant choices return after reload, with matching counts in Before planting and Start my seeds. This is separate from My saved garden plans.</p>
-          <p><strong>Where my plants go</strong> shows your last saved bed from above, with rulers in feet and inches. Each dot is a plant center. Tap <strong>Mark plant spots</strong>, choose a plant strip, then choose a row and column. Measure from the bed’s left edge and top edge with a grown-up, and put a plant label where the measurements meet. Columns go across and rows go down from the top-left corner. Tap <strong>Mark this spot</strong> for each place you want a plant, or <strong>Mark every spot for this plant</strong>. Then tap <strong>My garden layout</strong> to see which plants go where: numbered circles on your bed and a list with every plant’s distance from the left and top edges. Tap <strong>Save bed settings</strong> to keep your marks. Tap <strong>Planted plants</strong> after saving your marks. Choose a spot, tick <strong>I planted this spot</strong>, add a private photo or notes, then tap <strong>Save spot</strong>. Each spot is saved separately; closing a window keeps unfinished changes until you reload. Photos can be JPG, PNG, or WebP up to 5 MB. Moving a spot makes a new job and does not move old planting notes. Measurements round to the nearest ⅛ inch. Save bed settings again to update the picture after garden changes. Check packet directions, paths, and plant neighbors together; trees and fungi need a separate layout.</p>
+          <p>In <strong>Before planting</strong>, choose <strong>My garden bed size</strong> and the plant types for this bed. Each type gets an equal strip; several plants can fit in each strip. Choose <strong>Seeds</strong> or <strong>Small plants / other starts</strong> for each type. The seed estimate counts one seed per planting spot, with no automatic extras. Check the packet’s spacing and seeds per packet with a grown-up before buying. Tap <strong>Save bed settings</strong> after making changes. Your latest saved bed size, spacing, and plant choices return after reload, with matching counts in Before planting and Start my seeds. This is separate from My saved garden plans.</p>
+          <p><strong>Where my plants go</strong> shows your last saved bed from above, with rulers in feet and inches. Each dot is a plant center. Tap <strong>Mark plant spots</strong>, choose a plant strip, then choose a row and column. Measure from the bed’s left edge and top edge with a grown-up, and put a plant label where the measurements meet. Columns go across and rows go down from the top-left corner. Tap <strong>Mark this spot</strong> for each place you want a plant, or <strong>Mark every spot for this plant</strong>. Then tap <strong>My garden layout</strong> to see which plants go where: numbered circles on your bed and a list with every plant’s distance from the left and top edges. Tap <strong>Save bed settings</strong> to keep your marks. Tap <strong>Planted plants</strong> after saving your marks. Choose a spot, tick <strong>I planted this spot</strong>, add a photo or notes kept on this device or in your private account, then tap <strong>Save spot</strong>. Each spot is saved separately; closing a window keeps unfinished changes until you reload. Photos can be JPG, PNG, or WebP up to 5 MB. Moving a spot makes a new job and does not move old planting notes. Measurements round to the nearest ⅛ inch. Save bed settings again to update the picture after garden changes. Check packet directions, paths, and plant neighbors together; trees and fungi need a separate layout.</p>
           <p>Tap <strong>Bed size</strong> to open your measurements. Choose <strong>Feet</strong> or <strong>Inches</strong>; 4 × 4 feet is 48 × 48 inches. Use <strong>My own size</strong> for custom measurements. Switching units does not change the size of your bed or your planting counts.</p>
           <p>Choose your main plant to start a plan around it. Where do you live? asks a grown-up to help check your growing zone. Music words are optional under <strong>Music &amp; garden learning</strong>. A grown-up can print your plan below the plant list.</p>
           <p>Always ask a grown-up about digging, soil additives, medicinal plants and mushrooms. Never taste an unknown plant or mushroom.</p>
@@ -252,7 +260,7 @@ const UserGuide = () => {
         <Section title="This week’s jobs" emoji="💧">
           <p>Tap step <strong>4 Care</strong>, then <strong>This week’s jobs</strong>.</p>
           <p>You will see jobs for the spots you planted: check the soil, water gently, and see when a plant may be ready to pick. Ready times are estimates.</p>
-          <p>The page uses your saved growing zone. If you have not chosen one, it uses Zone 8 and tells you.</p>
+          <p>The page uses your saved growing zone. If you have not chosen one, it asks you to choose one before giving zone-based timing.</p>
         </Section>
 
         <Section title="The Griot Oracle (AI Advisor)" emoji="🧙">

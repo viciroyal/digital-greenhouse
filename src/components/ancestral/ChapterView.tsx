@@ -42,25 +42,21 @@ export const chapterData: ChapterContent[] = [
     title: 'THE VORTEX',
     subtitle: 'The Earth Star',
     color: 'hsl(320 70% 25%)',
-    wisdom: {
-      title: 'The Xingu Black Earth',
-      culture: 'Xingu — The Dark Earth Architects',
-      narrative: 'We honor the Xingu lineage for teaching us the secret of Terra Preta (Biochar)—how to burn the carbon to make the soil eternal. They taught us that Fire does not destroy; it preserves. For 10,000 years, this soil has remained fertile — while surrounding jungle soil depletes in 3 years. We do not waste. We feed the Vortex.',
-    },
+    wisdom: { title: 'Amazonian dark earth', culture: 'Indigenous Amazonian communities, including the Upper Xingu', narrative: 'Indigenous peoples shaped rich, dark soils over generations. Kuikuro communities in Brazil also hold living soil-care knowledge. This history is not a promise that a new charcoal mix will last forever.' },
     science: {
       principle: 'Biochar & Cation Exchange Capacity',
       data: [
         'Biochar is the coral reef of the soil — it provides housing for microbes.',
         'CEC (Cation Exchange Capacity) measures the soil\'s ability to hold nutrients.',
-        'Terra Preta has 3x the CEC of surrounding soils — it\'s a nutrient battery.',
-        'Biochar lasts 1,000+ years. Regular compost decomposes in 1-3 years.',
-        'Charcoal without inoculation is sterile. Biochar must be "charged" with biology.',
+        'Soil properties vary; use a soil test rather than assuming a fixed improvement.',
+        'Biochar and compost behave differently; results depend on the material and soil.',
+        'Ask a grown-up to check safe, suitable products before adding anything.',
       ],
     },
     crop: {
       name: 'Worm Castings',
       goal: 'Foundation',
-      keyFact: 'Worm castings have 5x more nitrogen, 7x more phosphorus, and 11x more potassium than regular soil. They are the Xingu Gold.',
+      keyFact: 'Worm castings are a compost material made with worms; they are not a separate Xingu cultural method.',
     },
     somatic: {
       instruction: 'Place hands on your belly. The soil has a stomach, and so do you. If you cannot digest, you cannot grow.',
@@ -74,11 +70,7 @@ export const chapterData: ChapterContent[] = [
     title: 'THE ROOT',
     subtitle: 'Structure & Foundation',
     color: 'hsl(0 70% 45%)',
-    wisdom: {
-      title: 'The 12-Tribe Root',
-      culture: 'Muscogee, Maroon & Xingu',
-      narrative: 'Grounded in Muscogee Mounds, Maroon Resistance, and Xingu Dark Earth. We build the soil eternal. The Muscogee built mounds not to dominate the earth, but to work with it. These structures followed the natural contours of the land, creating microclimates and water management systems that sustained communities for millennia.',
-    },
+    wisdom: { title: 'Care for the soil', culture: 'Soil-care practices used in many communities', narrative: 'Raised beds and gentle soil care have many histories. Muscogee ancestral mounds are culturally important; do not treat ceremonial mounds as ordinary garden recipes.' },
     science: {
       principle: 'Soil Physics & Aeration',
       data: [
@@ -105,11 +97,7 @@ export const chapterData: ChapterContent[] = [
     title: 'THE FLOW',
     subtitle: 'Hydration & Mineralization',
     color: 'hsl(30 50% 40%)',
-    wisdom: {
-      title: 'The 12-Tribe Sacral',
-      culture: 'Olmec, Toltec & Inca',
-      narrative: 'Structured by Olmec Magnetism, Toltec Vision, and Inca Hydrology. We shape the stone and water. The Olmec understood that water carries memory and minerals. Their sophisticated hydraulic systems moved water through volcanic stone channels, picking up paramagnetism along the way.',
-    },
+    wisdom: { title: 'Learn what soil needs', culture: 'Modern soil science and many farming traditions', narrative: 'Mineral amendments can change soil nutrients. Ancient stonework does not prove that rock dust magnetizes soil. Ask a grown-up to use a soil test.' },
     science: {
       principle: 'Paramagnetism & Trace Minerals',
       data: [
@@ -136,18 +124,14 @@ export const chapterData: ChapterContent[] = [
     title: 'THE ENERGY',
     subtitle: 'Atmosphere & Signal',
     color: 'hsl(15 100% 50%)',
-    wisdom: {
-      title: 'The 12-Tribe Signal',
-      culture: 'Dogon, Maya & Aboriginal',
-      narrative: 'Aligned by Dogon Stars, Maya Time, and Aboriginal Song. We tune the farm to the frequency of the sky. The Dogon knew about the Sirius binary star system thousands of years before Western telescopes. They understood that the Earth receives signals from the cosmos — and that copper spirals act as antennas.',
-    },
+    wisdom: { title: 'Compare traditions and evidence', culture: 'Distinct traditions, not one ancient antenna system', narrative: 'Dogon, Maya and Aboriginal peoples have distinct knowledge and living cultures. This app does not verify an ancient copper-spiral farming method or a Sirius-based crop treatment.' },
     science: {
       principle: 'Electroculture & Atmospheric Nitrogen',
       data: [
         'The atmosphere is 78% nitrogen — the most abundant nutrient.',
         'Plants can\'t access atmospheric nitrogen directly (except legumes via bacteria).',
-        'Copper spirals in Fibonacci ratios (1.618) create resonance with atmospheric charge.',
-        'Lightning strikes fix 250,000 tons of nitrogen annually. We mimic this on a micro-scale.',
+        'Passive copper garden spirals lack reliable evidence of crop benefits.',
+        'A copper garden stake does not reproduce lightning-driven nitrogen fixation.',
       ],
     },
     crop: {
@@ -167,17 +151,13 @@ export const chapterData: ChapterContent[] = [
     title: 'THE ALCHEMY',
     subtitle: 'Nutrition & Transformation',
     color: 'hsl(51 100% 50%)',
-    wisdom: {
-      title: 'The 12-Tribe Crown',
-      culture: 'Kemit, Joseon & Vedic',
-      narrative: 'Refined by Kemetic Gold, Joseon Fermentation, and Vedic Fire. We transmute the harvest into medicine. The word "Chemistry" comes from "Kemit" — the Black Land of the Nile. We honor the Joseon lineage for teaching us to culture the Indigenous Microorganisms (IMO) of the soil.',
-    },
+    wisdom: { title: 'Learn about modern Korean methods', culture: 'Korea — KNF and JADAM; separate from ancient Egyptian and Vedic traditions', narrative: 'Korean Natural Farming and JADAM are modern approaches. Do not label them Joseon inventions. Religious fire traditions and ancient Nile agriculture are different histories.' },
     science: {
       principle: 'Redox Potential & Brix',
       data: [
         'Brix measures sugar content in plant sap (degrees Brix).',
-        'Above 12 Brix = natural pest resistance. Insects can\'t digest high-sugar plants.',
-        'Joseon (The Morning Calm) fermentation creates living microbe cultures for soil inoculation.',
+        'Brix readings do not guarantee pest resistance or food safety.',
+        'KNF and JADAM are modern Korean approaches; mixtures are for trained grown-ups.',
         'Indigo dyeing is a redox reaction: reduction (green) → oxidation (blue).',
       ],
     },
@@ -198,16 +178,12 @@ export const chapterData: ChapterContent[] = [
     title: 'THE RETURN',
     subtitle: 'Sovereignty & Seed',
     color: 'hsl(0 0% 85%)',
-    wisdom: {
-      title: 'The Maroon Braid',
-      culture: 'The Sovereign Return — Seed Keepers',
-      narrative: 'When the Grandmothers were stolen from the coast of West Africa, they braided rice seeds into their hair. That act of defiance fed the Carolina colonies and created a new world. You do not own the harvest until you own the seed. The loop is not closed until the seed is saved.',
-    },
+    wisdom: { title: 'Keep seed knowledge growing', culture: 'Seed-saving traditions in many communities', narrative: 'People save seeds to grow another crop and keep useful varieties. Ask a grown-up to find community-led histories rather than attaching one origin to all seed saving.' },
     science: {
       principle: 'Epigenetics & Landrace Breeding',
       data: [
         'Open-pollinated seeds adapt to your specific microclimate over 3-7 generations.',
-        'Hybrid seeds cannot be saved — they don\'t breed true.',
+        'Hybrid seeds may grow differently from their parents. Check suitable varieties with a grown-up.',
         'Epigenetic changes from stress become heritable in plants.',
         'Seed sovereignty = food sovereignty. He who controls the seed controls the nation.',
       ],
@@ -215,7 +191,7 @@ export const chapterData: ChapterContent[] = [
     crop: {
       name: 'Rice (Carolina Gold)',
       goal: 'Legacy',
-      keyFact: 'Carolina Gold rice was bred by enslaved Africans. It nearly went extinct. It\'s now being revived by seed savers.',
+      keyFact: 'Seed savers help keep crop varieties available. This app does not verify a specific cultural breeding origin for Carolina Gold.',
     },
     somatic: {
       instruction: 'You are now the Ancestor. What will you leave?',
@@ -251,7 +227,7 @@ const ChapterView = ({ chapterId, onClose, onEnterFieldLab, searchQuery = '', ac
   // Highlight matching text
   const highlightText = (text: string) => {
     if (!searchQuery.trim()) return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, 'gi'));
+    const parts = text.split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
     return parts.map((part, i) =>
       part.toLowerCase() === searchQuery.toLowerCase()
         ? <mark key={i} className="bg-yellow-500/30 text-yellow-200 rounded px-0.5">{part}</mark>

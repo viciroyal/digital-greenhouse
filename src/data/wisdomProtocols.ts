@@ -206,7 +206,7 @@ export const wisdomProtocols: WisdomProtocol[] = [
   },
   {
     id: 'knf-imu',
-    name: 'The JADAM/KNF Principle',
+    name: 'Korean Natural Farming — distinct from JADAM',
     source: 'Korean Natural Farming',
     rule: 'Cultivate Indigenous Microorganisms. The soil knows.',
     citation: 'The microbes of your land are your best teachers.',
@@ -643,7 +643,7 @@ export const getNaturalAlternatives = () => {
     fertilizerAlternatives: [
       { name: 'IMO (Indigenous Microorganisms)', description: 'Collect local microbes. JADAM/KNF method.' },
       { name: 'Compost Tea', description: 'Aerated compost extract. Living biology in liquid form.' },
-      { name: 'Fermented Plant Juice', description: 'Lacto-fermented plant matter. Fast nutrient cycling.' },
+      { name: 'Fermented Plant Juice', description: 'Sugar-based plant preparation used in Korean Natural Farming. Fast nutrient cycling.' },
     ],
   };
 };

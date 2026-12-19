@@ -39,7 +39,7 @@ const levelData: LevelData[] = [
     level: 3,
     orisha: 'SHANGO',
     title: 'THE THUNDER SIGNAL',
-    subtitle: 'Dogon Physics & Electroculture',
+    subtitle: 'Electricity and Plant Growth: Claims and Evidence',
     statusColor: '#00bfff', // Cyan
     glowColor: 'hsl(195 100% 50%)',
     bgColor: 'hsl(195 70% 35%)',
@@ -628,16 +628,6 @@ const AscensionMap = () => {
     }
   }, [user, currentLevel, fetchLessonCounts, toast]);
 
-  // Simulate level up for debugging (also triggers celebration)
-  const handleSimulateLevelUp = () => {
-    const newLevel = Math.min(currentLevel + 1, 4);
-    if (newLevel > currentLevel) {
-      setCelebrationLevel(newLevel);
-      setShowCelebration(true);
-      setCurrentLevel(newLevel);
-    }
-  };
-
   // Handle celebration complete
   const handleCelebrationComplete = () => {
     setShowCelebration(false);
@@ -729,25 +719,6 @@ const AscensionMap = () => {
           ↑ SCROLL UP TO ASCEND ↑
         </motion.p>
       </div>
-
-      {/* Debug Button - Simulate Level Up */}
-      <motion.button
-        className="fixed bottom-6 right-6 z-50 px-4 py-2 rounded-lg font-mono text-xs"
-        style={{
-          background: 'hsl(280 50% 25%)',
-          border: '1px solid hsl(280 60% 50%)',
-          color: 'hsl(280 60% 75%)',
-          boxShadow: '0 0 15px hsl(280 50% 30% / 0.5)',
-        }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={handleSimulateLevelUp}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1 }}
-      >
-        🧪 SIMULATE LEVEL UP (Current: {currentLevel})
-      </motion.button>
 
       {/* Initiation Modal */}
       <InitiationModal 

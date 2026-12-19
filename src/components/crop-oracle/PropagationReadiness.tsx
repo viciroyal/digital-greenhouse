@@ -1,3 +1,4 @@
+import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Circle, Lightbulb, Cloud, Loader2, RotateCcw } from 'lucide-react';
@@ -125,67 +126,22 @@ interface PropagationReadinessProps {
 }
 
 const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
-  const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const record = useGardenToolRecord<string[]>('readiness', []);
+  const checkedItems = new Set(record.value);
   const [expandedTip, setExpandedTip] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Load user session + saved checklist
-  useEffect(() => {
-    const loadChecklist = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) { setLoaded(true); return; }
-      setUserId(session.user.id);
-
-      const { data } = await supabase
-        .from('readiness_checklist')
-        .select('checked_items')
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-
-      if (data?.checked_items) {
-        setCheckedItems(new Set(data.checked_items));
-      }
-      setLoaded(true);
-    };
-    loadChecklist();
-  }, []);
-
-  // Debounced save to database
-  const saveToDb = useCallback((items: Set<string>) => {
-    if (!userId) return;
-    if (saveTimeout.current) clearTimeout(saveTimeout.current);
-    saveTimeout.current = setTimeout(async () => {
-      setSyncing(true);
-      const arr = Array.from(items);
-      const { data: existing } = await supabase
-        .from('readiness_checklist')
-        .select('id')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (existing) {
-        await supabase
-          .from('readiness_checklist')
-          .update({ checked_items: arr, updated_at: new Date().toISOString() })
-          .eq('user_id', userId);
-      } else {
-        await supabase
-          .from('readiness_checklist')
-          .insert({ user_id: userId, checked_items: arr });
-      }
-      setSyncing(false);
-    }, 800);
-  }, [userId]);
+  const loaded = !record.load.isLoading;
+  const syncing = record.save.isPending;
+  const userId = record.owner;
+  const setCheckedItems = (update: Set<string> | ((prev: Set<string>) => Set<string>)) => {
+    const next = typeof update === 'function' ? update(checkedItems) : update;
+    record.save.mutate([...next]);
+  };
 
   const toggle = (id: string) => {
     setCheckedItems(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      saveToDb(next);
       return next;
     });
   };
@@ -193,7 +149,6 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
   const resetAll = () => {
     const empty = new Set<string>();
     setCheckedItems(empty);
-    saveToDb(empty);
   };
 
   const totalWeight = SUPPLY_CHECKLIST.reduce((s, i) => s + i.weight, 0);
@@ -218,6 +173,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
 
   return (
     <div>
+      {(record.load.isError || record.save.isError) && <p role="alert">{record.load.error?.message || record.save.error?.message}</p>}
       <div className="flex items-center gap-2 mb-2">
         <Lightbulb className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
         <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -226,11 +182,12 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
         {userId && (
           <span className="ml-auto flex items-center gap-1 text-sm font-body" style={{ color: syncing ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}>
             {syncing ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <Cloud className="w-2.5 h-2.5" />}
-            {syncing ? 'saving…' : 'synced'}
+            {record.load.isError || record.save.isError ? 'not saved' : !loaded ? 'loading…' : syncing ? 'saving…' : record.device ? 'on this device' : 'in your account'}
           </span>
         )}
         {checkedItems.size > 0 && (
           <button
+            disabled={record.save.isPending || record.load.isError}
             onClick={resetAll}
             className="flex items-center gap-1 text-sm font-body px-1.5 py-0.5 rounded transition-colors hover:opacity-80"
             style={{ color: 'hsl(var(--destructive))', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
@@ -255,6 +212,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
             <div key={item.id}>
               <div className="flex items-center gap-2">
               <button
+                disabled={record.load.isLoading || record.load.isError || record.save.isPending}
                 onClick={() => toggle(item.id)}
                 aria-pressed={checked}
                 className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all"

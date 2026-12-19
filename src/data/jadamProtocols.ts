@@ -245,7 +245,7 @@ export const JADAM_PROTOCOLS: JadamProtocol[] = [
     color: 'hsl(50 80% 50%)',
     variants: [
       {
-        name: 'Standard JS (Lime-Sulfur)',
+        name: 'JS sulfur reference (contains sodium hydroxide)',
         frequencyAffinity: [963, 639],
         primaryFunction: 'Calcium polysulfide — systemic fungicide + calcium delivery',
         ingredients: [

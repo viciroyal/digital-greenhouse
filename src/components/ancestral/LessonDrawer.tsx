@@ -64,7 +64,7 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
     completeLesson,
     uploadToJournal,
     getJournalEntriesForLesson,
-    user,
+    user, isLoading: lessonsLoading, error: lessonsError,
   } = useAncestralProgress();
 
   // Reset state when drawer closes or module changes
@@ -121,31 +121,13 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
     // Start scanning animation
     setIsScanning(true);
     
-    // Simulate 3-second scanning
-    setTimeout(async () => {
+    try {
       const success = await uploadToJournal(currentLesson.id, file);
-      setIsScanning(false);
-      
       if (success) {
-        setUploadApproved(true);
-        
-        if (!isCurrentLessonCompleted) {
-          await completeLesson(currentLesson.id);
-        }
-        
-        // Check if this is Level 4 completion for Golden Ticket
-        if (module.level === 4) {
-          setTimeout(() => {
-            setShowGoldenTicket(true);
-            if (onModuleComplete) {
-              onModuleComplete(module.level);
-            }
-          }, 500);
-        } else if (onModuleComplete) {
-          onModuleComplete(module.level);
-        }
+        const completed = isCurrentLessonCompleted || await completeLesson(currentLesson.id);
+        if (completed) { setUploadApproved(true); onModuleComplete?.(module.level); }
       }
-    }, 3000);
+    } finally { setIsScanning(false); }
   };
 
   const handleClose = () => {
@@ -366,7 +348,6 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                               if (phase === 'internal') {
                                 setIsBodyTuned(true);
                               }
-                              console.log(`Avatar phase ${phase} completed`);
                             }}
                           />
 
@@ -437,9 +418,6 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                                   <>
                                     <SignalCircuitBoard 
                                       color={module.color}
-                                      onSwitchComplete={(switchId) => {
-                                        console.log(`Circuit switch ${switchId} completed`);
-                                      }}
                                     />
                                     {/* Bast Fiber Physics Protocol (Hemp) - Science First */}
                                     <BastFiberProtocol color={module.color} />
@@ -483,7 +461,7 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                             className="text-sm font-mono"
                             style={{ color: 'hsl(40 60% 60%)' }}
                           >
-                            Sign in to track your progress and upload evidence
+                            Your journal stays on this device. It is not submitted for review.
                           </p>
                         </div>
                       )}
@@ -520,13 +498,13 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                             className="text-xl font-mono tracking-[0.2em] mb-2"
                             style={{ color: 'hsl(140 60% 55%)' }}
                           >
-                            ANCESTRAL APPROVAL GRANTED
+                            PERSONAL JOURNAL SAVED
                           </h3>
                           <p 
                             className="text-sm font-mono opacity-70"
                             style={{ color: 'hsl(40 50% 60%)' }}
                           >
-                            Your work has been verified. Proceed to the next level.
+                            Your file is saved. This does not mean it has been reviewed or certified.
                           </p>
                         </motion.div>
                       ) : (
@@ -624,7 +602,7 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                             <FileDropZone 
                               color={module.color}
                               onFileUpload={handleFileUpload}
-                              disabled={!user || !honorCodeChecked}
+                              disabled={!honorCodeChecked || lessonsLoading || !!lessonsError}
                             />
                             {!honorCodeChecked && (
                               <p 
@@ -676,7 +654,7 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                                       : 'hsl(40 40% 60%)',
                                   }}
                                 >
-                                  {entry.status.toUpperCase()}
+                                  {entry.status === 'local' ? 'ON THIS DEVICE' : entry.status === 'personal' ? 'PERSONAL JOURNAL' : entry.status.toUpperCase()}
                                 </span>
                               </div>
                             ))}
@@ -685,7 +663,7 @@ const LessonDrawer = ({ isOpen, onClose, module, onModuleComplete }: LessonDrawe
                       )}
 
                       {/* The Hogon's Seal */}
-                      {!isScanning && !uploadApproved && (
+                      {!isScanning && !uploadApproved && (hasPendingUpload || hasReviewedUpload || hasCertifiedUpload) && (
                         <motion.div
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}

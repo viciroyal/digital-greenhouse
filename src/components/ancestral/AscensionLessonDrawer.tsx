@@ -1,3 +1,4 @@
+import { useAncestralProgress } from '@/hooks/useAncestralProgress';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Upload, Check, Loader2, AlertCircle } from 'lucide-react';
@@ -74,75 +75,21 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [lessonProgress, setLessonProgress] = useState<LessonProgress[]>([]);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
-  const [user, setUser] = useState<{ id: string } | null>(null);
+  const progress = useAncestralProgress();
+  const user = progress.user;
   const { toast } = useToast();
 
   const content = level ? levelContent[level] : null;
 
-  // Fetch user and lessons when drawer opens
   useEffect(() => {
-    if (isOpen && level) {
-      // Reset state
-      setSelectedFile(null);
-      setUploadSuccess(false);
-      setError(null);
-      setActiveTab('transmission');
-      setLessonProgress([]);
-      
-      // Get current user and fetch lessons
-      supabase.auth.getUser().then(({ data }) => {
-        const currentUser = data.user ? { id: data.user.id } : null;
-        setUser(currentUser);
-        // Fetch lessons with user ID for progress tracking
-        fetchLessonsForLevel(level, currentUser?.id);
-      });
-    }
-  }, [isOpen, level]);
+    if (!isOpen || !level) return;
+    const module = progress.modules.find(m => m.order_index === level);
+    const list = module ? progress.getLessonsForModule(module.id) : [];
+    setLessons(list);
+    setSelectedLessonId(current => list.some(l => l.id === current) ? current : list[0]?.id ?? null);
+    setLessonProgress(list.map(l => ({ lesson_id: l.id, hasJournalEntry: progress.isLessonCompleted(l.id) })));
+  }, [isOpen, level, progress.modules, progress.lessons, progress.lessonProgress]);
 
-  const fetchLessonsForLevel = async (moduleOrder: number, userId?: string) => {
-    const { data, error } = await supabase
-      .from('lessons')
-      .select(`
-        id,
-        name,
-        display_name,
-        order_index,
-        modules!inner(order_index)
-      `)
-      .eq('modules.order_index', moduleOrder)
-      .order('order_index');
-
-    if (error) {
-      console.error('Error fetching lessons:', error);
-      return;
-    }
-
-    if (data && data.length > 0) {
-      setLessons(data);
-      setSelectedLessonId(data[0].id); // Default to first lesson
-      
-      // Fetch progress for these lessons if user is logged in
-      if (userId) {
-        const lessonIds = data.map(l => l.id);
-        
-        // Get field journal entries for these lessons
-        const { data: journalData } = await supabase
-          .from('field_journal')
-          .select('lesson_id')
-          .eq('user_id', userId)
-          .in('lesson_id', lessonIds);
-        
-        // Map to progress
-        const progress: LessonProgress[] = data.map(lesson => ({
-          lesson_id: lesson.id,
-          hasJournalEntry: journalData?.some(j => j.lesson_id === lesson.id) || false,
-        }));
-        
-        setLessonProgress(progress);
-      }
-    }
-  };
-  
   // Check if a lesson has been completed
   const isLessonCompleted = (lessonId: string): boolean => {
     return lessonProgress.some(p => p.lesson_id === lessonId && p.hasJournalEntry);
@@ -170,90 +117,14 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
   };
 
   const handleSubmit = async () => {
-    if (!selectedFile || !selectedLessonId || !user) {
-      if (!user) {
-        setError('Please sign in to submit your field journal');
-        toast({
-          title: "Authentication Required",
-          description: "Please sign in to submit your field journal.",
-          variant: "destructive",
-        });
-      }
-      return;
-    }
-
-    setIsUploading(true);
-    setError(null);
-
+    if (!selectedFile || !selectedLessonId) return;
+    setIsUploading(true); setError(null); setUploadSuccess(false);
     try {
-      // Generate unique file path
-      const fileExt = selectedFile.name.split('.').pop();
-      const fileName = `${user.id}/${selectedLessonId}/${Date.now()}.${fileExt}`;
-
-      // Upload file to storage
-      const { error: uploadError } = await supabase.storage
-        .from('field-journal')
-        .upload(fileName, selectedFile, {
-          cacheControl: '3600',
-          upsert: false,
-        });
-
-      if (uploadError) {
-        throw new Error(`Upload failed: ${uploadError.message}`);
-      }
-
-      // Create field_journal entry
-      const { error: journalError } = await supabase
-        .from('field_journal')
-        .insert({
-          user_id: user.id,
-          lesson_id: selectedLessonId,
-          file_path: fileName,
-          file_name: selectedFile.name,
-          file_type: selectedFile.type,
-          file_size: selectedFile.size,
-          status: 'pending',
-        });
-
-      if (journalError) {
-        throw new Error(`Journal entry failed: ${journalError.message}`);
-      }
-
-      // Mark lesson as complete (this triggers the module completion check)
-      const { error: progressError } = await supabase
-        .from('user_lesson_progress')
-        .insert({
-          user_id: user.id,
-          lesson_id: selectedLessonId,
-          notes: `Field journal submitted: ${selectedFile.name}`,
-        });
-
-      if (progressError && !progressError.message.includes('duplicate')) {
-        throw new Error(`Progress update failed: ${progressError.message}`);
-      }
-
-      setUploadSuccess(true);
-      toast({
-        title: "Submission Received!",
-        description: "Your field journal has been submitted to the Hogon for review.",
-      });
-
-      // Notify parent of potential level completion
-      if (onLevelComplete) {
-        onLevelComplete();
-      }
-
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'An error occurred';
-      setError(message);
-      toast({
-        title: "Submission Failed",
-        description: message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsUploading(false);
-    }
+      if (!await progress.uploadToJournal(selectedLessonId, selectedFile)) throw new Error('Your journal did not save. Check the file and try again.');
+      if (!await progress.completeLesson(selectedLessonId)) throw new Error('Your file saved, but lesson completion did not save. Try again.');
+      setUploadSuccess(true); onLevelComplete?.();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Not saved. Try again.'); }
+    finally { setIsUploading(false); }
   };
 
   return (
@@ -329,7 +200,7 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
                     color: 'hsl(0 60% 60%)',
                   }}
                 >
-                  ⚠ Sign in to track progress
+                  Your journal is kept on this device, not submitted for review.
                 </p>
               )}
             </div>
@@ -576,7 +447,7 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
                                 color: content.color,
                               }}
                             >
-                              SUBMISSION RECEIVED
+                              JOURNAL SAVED
                             </p>
                             <p 
                               className="text-xs"
@@ -585,7 +456,7 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
                                 color: 'hsl(0 0% 60%)',
                               }}
                             >
-                              Awaiting Hogon's review...
+                              Saved as a personal journal — not submitted for review.
                             </p>
                           </div>
                         </>
@@ -690,8 +561,8 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
                         background: `linear-gradient(135deg, ${content.color}40, ${content.color}20)`,
                         border: `1px solid ${content.color}`,
                         color: 'white',
-                        opacity: isUploading || !user ? 0.6 : 1,
-                        cursor: isUploading || !user ? 'not-allowed' : 'pointer',
+                        opacity: isUploading || progress.isLoading || !!progress.error ? 0.6 : 1,
+                        cursor: isUploading || progress.isLoading || !!progress.error ? 'not-allowed' : 'pointer',
                       }}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -701,7 +572,7 @@ const LessonDrawer = ({ isOpen, onClose, level, onLevelComplete }: LessonDrawerP
                       } : {}}
                       whileTap={!isUploading && user ? { scale: 0.98 } : {}}
                       onClick={handleSubmit}
-                      disabled={isUploading || !user}
+                      disabled={isUploading || progress.isLoading || !!progress.error}
                     >
                       {isUploading ? (
                         <>

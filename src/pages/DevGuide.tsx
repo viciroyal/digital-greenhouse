@@ -61,6 +61,12 @@ const DevGuide = () => {
       `}</style>
 
       <PageHeader title="Dev Guide" onBack={() => navigate(-1)} />
+      <div className="page-shell mt-4"><Section title="Guest saving and cultural learning">
+        <p>Family-facing routes are public. Device records and blobs use versioned IndexedDB via deviceGarden; useGardenStorage separates device and verified-account owners. useSavedBedPlan, usePlantedSpots and useGardenToolRecord share this mode choice. Explicit saves commit only after the transaction completes.</p>
+        <p>Account-only garden-bed-settings verifies the existing session and derives ownership. Generic tool snapshots use server-derived tool rows separate from the main plan. Personal lesson attachments use private signed storage links. No anonymous account or public private-data policy is added.</p>
+        <p>My garden offers an explicit device-to-account copy, preserving the device copy and retrying unfinished transfers. Never automatically upload guest photos. Clear private query caches when ownership changes.</p>
+        <p>farmingMethods holds sourced cultural introductions; shared summaries appear in Help, My garden, soil tools and plant-neighbor learning. Label app-written reflections, modern methods and uncertain evidence honestly. Do not present spiritual traditions as proven crop treatments.</p>
+      </Section></div>
       <div className="page-shell flex justify-end py-4 no-print"><button
           onClick={() => window.print()}
           className="flex items-center gap-2 px-4 py-2 rounded-full font-['Space_Mono'] text-xs"

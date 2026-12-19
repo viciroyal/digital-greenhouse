@@ -25,38 +25,12 @@ const PlaybackContext = createContext<PlaybackContextType | undefined>(undefined
 
 export const PlaybackProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentTrack, setCurrentTrack] = useState<TrackData | null>(trackData[0] || null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
-  const [hasAutoStarted, setHasAutoStarted] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null!);
-
-  // Auto-start on first user interaction
-  useEffect(() => {
-    if (hasAutoStarted) return;
-    const startPlayback = () => {
-      setHasAutoStarted(true);
-      const audio = audioRef.current;
-      if (audio && currentTrack?.audioUrl) {
-        audio.src = currentTrack.audioUrl;
-        audio.load();
-        audio.play().catch(console.error);
-      }
-    };
-    document.addEventListener('click', startPlayback, { once: true });
-    document.addEventListener('keydown', startPlayback, { once: true });
-    if (currentTrack?.audioUrl && audioRef.current) {
-      audioRef.current.src = currentTrack.audioUrl;
-      audioRef.current.load();
-      audioRef.current.play().then(() => setHasAutoStarted(true)).catch(() => {});
-    }
-    return () => {
-      document.removeEventListener('click', startPlayback);
-      document.removeEventListener('keydown', startPlayback);
-    };
-  }, [hasAutoStarted, currentTrack]);
 
   // Audio event handlers
   useEffect(() => {
@@ -88,14 +62,14 @@ export const PlaybackProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!audio || !currentTrack?.audioUrl) return;
     audio.src = currentTrack.audioUrl;
     audio.load();
-    if (isPlaying) audio.play().catch(console.error);
+    if (isPlaying) audio.play().catch(() => setIsPlaying(false));
   }, [currentTrack?.audioUrl]);
 
   // Play/pause
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (isPlaying && currentTrack?.audioUrl) audio.play().catch(console.error);
+    if (isPlaying && currentTrack?.audioUrl) audio.play().catch(() => setIsPlaying(false));
     else audio.pause();
   }, [isPlaying, currentTrack]);
 

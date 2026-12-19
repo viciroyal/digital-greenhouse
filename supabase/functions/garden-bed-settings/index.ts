@@ -43,9 +43,13 @@ const planSchema = z.object({
     && all.reduce((sum, place) => sum + Object.values(place.marks ?? {}).reduce((n, list) => n + list.length, 0), 0) <= 1500;
 });
 const requestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('tool-load'), key: z.string().regex(/^[a-z0-9:-]{1,180}$/) }).strict(),
+  z.object({ action: z.literal('tool-save'), key: z.string().regex(/^[a-z0-9:-]{1,180}$/), value: z.unknown() }).strict(),
+  z.object({ action: z.literal('file-upload'), mime: z.enum(['image/jpeg','image/png','image/gif','image/webp','application/pdf']) }).strict(),
+  z.object({ action: z.literal('file-url'), path: z.string().max(1000) }).strict(),
   z.object({ action: z.literal('load') }).strict(),
   z.object({ action: z.literal('planted-load') }).strict(),
-  z.object({ action: z.literal('planted-save'), spotKey: z.string().min(1).max(256), planted: z.boolean(), notes: z.string().max(2000), photoPath: z.string().max(1000).nullable() }).strict(),
+  z.object({ action: z.literal('planted-save'), spotKey: z.string().min(1).max(256), planted: z.boolean(), plantedAt: z.string().datetime().optional(), notes: z.string().max(2000), photoPath: z.string().max(1000).nullable() }).strict(),
   z.object({ action: z.literal('photo-upload'), spotKey: z.string().min(1).max(256), mime: z.enum(['image/jpeg','image/png','image/webp']) }).strict(),
   z.object({ action: z.literal('save'), plan: planSchema }).strict(),
 ]);
@@ -76,6 +80,36 @@ Deno.serve(async req => {
     try { body = JSON.parse(raw); } catch { return json({ error: 'Check your request and try again.' }, 400); }
     const parsed = requestSchema.safeParse(body);
     if (!parsed.success) return json({ error: 'Check your bed dimensions and spacing before saving.' }, 400);
+    if (parsed.data.action === 'tool-load' || parsed.data.action === 'tool-save') {
+      // A separate server-derived row per tool avoids overwriting the bed snapshot.
+      const toolOwner = `${owner}:tool:${parsed.data.key}`;
+      if (parsed.data.action === 'tool-load') {
+        const { data, error } = await client.from('current_garden_plans').select('plan_data').eq('owner_id', toolOwner).maybeSingle();
+        if (error) throw error;
+        return json({ value: data?.plan_data?.value ?? null });
+      }
+      const { error } = await client.from('current_garden_plans').upsert({ owner_id: toolOwner, plan_data: { value: parsed.data.value ?? null }, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      return json({ saved: true });
+    }
+    if (parsed.data.action === 'file-upload' || parsed.data.action === 'file-url') {
+      const prefix = `${encodeURIComponent(owner)}/personal/`;
+      const bucket = client.storage.from('field-journal');
+      if (parsed.data.action === 'file-upload') {
+        const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'application/pdf': 'pdf' })[parsed.data.mime];
+        const path = `${prefix}${crypto.randomUUID()}.${ext}`;
+        const { data, error } = await bucket.createSignedUploadUrl(path);
+        if (error) throw error;
+        return json({ path, token: data.token });
+      }
+      const path = parsed.data.path;
+      if (!path.startsWith(prefix) || !/^[a-f0-9-]+\.(jpg|png|gif|webp|pdf)$/.test(path.slice(prefix.length))) return json({ error: 'Choose your own journal file.' }, 400);
+      const { data: info, error: infoError } = await bucket.info(path);
+      if (infoError || !info || info.size > 10 * 1024 * 1024) return json({ error: 'Choose a journal file under 10 MB.' }, 400);
+      const { data, error } = await bucket.createSignedUrl(path, 3600);
+      if (error) throw error;
+      return json({ url: data.signedUrl });
+    }
     if (parsed.data.action === 'load') {
       const { data, error } = await client.from('current_garden_plans').select('plan_data,updated_at').eq('owner_id', owner).maybeSingle();
       if (error) throw error;
@@ -127,7 +161,7 @@ Deno.serve(async req => {
       }
       const { data: existing, error: existingError } = await client.from('planted_spot_records').select('planted,planted_at,photo_path').eq('owner_id', owner).eq('spot_key', body.spotKey).maybeSingle();
       if (existingError) throw existingError;
-      const { error } = await client.from('planted_spot_records').upsert({ owner_id: owner, spot_key: body.spotKey, planted: body.planted, planted_at: body.planted ? existing?.planted_at ?? new Date().toISOString() : null, notes: body.notes, photo_path: body.photoPath, updated_at: new Date().toISOString() });
+      const { error } = await client.from('planted_spot_records').upsert({ owner_id: owner, spot_key: body.spotKey, planted: body.planted, planted_at: body.planted ? body.plantedAt ?? existing?.planted_at ?? new Date().toISOString() : null, notes: body.notes, photo_path: body.photoPath, updated_at: new Date().toISOString() });
       if (error) throw error;
       if (existing?.photo_path?.startsWith(prefix) && existing.photo_path !== body.photoPath) await bucket.remove([existing.photo_path]);
       return json({ saved: true });

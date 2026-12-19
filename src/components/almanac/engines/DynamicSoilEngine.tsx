@@ -298,7 +298,7 @@ const DynamicSoilEngine = () => {
               <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(120 30% 65%)' }}>
                 {environment === 'raised_bed' && (
                   <>Apply full <strong>3-Tier Master Mix</strong> per bed (scaled to your dimensions).
-                  For raised beds, ensure 12–18 inches of soil depth. Layer: 4″ hugelkultur base → 
+                  A grown-up checks bed depth and drainage. A woody base is a modern adaptation inspired by German Hügelkultur (mound cultivation), not a proven ancient recipe. Layer example: 4″ woody base → 
                   6″ native soil/compost blend → Master Mix top-dress. Apply Mycorrhizal Inoculant directly at root zone during transplant. Re-apply amendments each season.</>
                 )}
                 {environment === 'farm' && (

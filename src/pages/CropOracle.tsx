@@ -1,3 +1,4 @@
+import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
 import PageLoading from '@/components/layout/PageLoading';
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -288,7 +289,9 @@ const CropOracle = () => {
   const [pickChoice, setPickChoice] = useState(false);
   const [arrivalApplied, setArrivalApplied] = useState(false);
   const [selectedPlantSlot, setSelectedPlantSlot] = useState(0);
-  const [beforeJobs, setBeforeJobs] = useState<string[]>([]);
+  const beforeJobsRecord = useGardenToolRecord<string[]>(`before:${activePlaceId}`, []);
+  const beforeJobs = beforeJobsRecord.value;
+  const setBeforeJobs = (value: string[]) => beforeJobsRecord.save.mutate(value);
   const [measuredBedSpot, setMeasuredBedSpot] = useState<BedSpotSelection | null>(null);
   const [bedMarks, setBedMarks] = useState<BedMarks>({});
   const [plantedDrafts, setPlantedDrafts] = useState<Record<string, SpotDraft>>({});
@@ -305,7 +308,6 @@ const CropOracle = () => {
   const queryClient = useQueryClient();
   const { data: allCrops, isLoading } = useMasterCrops();
   const [step, setStep] = useState(1);
-  useEffect(() => { if (step !== 3) { setBeforeJobs([]); if (sceneTask) setSceneTask(null); } }, [step]);
   const [environment, setEnvironment] = useState<string | null>(null);
   const [selectedZone, setSelectedZone] = useState<typeof ZONES[0] | null>(null);
   const [selectedZones, setSelectedZones] = useState<typeof ZONES>([]);
@@ -366,28 +368,12 @@ const CropOracle = () => {
   const [showSeasonalCompanions, setShowSeasonalCompanions] = useState(false);
   const [seasonFilter, setSeasonFilter] = useState<string | null>(null);
 
-  // Fetch saved recipes
-  const { data: savedRecipes } = useQuery({
-    queryKey: ['saved-recipes', userId],
-    queryFn: async () => {
-      if (!userId) return [];
-      const { data, error } = await supabase
-        .from('saved_recipes')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: !!userId,
-  });
-
+  const recipeRecord = useGardenToolRecord<any[]>('recipes', [], userId);
+  const savedRecipes = recipeRecord.value;
   const handleDeleteRecipe = async (id: string) => {
     setDeletingRecipeId(id);
     try {
-      const { error } = await supabase.from('saved_recipes').delete().eq('id', id);
-      if (error) throw error;
-      queryClient.invalidateQueries({ queryKey: ['saved-recipes', userId] });
+      await recipeRecord.save.mutateAsync(savedRecipes.filter(recipe => recipe.id !== id));
       toast({ title: plainMode ? 'Garden plan removed' : 'Recipe removed', description: 'Deleted from your collection.' });
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
@@ -458,7 +444,7 @@ const CropOracle = () => {
   }, [selectedZone, environment]);
 
   const handleSaveRecipe = async () => {
-    if (!userId || !selectedZone || !environment) return;
+    if (!selectedZone || !environment) return;
     setIsSaving(true);
     try {
       const chordData = chordCard.map(slot => ({
@@ -469,20 +455,8 @@ const CropOracle = () => {
         crop_id: slot.crop?.id || null,
       }));
 
-      const { error } = await supabase.from('saved_recipes').insert({
-        user_id: userId,
-        environment: environment,
-        zone_hz: selectedZone.hz,
-        zone_name: selectedZone.name,
-        zone_vibe: selectedZone.vibe,
-        chord_data: chordData,
-        name: `${selectedZone.vibe} ${environment} Recipe`,
-      });
-
-      if (error) throw error;
-
+      await recipeRecord.save.mutateAsync([{ id: crypto.randomUUID(), created_at: new Date().toISOString(), environment, zone_hz: selectedZone.hz, zone_name: selectedZone.name, zone_vibe: selectedZone.vibe, chord_data: chordData, name: `${selectedZone.vibe} ${environment} Recipe` }, ...savedRecipes]);
       setIsSaved(true);
-      queryClient.invalidateQueries({ queryKey: ['saved-recipes', userId] });
       toast({
         title: plainMode ? 'Garden plan saved 🌱' : 'Recipe Saved 🌱',
         description: plainMode ? 'You can find it in My saved garden plans.' : `Your ${selectedZone.vibe} chord has been stored.`,
@@ -1309,10 +1283,10 @@ const CropOracle = () => {
         const saved = planPlaces(result.plan).map(toGardenPlace);
         setPlaces(saved); setBedMarks((saved.find(place => place.id === activePlaceId) ?? saved[0]).marks);
       } else setBedMarks((result.plan.marks ?? {}) as BedMarks);
-    } catch { setBedSaveError('Your bed settings were not saved. Check your connection and try Save bed settings again.'); }
+    } catch (error) { setBedSaveError(error instanceof Error ? error.message : 'Your bed settings were not saved. Please try again.'); }
   };
   const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate,
-    persistence: { message: bedSaveError || (savedBed.load.isError ? 'Saved bed settings could not be loaded. Check your connection before saving.' : !savedBed.owner ? 'Sign in to keep your bed size and spacing after reload.' : bedSavedSignature === bedSignature ? 'Bed settings saved. They will return after reload.' : 'You have changes to save.'),
+    persistence: { message: bedSaveError || (savedBed.load.isError ? 'Saved bed settings could not be loaded. Check your connection before saving.' : !savedBed.owner ? 'Sign in to keep your bed size and spacing after reload.' : bedSavedSignature === bedSignature ? savedBed.device ? 'Saved on this device. Your bed returns after reload.' : 'Bed settings saved in your account. They will return after reload.' : 'You have changes to save.'),
       onSave: savedBed.owner ? saveBedSettings : undefined, busy: savedBed.save.isPending || savedBed.load.isLoading,
       canSave: !!bedSnapshot && (bedEstimate.validSize || fixedPlants) && !savedBed.load.isError,
       onSignIn: !savedBed.owner ? () => navigate('/auth') : undefined } };
@@ -2219,7 +2193,7 @@ const CropOracle = () => {
                   helpers={current.tools.filter(tool => tool !== 'hole' || environment === 'food-forest').map(tool => ({ label: GARDEN_TOOL_LESSONS[tool].title, onClick: () => { setActiveToolPanel(tool); setSceneTask('tools'); } }))}
                   onAllTools={() => { setActiveToolPanel(null); setSceneTask('tools'); }} />; })()}
                 <div className="scene-save-area">
-                  <p role="status" className="text-sm">{bedSavedSignature === bedSignature && savedBed.owner ? 'Bed settings saved.' : !savedBed.owner ? 'Sign in to save your bed.' : bedSaveError || 'Changes to save.'}</p>
+                  <p role="status" className="text-sm">{bedSavedSignature === bedSignature && savedBed.owner ? (savedBed.device ? 'Saved on this device.' : 'Bed settings saved in your account.') : !savedBed.owner ? 'Sign in to save your bed.' : bedSaveError || 'Changes to save.'}</p>
                   {bedProps.persistence.onSave ? <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button> : <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}
                 </div>
               </div>
@@ -3740,7 +3714,7 @@ const CropOracle = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
               >
-                {userId ? (
+                {recipeRecord.owner ? (
                   <motion.button
                     onClick={handleSaveRecipe}
                     disabled={isSaving || isSaved}
@@ -3788,7 +3762,7 @@ const CropOracle = () => {
 
               </div>
               <div hidden={!printing && sceneTask !== 'bed'}><BedSizeCalculator {...bedProps} persistence={{...bedProps.persistence, onSave: undefined, onSignIn: undefined}} /></div>
-              <div hidden={!printing && sceneTask !== 'jobs'}><BeforePlantingChecklist checked={beforeJobs} onCheckedChange={setBeforeJobs} /></div>
+              <div hidden={!printing && sceneTask !== 'jobs'}><BeforePlantingChecklist checked={beforeJobs} onCheckedChange={setBeforeJobs} busy={!beforeJobsRecord.load.isSuccess || beforeJobsRecord.save.isPending} persistenceMessage={beforeJobsRecord.save.isError ? beforeJobsRecord.save.error.message : beforeJobsRecord.load.isError ? beforeJobsRecord.load.error.message : beforeJobsRecord.load.isLoading ? "Loading saved jobs…" : beforeJobsRecord.save.isPending ? "Saving jobs…" : "Jobs are saved as you tick them."} /></div>
               <div hidden={!printing && sceneTask !== 'details'}>
                 {savedPlaceReady ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={savedPlaceBed} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} selection={measuredBedSpot} onSelect={setMeasuredBedSpot} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
               </div>
@@ -3833,6 +3807,7 @@ const CropOracle = () => {
                     className="overflow-hidden mb-2"
                   >
                     <SoilLinkPanel
+                      bedWidth={Number(currentBed.width)} bedLength={Number(currentBed.length)}
                       frequencyHz={selectedZone.hz}
                       environment={environment!}
                       zoneColor={selectedZone.color}
@@ -4012,7 +3987,7 @@ const CropOracle = () => {
                 </button>
               </div>
               <div hidden={!printing && sceneTask !== 'more'}>        {/* ═══ Saved Recipes ═══ */}
-        {userId && savedRecipes && savedRecipes.length > 0 && (
+        {savedRecipes && savedRecipes.length > 0 && (
           <motion.div
             className="mt-8"
             initial={{ opacity: 0 }}
