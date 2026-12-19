@@ -9,6 +9,7 @@ const JOBS = [
   { id: 'room', icon: '📏', title: 'Check room for my plants', help: 'Look at your plan together. Measure the space each plant needs.' },
   { id: 'water', icon: '💧', title: 'Get water and plant labels ready', help: 'Find a small watering can. Write each plant name on a label.' },
 ] as const;
+export const BEFORE_PLANTING_JOB_COUNT = JOBS.length;
 
 export default function BeforePlantingChecklist({ bed, checked, onCheckedChange }: { bed?: BedCalculatorProps; checked?: string[]; onCheckedChange?: (done: string[]) => void }) {
   const [localDone, setLocalDone] = useState<string[]>([]);

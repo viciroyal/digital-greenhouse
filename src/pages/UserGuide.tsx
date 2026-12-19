@@ -59,7 +59,9 @@ const UserGuide = () => {
         <div className="rounded-2xl border border-border bg-card p-4 mb-5 text-foreground">
           <h2 className="text-xl font-bubble mb-2">Start here</h2>
           <p className="text-base">Pick your space. Pick your sunshine. Pick what you like. See your garden.</p>
-          <p className="text-base mt-2">On your plan, tap Plants, Bed size, Jobs, Tools, or More. Close the pop-up to see your garden. Save bed settings to update the picture.</p>
+          <p className="text-base mt-2">Your garden plan has four steps: <strong>1 Plan</strong>, <strong>2 Get ready</strong>, <strong>3 Plant</strong>, and <strong>4 Care</strong>. A finished step gets a tick.</p>
+          <p className="text-base mt-2">Look for <strong>Next</strong> under your garden picture. It tells you one thing to do, with one big button. The buttons below it help with the step you are on. Tap any step to look ahead, or tap <strong>All garden tools</strong> to see everything.</p>
+          <p className="text-base mt-2">Close a pop-up to see your garden. Save bed settings to update the picture.</p>
         </div>
         <div className="scene-topic-grid">
         <Section title="What Is This App?" emoji="🤔">
@@ -170,7 +172,7 @@ const UserGuide = () => {
         </Section>
 
         <Section title="Practical garden tools" emoji="🧰">
-          <p>In your garden plan, find <strong>Garden tools</strong> Tap a big tool button and follow its short steps.</p>
+          <p>Each garden step shows the tools that help with it. To see every tool, tap <strong>All garden tools</strong>. Tap a big tool button and follow its short steps.</p>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
             <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. ‘When it may be ready’ is an estimate.</li>

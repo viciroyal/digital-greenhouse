@@ -13,10 +13,20 @@
   .scene-button:disabled { @apply opacity-50; }
   .scene-primary { @apply bg-primary text-primary-foreground; }
   .scene-actions { @apply grid grid-cols-5 gap-2 shrink-0; }
+  .journey-steps { @apply grid grid-cols-4 gap-2 shrink-0; }
+  .journey-step { @apply w-full gap-2 px-2 leading-tight; }
+  .journey-step-number { @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-sm; }
+  .scene-button[aria-current="step"] { @apply border-primary bg-primary/15 font-semibold; }
+  .scene-button[aria-current="step"] .journey-step-number { @apply border-primary bg-primary text-primary-foreground; }
+  .journey-next { @apply flex flex-wrap items-center justify-between gap-2 shrink-0 rounded-xl border border-primary/40 bg-card px-3 py-2; }
+  .journey-helpers { @apply flex flex-wrap gap-2 shrink-0; }
+  .journey-main { @apply border-primary/60 font-semibold; }
+  .journey-helper { @apply text-sm; }
   .scene-save-area { @apply flex flex-wrap items-center justify-between gap-2 shrink-0; padding-bottom: env(safe-area-inset-bottom); }
   .scene-save-area > p { @apply flex-1; }
   .scene-empty { @apply flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-card p-5 text-center; }
   .bed-scene { @apply flex flex-1 min-h-0 flex-col gap-2; }
+  .scene-workspace, .scene-workspace .bed-scene { flex-wrap: nowrap !important; }
   .bed-scene > p { @apply text-sm; }
   .bed-scene > div:has(button) { @apply shrink-0; }
   .bed-scene-surface { @apply flex-1 min-h-0 overflow-hidden rounded-2xl border border-border bg-background; }
@@ -59,6 +69,12 @@
     .garden-plan-controls .scene-workspace { height: calc(100dvh - 64px); }
     .scene-actions { @apply grid-cols-3; }
     .scene-actions .scene-button { @apply px-2; }
+    .journey-step { @apply flex-col gap-0.5 px-1 text-sm; }
+    .journey-helpers { @apply grid grid-cols-2; }
+    .journey-helpers .scene-button { @apply px-2 text-sm leading-tight; }
+    .scene-workspace .bed-scene > p.text-muted-foreground { display: none; }
+    .scene-workspace .bed-scene-surface { min-height: 150px; }
+    .scene-workspace { @apply gap-2 pt-2; }
     .task-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
     .task-dialog-heading, .task-dialog-footer { padding: 12px; }
     .music-scene { height: calc(100dvh - 104px); }
