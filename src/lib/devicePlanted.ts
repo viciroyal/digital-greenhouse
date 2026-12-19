@@ -1,6 +1,6 @@
 import { allSavedSpots, type PlacesPlan, PHOTO_TYPES, MAX_PHOTO_BYTES } from '../../supabase/functions/garden-bed-settings/plantedSpots';
 import { readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
-import { deviceRead, deviceWriteMany } from './deviceGarden';
+import { deviceRead, deviceUpdate } from './deviceGarden';
 import type { PlantedRecord, SpotDraft } from '@/hooks/usePlantedSpots';
 
 export type DevicePlantedRecord = PlantedRecord & { photoBlob?: Blob };
@@ -19,10 +19,12 @@ export async function devicePlantedSave(spotKey: string, draft: SpotDraft) {
   if (!plan || !allSavedSpots(plan as PlacesPlan).some(s => s.key === spotKey)) throw new Error('Save your marked spots before recording planting.');
   if (draft.notes.length > 2000) throw new Error('Keep your notes under 2,000 letters.');
   if (draft.file) validatePlantPhoto(draft.file);
-  const records = await deviceRead<DevicePlantedRecord[]>('planted-records') ?? [];
-  const old = records.find(r => r.spot_key === spotKey);
-  const photoBlob = draft.file ?? (draft.photoPath ? old?.photoBlob : undefined);
-  const record: DevicePlantedRecord = { spot_key: spotKey, planted: draft.planted, planted_at: draft.planted ? old?.planted_at ?? new Date().toISOString() : null,
-    notes: draft.notes, photo_path: photoBlob ? `device:${spotKey}` : null, photoUrl: null, ...(photoBlob ? { photoBlob } : {}) };
-  await deviceWriteMany([['planted-records', [...records.filter(r => r.spot_key !== spotKey), record]]]);
+  await deviceUpdate<DevicePlantedRecord[]>('planted-records', current => {
+    const records = current ?? [];
+    const old = records.find(r => r.spot_key === spotKey);
+    const photoBlob = draft.file ?? (draft.photoPath ? old?.photoBlob : undefined);
+    const record: DevicePlantedRecord = { spot_key: spotKey, planted: draft.planted, planted_at: draft.planted ? old?.planted_at ?? new Date().toISOString() : null,
+      notes: draft.notes, photo_path: photoBlob ? `device:${spotKey}` : null, photoUrl: null, ...(photoBlob ? { photoBlob } : {}) };
+    return [...records.filter(r => r.spot_key !== spotKey), record];
+  });
 }

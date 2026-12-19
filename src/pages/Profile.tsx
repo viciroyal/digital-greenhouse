@@ -61,7 +61,7 @@ export default function Profile() {
         <Link className="scene-button inline-flex" to="/crop-oracle">Open my garden plan</Link>
         <p className="text-base">{storage.device ? DEVICE_NOTICE : 'This garden is saved in your private account. Signing out opens the separate device garden.'}</p>
         <label className="block space-y-2"><span>My garden name</span><input aria-label="My garden name" value={name} maxLength={80} onChange={e => setName(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-3" /></label>
-        <button className="scene-button" disabled={nickname.load.isLoading || nickname.load.isError || nickname.save.isPending} onClick={() => nickname.save.mutate(name.trim())}>Save garden name</button>
+        <button className="scene-button" disabled={!nickname.load.isSuccess || nickname.save.isPending} onClick={() => nickname.save.mutate(name.trim())}>Save garden name</button>
         {nickname.save.isSuccess && <p role="status">{storage.device ? 'Garden name saved on this device.' : 'Garden name saved in your account.'}</p>}
         {(nickname.save.isError || nickname.load.isError) && <p role="alert">{nickname.save.error?.message || nickname.load.error?.message}</p>}
       </section>
@@ -72,7 +72,7 @@ export default function Profile() {
           <p>{user?.firstName ? `Signed in as ${user.firstName}.` : 'You are signed in.'}</p>
           {device.isLoading ? <p role="status">Checking the device garden…</p> : device.isError ? <p role="alert">{device.error.message}</p> : device.data && <div className="rounded-xl bg-secondary p-4 space-y-3">
             <p>{saved.load.data?.plan ? 'There is a garden on this device and one in your account. Choose which to open. Copying the device garden replaces the current account garden and matching saved tool records.' : 'Copy this device’s saved garden, photos, notes, and progress to your account to use them elsewhere.'}</p>
-            <button className="scene-button scene-primary" disabled={busy || saved.load.isLoading || saved.load.isError} onClick={transfer}>Use this device’s garden</button>
+            <button className="scene-button scene-primary" disabled={busy || !saved.load.isSuccess} onClick={transfer}>Use this device’s garden</button>
             {saved.load.data?.plan && <Link className="scene-button inline-flex" to="/crop-oracle">Open my account garden</Link>}
             <p className="text-sm">Nothing is uploaded until you choose the device garden. Keep the device copy until all photos and notes finish saving.</p>
           </div>}

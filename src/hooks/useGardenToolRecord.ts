@@ -7,11 +7,13 @@ export function useGardenToolRecord<T>(key: string, initial: T, cloudUserId: str
   const queryKey = ['garden-tool', storage.owner, key];
   const load = useQuery({ queryKey, queryFn: async () => (await storage.read<T>(key)) ?? initial, enabled: storage.isLoaded, retry: false, refetchOnWindowFocus: false });
   const save = useMutation({ mutationFn: async (value: T) => {
-    if (!load.isSuccess) throw new Error('Load your saved settings before making changes. Try again.');
     await storage.write(key, value); return value;
   },
-  onMutate: value => { const previous = client.getQueryData<T>(queryKey); client.setQueryData(queryKey, value); return { previous }; },
-  onError: (_, __, context) => client.setQueryData(queryKey, context?.previous ?? initial),
+  onMutate: value => {
+    if (client.getQueryState(queryKey)?.status !== 'success') throw new Error('Load your saved settings before making changes. Try again.');
+    const previous = client.getQueryData<T>(queryKey); client.setQueryData(queryKey, value); return { previous };
+  },
+  onError: (_, __, context) => { if (context) client.setQueryData(queryKey, context.previous ?? initial); },
   onSuccess: value => client.setQueryData(queryKey, value) });
   return { ...storage, load, save, value: load.data ?? initial };
 }

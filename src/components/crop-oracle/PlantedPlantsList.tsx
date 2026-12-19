@@ -29,7 +29,6 @@ export default function PlantedPlantsList({ plan, plants, journal, drafts, onDra
       const next = { ...drafts }; delete next[active.key]; onDraftsChange(next); setMessage('Spot saved. It will be here when you come back.');
     } catch (err) { setError(err instanceof Error ? err.message : 'Spot not saved. Please try again.'); }
   };
-  if (!journal.owner) return <p>Sign in to keep your planted list, photos, and notes.</p>;
   if (!plan || !spots.length) return <div className="space-y-3"><p>Mark the spots you want to plant, then tap Save bed settings. Your planted list will appear here.</p><button className="scene-button" onClick={onMarkSpots}>Mark plant spots</button></div>;
   return <section aria-label="Planted plants list" className="space-y-4 text-base">
     <p>Tick a spot only after you have planted it. Add a photo or a few words, then tap Save spot.</p>

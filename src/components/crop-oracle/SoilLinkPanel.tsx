@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Beaker, Leaf } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -32,28 +32,8 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName, bedWidth
     },
   });
 
-  const soilRecipe = useMemo(() => {
-    if (!amendments) return [];
-    return amendments.map(a => {
-      const hasAffinity = a.frequency_affinity?.includes(frequencyHz);
-      const baseQty = parseFloat(a.quantity_per_60ft) || 0;
-      // 2x boost when frequency matches
-      const qty = baseQty;
-      let scaledQty = qty;
-      if (environment === 'pot') {
-        // Scale down to ~1 gallon container equivalent
-        scaledQty = qty * 0.02;
-      }
-      return {
-        ...a,
-        displayQty: scaledQty,
-        boosted: hasAffinity,
-      };
-    });
-  }, [amendments, frequencyHz, environment]);
-
+  const soilRecipe = amendments ?? [];
   const isPot = environment === 'pot';
-  const unit = isPot ? 'tbsp' : 'qt';
 
   return (
     <div
@@ -93,7 +73,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName, bedWidth
               {/* Tab Switcher */}
               <div className="flex gap-1 pt-2 mb-3">
                 {[
-                  { id: 'master-mix' as const, label: 'Soil mix amounts', icon: <Beaker className="w-3 h-3" /> },
+                  { id: 'master-mix' as const, label: 'Soil ingredients', icon: <Beaker className="w-3 h-3" /> },
                   { id: 'jadam' as const, label: 'JADAM mixtures (grown-ups)', icon: <Leaf className="w-3 h-3" /> },
                 ].map(t => (
                   <button
@@ -122,13 +102,10 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName, bedWidth
                       key={a.id}
                       className="flex items-center gap-2 py-1.5 px-2 rounded-lg"
                       style={{
-                        background: a.boosted ? `${zoneColor}08` : 'transparent',
-                        border: a.boosted ? `1px solid ${zoneColor}15` : '1px solid transparent',
+                        background: 'transparent',
+                        border: '1px solid transparent',
                       }}
                     >
-                      {a.boosted && (
-                        <span className="text-sm">⚡</span>
-                      )}
                       <span
                         className="text-sm font-body flex-1"
                         style={{ color: 'hsl(var(--foreground))' }}
@@ -137,7 +114,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName, bedWidth
                       </span>
                       <span
                         className="text-sm font-body font-bold"
-                        style={{ color: a.boosted ? zoneColor : 'hsl(var(--muted-foreground))' }}
+                        style={{ color: 'hsl(var(--muted-foreground))' }}
                       >
                         Check soil test and product label
                       </span>

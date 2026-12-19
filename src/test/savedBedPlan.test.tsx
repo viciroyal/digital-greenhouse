@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readSavedBedPlan, bedFromSaved, type SavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
 import { estimateBed } from '@/components/crop-oracle/bedEstimate';
 import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
+import { deviceWrite } from '@/lib/deviceGarden';
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn(), token: vi.fn(), session: vi.fn(), clerkId: null as string | null }));
 vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: mocks.clerkId, getToken: mocks.token, isLoaded: true }) }));
@@ -52,6 +53,19 @@ describe('Saved bed settings', () => {
     expect(options.body).toEqual({ action: 'save', plan });
     expect(options.headers.Authorization).toBe('Bearer test-only-token');
     await waitFor(() => expect(result.current.load.data?.plan).toEqual(plan));
+  });
+  it('waits for account identity before loading, without restoring the separate device garden', async () => {
+    await deviceWrite('bed-plan', { plan, savedAt: 'device' });
+    let finishSession: (value: unknown) => void;
+    mocks.session.mockReturnValue(new Promise(resolve => { finishSession = resolve; }));
+    mocks.invoke.mockResolvedValue({ data: { plan: null, savedAt: null }, error: null });
+    const { result } = renderHook(() => useSavedBedPlan(null), { wrapper });
+    expect(result.current.isLoaded).toBe(false);
+    expect(result.current.load.data).toBeUndefined();
+    await act(async () => finishSession({ data: { session: { user: { id: 'family-account' }, access_token: 'test-only-token' } } }));
+    await waitFor(() => expect(result.current.load.isSuccess).toBe(true));
+    expect(result.current.owner).toBe('cloud:family-account');
+    expect(result.current.load.data?.plan).toBeNull();
   });
   it('reports failed saving and does not replace the previously saved snapshot', async () => {
     mocks.session.mockResolvedValue({ data: { session: { user: { id: 'test-cloud-user' }, access_token: 'test-only-token' } } });

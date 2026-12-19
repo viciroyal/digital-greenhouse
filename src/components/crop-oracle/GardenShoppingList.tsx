@@ -32,7 +32,7 @@ export default function GardenShoppingList({ tool, estimate }: { tool: keyof typ
   const ready = list.value.quantity === quantityKey ? list.value.ready : list.value.ready.filter(id => id !== 'seeds');
   const setReady = (update: (current: string[]) => string[]) => list.save.mutate({ quantity: quantityKey, ready: update(ready) });
 
-  if (list.load.isLoading) return <p role="status">Loading shopping list…</p>;
+  if (list.load.isPending) return <p role="status">Loading shopping list…</p>;
   return (
     <section aria-label={title} className="my-5 rounded-2xl border border-border bg-background p-4 sm:p-5 text-foreground">
       <h4 className="text-xl font-bubble">{title}</h4>

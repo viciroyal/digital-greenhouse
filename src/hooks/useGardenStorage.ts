@@ -8,9 +8,10 @@ import { DEVICE_OWNER, deviceRead, deviceWrite } from '@/lib/deviceGarden';
 export function useGardenStorage(cloudUserId: string | null = null) {
   const { userId, getToken, isLoaded } = useAuth();
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSessionId(data.session?.user?.id ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_, session) => setSessionId(session?.user?.id ?? null));
+    supabase.auth.getSession().then(({ data }) => { setSessionId(data.session?.user?.id ?? null); setSessionReady(true); });
+    const { data } = supabase.auth.onAuthStateChange((_, session) => { setSessionId(session?.user?.id ?? null); setSessionReady(true); });
     return () => data.subscription.unsubscribe();
   }, []);
   const cloudOwnerId = cloudUserId ?? sessionId;
@@ -24,7 +25,7 @@ export function useGardenStorage(cloudUserId: string | null = null) {
     if (error || data?.error) throw new Error(data?.error || 'Not saved or loaded. Check your connection and try again.');
     return data;
   };
-  return { owner, isLoaded: isLoaded || !userId, device: owner === DEVICE_OWNER, call,
+  return { owner, isLoaded: isLoaded && sessionReady, device: owner === DEVICE_OWNER, call,
     saveFile: async (file: Blob): Promise<string> => {
       if (!['image/jpeg','image/png','image/gif','image/webp','application/pdf'].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error('Choose an image or PDF under 10 MB.');
       if (owner === DEVICE_OWNER) { const path = `journal-file:${crypto.randomUUID()}`; await deviceWrite(path, file); return path; }

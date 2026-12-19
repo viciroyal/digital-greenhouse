@@ -52,7 +52,7 @@ const defaultEntries: LogEntry[] = [
     moon_phase: 'Full Moon',
     somatic_state: 'fluid',
     science_value: 72,
-    reflection: 'Applied rock dust today. The water settled slowly into the soil — no runoff. The magnetism is improving.',
+    reflection: 'Example: I watched how water soaked into the soil. This observation does not prove rock dust changed soil magnetism.',
   },
   {
     id: '3',
@@ -61,7 +61,7 @@ const defaultEntries: LogEntry[] = [
     moon_phase: 'Waxing Crescent',
     somatic_state: 'deep',
     science_value: 3,
-    reflection: 'First Agnihotra ceremony at sunrise. The smoke rose straight and true. The metabolic fire feels clean.',
+    reflection: 'Example: I read about Agnihotra, a Vedic religious fire tradition. I did not light a fire or handle ash.',
   },
   {
     id: '4',
@@ -70,7 +70,7 @@ const defaultEntries: LogEntry[] = [
     moon_phase: 'New Moon',
     somatic_state: 'sweet',
     science_value: 14.2,
-    reflection: 'The kale leaf had an unexpectedly sweet finish. Refractometer confirmed 14 Brix — above the pest resistance threshold.',
+    reflection: 'Example: A grown-up measured 14 Brix. That reading estimates dissolved solids; it cannot promise pest resistance.',
   },
 ];
 
@@ -98,11 +98,11 @@ const saveEntries = (entries: LogEntry[]) => {
 
 // Zone metadata
 const zoneMap: Record<ZoneKey, { label: string; sublabel: string; icon: typeof Mountain; color: string; scienceLabel: string; scienceUnit: string }> = {
-  root: { label: 'ROOT', sublabel: 'Muscogee', icon: Mountain, color: 'hsl(0 70% 45%)', scienceLabel: 'Compaction', scienceUnit: '/10' },
-  flow: { label: 'FLOW', sublabel: 'Olmec', icon: Droplet, color: 'hsl(30 50% 40%)', scienceLabel: 'Moisture', scienceUnit: '%' },
-  fire: { label: 'FIRE', sublabel: 'Vedic', icon: Flame, color: 'hsl(15 100% 50%)', scienceLabel: 'Clarity', scienceUnit: '/10' },
-  gold: { label: 'GOLD', sublabel: 'Kemit', icon: Crown, color: 'hsl(51 100% 50%)', scienceLabel: 'Brix', scienceUnit: '°' },
-  seed: { label: 'SEED', sublabel: 'Maroon', icon: Sparkles, color: 'hsl(280 60% 65%)', scienceLabel: 'Viability', scienceUnit: '%' },
+  root: { label: 'ROOT', sublabel: 'Soil observation', icon: Mountain, color: 'hsl(0 70% 45%)', scienceLabel: 'Compaction', scienceUnit: '/10' },
+  flow: { label: 'FLOW', sublabel: 'Water observation', icon: Droplet, color: 'hsl(30 50% 40%)', scienceLabel: 'Moisture', scienceUnit: '%' },
+  fire: { label: 'FIRE', sublabel: 'Personal reflection', icon: Flame, color: 'hsl(15 100% 50%)', scienceLabel: 'Clarity', scienceUnit: '/10' },
+  gold: { label: 'GOLD', sublabel: 'Modern measurement', icon: Crown, color: 'hsl(51 100% 50%)', scienceLabel: 'Brix', scienceUnit: '°' },
+  seed: { label: 'SEED', sublabel: 'Seed observation', icon: Sparkles, color: 'hsl(280 60% 65%)', scienceLabel: 'Viability', scienceUnit: '%' },
 };
 
 // Somatic state labels
@@ -248,8 +248,8 @@ ${content}
 APPENDIX: ZONE SUMMARY
 ═══════════════════════════════════════════════════════════════
 
-ROOT (Muscogee):    ${zoneCounts.root || 0} observations
-FLOW (Olmec):       ${zoneCounts.flow || 0} observations
+ROOT (soil observation):    ${zoneCounts.root || 0} observations
+FLOW (water observation):       ${zoneCounts.flow || 0} observations
 FIRE (Vedic):       ${zoneCounts.fire || 0} observations
 GOLD (Kemit):       ${zoneCounts.gold || 0} observations
 SEED (Maroon):      ${zoneCounts.seed || 0} observations

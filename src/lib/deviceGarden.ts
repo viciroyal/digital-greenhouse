@@ -36,6 +36,18 @@ export async function deviceWriteMany(entries: [string, unknown][], remove: stri
   });
 }
 export const deviceWrite = (key: string, value: unknown) => deviceWriteMany([[key, value]]);
+/** Serialize changes to one record so simultaneous spot saves cannot overwrite each other. */
+export async function deviceUpdate<T>(key: string, update: (value: T | null) => T): Promise<void> {
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    const request = store.get(key);
+    request.onsuccess = () => { try { store.put(update(request.result ?? null), key); } catch { tx.abort(); } };
+    tx.oncomplete = () => { db.close(); window.dispatchEvent(new Event('device-garden-changed')); resolve(); };
+    tx.onabort = tx.onerror = () => { db.close(); reject(new Error(STORAGE_ERROR)); };
+  });
+}
 export async function deviceEntries(): Promise<[string, unknown][]> {
   const db = await open();
   return new Promise((resolve, reject) => {

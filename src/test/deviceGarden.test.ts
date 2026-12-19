@@ -53,6 +53,13 @@ describe('Device garden persistence', () => {
     expect(() => validatePlantPhoto(new Blob(['text'], { type: 'text/html' }))).toThrow('JPG');
     expect(() => validatePlantPhoto(new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' }))).toThrow('under 5 MB');
   });
+  it('keeps both spots when separate planting jobs save at the same time', async () => {
+    const twoSpots = { ...plan, marks: { [id]: [[1, 1], [1, 2]] } } as SavedBedPlan;
+    await deviceWrite('bed-plan', { plan: twoSpots });
+    const spots = allSavedSpots(twoSpots as PlacesPlan);
+    await Promise.all(spots.map((spot, i) => devicePlantedSave(spot.key, { planted: true, notes: `Plant ${i + 1}`, photoPath: null })));
+    expect((await devicePlantedLoad()).map(r => r.notes).sort()).toEqual(['Plant 1', 'Plant 2']);
+  });
   it('retains the device garden if an explicitly requested transfer fails', async () => {
     await deviceWrite('bed-plan', { plan });
     const target = { savePlan: vi.fn().mockRejectedValue(new Error('Account is offline')), saveSpot: vi.fn(), saveFile: vi.fn(), write: vi.fn() };

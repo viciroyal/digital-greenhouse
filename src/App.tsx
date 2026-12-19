@@ -1,6 +1,6 @@
 import PageLoading from '@/components/layout/PageLoading';
 import { lazy, Suspense } from "react";
-import { ClerkProvider, useAuth } from "@clerk/clerk-react";
+import { ClerkProvider } from "@clerk/clerk-react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -51,18 +51,6 @@ const TenByTen = lazy(() => import("./pages/TenByTen"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
-
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isLoaded, isSignedIn } = useAuth();
-
-  if (!isLoaded) return <PageLoading />;
-
-  if (!isSignedIn) {
-    return <Navigate to="/auth" replace />;
-  }
-
-  return <>{children}</>;
-};
 
 const AppRoutes = () => (
   <Routes>

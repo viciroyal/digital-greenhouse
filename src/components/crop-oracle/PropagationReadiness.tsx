@@ -129,7 +129,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
   const record = useGardenToolRecord<string[]>('readiness', []);
   const checkedItems = new Set(record.value);
   const [expandedTip, setExpandedTip] = useState<string | null>(null);
-  const loaded = !record.load.isLoading;
+  const loaded = record.load.isSuccess;
   const syncing = record.save.isPending;
   const userId = record.owner;
   const setCheckedItems = (update: Set<string> | ((prev: Set<string>) => Set<string>)) => {
@@ -212,7 +212,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
             <div key={item.id}>
               <div className="flex items-center gap-2">
               <button
-                disabled={record.load.isLoading || record.load.isError || record.save.isPending}
+                disabled={!record.load.isSuccess || record.save.isPending}
                 onClick={() => toggle(item.id)}
                 aria-pressed={checked}
                 className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all"

@@ -42,7 +42,7 @@ const SavedSoilConfigs = ({
   const [isOpen, setIsOpen] = useState(false);
   const [saveName, setSaveName] = useState('');
   const [showNameInput, setShowNameInput] = useState(false);
-  const isSaving = store.save.isPending || store.load.isLoading;
+  const isSaving = store.save.isPending || !store.load.isSuccess;
   const handleSave = async () => {
     if (!saveName.trim()) { toast.error('Give these soil settings a name'); return; }
     try {

@@ -35,7 +35,7 @@ export interface NextAction { step: JourneyStepId; text: string; button: string;
 export function nextGardenAction(s: JourneyState): NextAction {
   if (!s.bedSized) return { step: 'plan', text: 'Choose your bed size.', button: 'Choose bed size', action: 'bed' };
   if (!s.saved) return { step: 'plan', text: 'Save your bed settings.', button: 'Save bed settings', action: 'save' };
-  // Job ticks are not saved, so a garden with planted spots counts as ready.
+  // A garden already being planted does not force the family back to preparation.
   if (s.jobsDone < s.jobsTotal && s.planted < 1) return { step: 'ready', text: 'Do your before-planting jobs.', button: 'Open my jobs', action: 'jobs' };
   if (s.marked < 1) return { step: 'plant', text: 'Mark where your plants go.', button: 'Mark plant spots', action: 'details' };
   if (s.planted < s.marked) return { step: 'plant', text: 'Tick the spots you have planted.', button: 'Open planted plants', action: 'planted' };

@@ -77,6 +77,12 @@ const TestingSuiteDocs = () => {
           Technical reference • Vitest • 100+ automated tests • v4.0
         </p>
 
+        <Section title="Family garden checks">
+          <p>Garden settings and learning are open without signing in. Device checks cover saved bed size, marked spots, planted ticks, notes, photos, shopping lists, and lesson files returning after reload.</p>
+          <p>Public pages and main garden-tool actions were checked on phone, tablet, and desktop sizes. There are 271 passing regression tests, including failed saves, separate account/device data, and planting quantities.</p>
+          <p>Farming-method introductions link to sources and distinguish cultural traditions from scientific evidence. The guest learning helper was checked with a JADAM origin question.</p>
+          <p>A real account transfer and second-device reload still need a disposable authorized account, so testing does not replace a family’s existing garden. The usual Clerk sign-in and owner-only maintenance actions have not been checked.</p>
+        </Section>
         <Section title="OVERVIEW">
           <p>The PharmBoi testing suite uses <strong>Vitest</strong> with TypeScript to validate core engine logic across four primary domains. Tests run via <code>bun run test</code> and execute in under 2 seconds.</p>
           <Code>{`# Run all tests

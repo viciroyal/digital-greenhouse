@@ -19,12 +19,13 @@ export function useGardenNext() {
   const journal = usePlantedSpots(userId, JSON.stringify(plan), !!plan);
   const jobs = useGardenToolRecord<string[]>(`before:${plan?.firstPlace?.id ?? 'main'}`, [], userId);
   return useMemo(() => {
-    if (!saved.owner || !plan) return { hasGarden: false, loading: !!saved.owner && saved.load.isLoading, next: null, stepNumber: 0, stepLabel: '' };
+    const error = saved.load.error?.message || journal.load.error?.message || jobs.load.error?.message;
+    if (!saved.owner || !plan) return { hasGarden: false, error, loading: !saved.isLoaded || saved.load.isLoading, next: null, stepNumber: 0, stepLabel: '' };
     const spots = allSavedSpots(plan as PlacesPlan);
     const records = journal.load.data ?? [];
     const next = nextGardenAction({ bedSized: Number(plan.bed.width) > 0 && Number(plan.bed.length) > 0, signedIn: true, saved: true,
       jobsDone: jobs.value.length, jobsTotal: 5, marked: spots.length, planted: spots.filter(spot => records.some(r => r.spot_key === spot.key && r.planted)).length });
     const index = JOURNEY_STEPS.findIndex(step => step.id === next.step);
-    return { hasGarden: true, loading: journal.load.isLoading, next, stepNumber: index + 1, stepLabel: JOURNEY_STEPS[index].label };
-  }, [jobs.value, saved.owner, saved.load.isLoading, plan, journal.load.data, journal.load.isLoading]);
+    return { hasGarden: true, error, loading: !saved.isLoaded || journal.load.isLoading || jobs.load.isLoading, next, stepNumber: index + 1, stepLabel: JOURNEY_STEPS[index].label };
+  }, [jobs.value, jobs.load.error, jobs.load.isLoading, saved.owner, saved.isLoaded, saved.load.error, saved.load.isLoading, plan, journal.load.data, journal.load.error, journal.load.isLoading]);
 }

@@ -22,9 +22,14 @@ Deno.serve(async req => {
     const parsed = schema.safeParse(input);
     if (!parsed.success || parsed.data.messages.at(-1)?.role !== 'user') return json({ message: 'Send a short gardening question.' }, 400);
     // Public educational questions only: no account reads, writes, or privileged tools.
-    const stream = await streamChatCompletion({ model: 'google/gemini-3.8-flash', messages: [{ role: 'system', content: prompt }, ...parsed.data.messages], max_tokens: 500, temperature: 0.4 });
+    const stream = await streamChatCompletion({ model: 'google/gemini-3.8-flash', messages: [{ role: 'system', content: prompt }, ...parsed.data.messages], max_tokens: 500, reasoning_effort: 'none', temperature: 0.4 });
     let message = '';
-    for await (const event of stream) for (const choice of event.choices ?? []) message += choice.delta?.content ?? '';
+    let incomplete = false;
+    for await (const event of stream) for (const choice of event.choices ?? []) {
+      message += choice.delta?.content ?? '';
+      if (choice.finish_reason === 'length') incomplete = true;
+    }
+    if (incomplete) message += '\nMy answer stopped early. Ask a shorter question or check with a grown-up.';
     return json({ message: message || 'I could not answer that question. Ask a grown-up to help check it.' });
   } catch (error) {
     if (error instanceof GatewayError) console.error('Garden advisor failed', { code: error.code, ids: error.ids });

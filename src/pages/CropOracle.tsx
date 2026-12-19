@@ -1286,10 +1286,9 @@ const CropOracle = () => {
     } catch (error) { setBedSaveError(error instanceof Error ? error.message : 'Your bed settings were not saved. Please try again.'); }
   };
   const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate,
-    persistence: { message: bedSaveError || (savedBed.load.isError ? 'Saved bed settings could not be loaded. Check your connection before saving.' : !savedBed.owner ? 'Sign in to keep your bed size and spacing after reload.' : bedSavedSignature === bedSignature ? savedBed.device ? 'Saved on this device. Your bed returns after reload.' : 'Bed settings saved in your account. They will return after reload.' : 'You have changes to save.'),
-      onSave: savedBed.owner ? saveBedSettings : undefined, busy: savedBed.save.isPending || savedBed.load.isLoading,
-      canSave: !!bedSnapshot && (bedEstimate.validSize || fixedPlants) && !savedBed.load.isError,
-      onSignIn: !savedBed.owner ? () => navigate('/auth') : undefined } };
+    persistence: { message: bedSaveError || (savedBed.load.isError ? 'Saved bed settings could not be loaded. Check your connection before saving.' : bedSavedSignature === bedSignature ? savedBed.device ? 'Saved on this device. Your bed returns after reload.' : 'Bed settings saved in your account. They will return after reload.' : 'You have changes to save.'),
+      onSave: saveBedSettings, busy: !savedBed.isLoaded || savedBed.save.isPending || savedBed.load.isLoading,
+      canSave: !!bedSnapshot && (bedEstimate.validSize || fixedPlants) && !savedBed.load.isError } };
 
   const savedPlanForDiagram = savedBed.load.data?.plan;
   const plantedJournal = usePlantedSpots(userId, JSON.stringify(savedPlanForDiagram), step === 3 && !!savedPlanForDiagram);
@@ -2193,15 +2192,15 @@ const CropOracle = () => {
                   helpers={current.tools.filter(tool => tool !== 'hole' || environment === 'food-forest').map(tool => ({ label: GARDEN_TOOL_LESSONS[tool].title, onClick: () => { setActiveToolPanel(tool); setSceneTask('tools'); } }))}
                   onAllTools={() => { setActiveToolPanel(null); setSceneTask('tools'); }} />; })()}
                 <div className="scene-save-area">
-                  <p role="status" className="text-sm">{bedSavedSignature === bedSignature && savedBed.owner ? (savedBed.device ? 'Saved on this device.' : 'Bed settings saved in your account.') : !savedBed.owner ? 'Sign in to save your bed.' : bedSaveError || 'Changes to save.'}</p>
-                  {bedProps.persistence.onSave ? <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button> : <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}
+                  <p role="status" className="text-sm">{bedSavedSignature === bedSignature && savedBed.owner ? (savedBed.device ? 'Saved on this device.' : 'Bed settings saved in your account.') : bedSaveError || 'Changes to save.'}</p>
+                  {<button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}
                 </div>
               </div>
               <TaskDialog open={!!sceneTask} printing={printing}
                 title={sceneTask === 'tools' && activeToolPanel ? GARDEN_TOOL_LESSONS[activeToolPanel].title : ({plants:'My plants',bed:'My garden bed size',jobs:'Before I plant',tools:'All garden tools',more:'More garden choices',details:'Mark plant spots',layout:'My garden layout',planted:'Planted plants',places:'Sort my plants'}[sceneTask || ''] || 'My garden')}
                 onClose={() => { setSceneTask(null); setActiveToolPanel(null); }}
                 onBack={sceneTask === 'tools' && activeToolPanel ? () => setActiveToolPanel(null) : sceneTask === 'bed' && activeToolPanel === 'propagation' ? () => setSceneTask('tools') : sceneTask === 'more' ? () => setSceneTask('tools') : undefined}
-                footer={sceneTask === 'planted' ? <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">Save spot keeps planting, photos, and notes. Save bed settings only keeps your plan.</p>{journeyNextButton}</div> : <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">{bedProps.persistence.message}</p>{journeyNextButton}{!bedProps.persistence.onSave && <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}{bedProps.persistence.onSave && <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}</div>}>
+                footer={sceneTask === 'planted' ? <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">Save spot keeps planting, photos, and notes. Save bed settings only keeps your plan.</p>{journeyNextButton}</div> : <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">{bedProps.persistence.message}</p>{journeyNextButton}{bedProps.persistence.onSave && <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}</div>}>
               <div hidden={!printing && sceneTask !== 'plants'} className="garden-plan-controls scene-plants-content">
                 <p className="text-base mb-3">Choose a plant to look at or change.</p>
                 <div className="flex flex-wrap gap-2 mb-4">{(proMode ? chordCard : chordCard.slice(0,3)).map((slot,index) => <button key={slot.key} className="scene-button" aria-pressed={selectedPlantSlot === index} onClick={() => { setSelectedPlantSlot(index); setSwapSlotIndex(null); }}>{slot.crop?.common_name || slot.crop?.name || `Plant ${index+1}`}</button>)}</div>
@@ -3714,7 +3713,6 @@ const CropOracle = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
               >
-                {recipeRecord.owner ? (
                   <motion.button
                     onClick={handleSaveRecipe}
                     disabled={isSaving || isSaved}
@@ -3744,20 +3742,6 @@ const CropOracle = () => {
                     )}
                     {isSaving ? 'SAVING...' : isSaved ? 'Garden plan saved' : 'Save my garden plan'}
                   </motion.button>
-                ) : (
-                  <button
-                    onClick={() => navigate('/auth')}
-                    className="w-full py-4 rounded-xl font-body text-sm tracking-wider flex items-center justify-center gap-2"
-                    style={{
-                      background: 'hsl(var(--card))',
-                      border: '2px solid hsl(var(--border))',
-                      color: 'hsl(var(--muted-foreground))',
-                    }}
-                  >
-                    <LogIn className="w-4 h-4" />
-                    Sign in to save my plan
-                  </button>
-                )}
               </motion.div>
 
               </div>

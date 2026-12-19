@@ -75,8 +75,8 @@ const UserGuide = () => {
         <p className="page-note mb-3 no-print">Choose your space, your plants and your bed size.</p>
         <div className="scene-topic-grid">
         <Section title="What Is This App?" emoji="🤔">
-          <p>PharmBoi is a <strong>garden planning tool</strong> that helps you figure out what to plant, where to plant it, and how to take care of your soil. Think of it like a recipe book — but for growing food!</p>
-          <p>The app uses <strong>music ideas</strong> (like keys on a piano) to organize plants into groups called <strong>"Zones."</strong> Each zone has a color and a purpose, just like notes in a song work together.</p>
+          <p>PharmBoi helps children and families <strong>learn to grow food and care for living soil</strong>. Pick your plants, plan their spaces, plant with a grown-up, and care for your garden. Explore regenerative agriculture and the cultures that teach us different ways to grow.</p>
+          <p>The app also uses <strong>music ideas</strong> and colors to organize plants. These are learning groups, not proof that a sound changes how a plant grows. Your growing zone, sunlight, plant spacing, and seed packet help you make real planting choices.</p>
           <p>The registry contains <strong>2,188 crops</strong> across 7 Solfeggio frequency zones — from tomatoes and herbs to fruit trees and medicinal mushrooms. Every crop includes scientific names, growth habits, container sizing, root depth, hardiness zone data, and many have <strong>curated descriptions</strong> that appear when you hover over crop names.</p>
         </Section>
 

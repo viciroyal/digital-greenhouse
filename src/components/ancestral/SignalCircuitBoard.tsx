@@ -375,8 +375,7 @@ const SignalCircuitBoard = ({ color, onSwitchComplete }: SignalCircuitBoardProps
             color: 'hsl(40 30% 60%)',
           }}
         >
-          Shango does not just strike; he <span style={{ color }}>conducts</span>. 
-          You must clear the path (Fire/Flow) before you call the lightning (Dogon).
+          This is an app-created learning picture, not a traditional farming protocol. Observe real water and soil; do not use fire, copper rods, or electricity.
         </p>
       </div>
       
