@@ -1,4 +1,6 @@
 # Current work
+- [x] Show a saved-bed diagram with matching equal-strip planting spots, simple placement directions, and zoom controls.
+- [x] Test saved diagram geometry (209 tests passed) and phone/desktop save, reload, failed-save, and zoom behavior using simulated storage responses to leave the owner’s saved settings unchanged.
 - [x] Save private bed settings and current plan in Lovable Cloud; restore both calculator views after reload.
 - [x] Verify Cloud-session ownership, missing/forged token rejection, saving errors, and phone/desktop reload counts; update Help and run 205 garden checks.
 - [ ] Verify bed saving with the existing Clerk sign-in (waits on the owner signing in; the test browser has a Cloud session, not a Clerk session).

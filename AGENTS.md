@@ -5,3 +5,4 @@
 - Which pages show the floating extras (music player, growth seed, discovery hints, logos) is decided only in `src/lib/floatingExtras.ts`; `SeedGrowthIndicator` stays mounted everywhere so discoveries keep counting. Why: planning pages must stay free of floating items without losing progress tracking.
 - Shared text sizes and spacing use the `page-*` and `section-title` classes in `src/index.css`. Why: one text scale across pages.
 - Current bed-plan snapshots are private Lovable Cloud rows accessed only by the `garden-bed-settings` function, which verifies the existing Clerk or Cloud session and derives ownership itself. Why: the app has both identity systems and must never trust a client-supplied owner.
+- Saved bed diagrams derive inch-based SVG geometry from the same equal-strip estimate as the calculator and use react-zoom-pan-pinch for spatial controls. Why: planting counts remain consistent and touch/trackpad gestures stay reliable.

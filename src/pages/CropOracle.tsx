@@ -7,6 +7,7 @@ import BeforePlantingChecklist from '@/components/crop-oracle/BeforePlantingChec
 import { emptyBed, estimateBed, reconcileBed } from '@/components/crop-oracle/bedEstimate';
 import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
 import { bedFromSaved, readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
+import GardenBedDiagram from '@/components/crop-oracle/GardenBedDiagram';
 import PageHeader from '@/components/layout/PageHeader';
 import { PLAN_SECTIONS, jumpTo } from '@/components/crop-oracle/planSections';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
@@ -3566,6 +3567,15 @@ const CropOracle = () => {
               </motion.div>
 
               <section id="plan-before" className="page-section">
+                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram
+                  settings={bedFromSaved(savedBed.load.data.plan)}
+                  plants={[...new Set((savedBed.load.data.plan.proMode ? savedBed.load.data.plan.slots : savedBed.load.data.plan.slots.slice(0, 3)).filter(Boolean))].flatMap(id => {
+                    const crop = allCrops?.find(c => c.id === id);
+                    return crop ? [crop] : [];
+                  })}
+                  changed={bedSavedSignature !== bedSignature}
+                  missingPlants={savedBed.load.data.plan.slots.some(id => id && !allCrops?.some(c => c.id === id))}
+                /> : <p className="page-note">Want to see where each plant goes? Choose your bed size below, then sign in and tap Save bed settings.</p>}
                 <BeforePlantingChecklist bed={bedProps} />
               </section>
 
