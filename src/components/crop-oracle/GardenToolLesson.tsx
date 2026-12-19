@@ -5,7 +5,7 @@ export const GARDEN_TOOL_LESSONS = {
   calendar: { title: 'When to plant', hint: 'See when to start each plant.', steps: ['Find your plant below.', 'Look at its planting months.', 'Ask a grown-up to check the weather before planting.'], adult: false },
   propagation: { title: 'Start my seeds', hint: 'Take the first steps to grow a plant.', steps: ['Choose your seeds with a grown-up. Read the seed packet together.', 'Fill a small pot or seed tray with seed-starting mix.', 'Follow the packet for seed depth, water and light. Label your plant!'], adult: true },
   pairing: { title: 'Choose plant neighbors', hint: 'Explore plants that can grow together.', steps: ['Tap an empty plant space.', 'Search for a plant you like.', 'Ask a grown-up to check spacing and whether the plants grow well together.'], adult: false },
-  scent: { title: 'Plants that help with bugs', hint: 'Explore helper plants for your garden.', steps: ['Look at the helper plants below.', 'Choose one to learn about with a grown-up.', 'Helper plants may attract useful insects. They do not stop every bug.'], adult: false },
+  scent: { title: 'Plants that help with bugs', hint: 'Explore helper plants for your garden.', steps: ['Look at the plants.', 'Read how each one may help.', 'Pick one to learn about with a grown-up.'], adult: false },
   hole: { title: 'Plant a tree with a grown-up', hint: 'Plan a place for a tree.', steps: ['Choose a tree and a safe place with a grown-up.', 'Let the grown-up check underground pipes and wires before digging.', 'Ask them to check the tree label, dig and measure the hole.'], adult: true },
   suppliers: { title: 'Get supplies with a grown-up', hint: 'Find places to get seeds and supplies.', steps: ['Show your garden plan to a grown-up.', 'Make a list of what you need together.', 'Let the grown-up check prices and open shop links.'], adult: true },
   modal: { title: 'Music & garden learning', hint: 'Explore the music ideas behind the garden.', steps: ['Plants are grouped like notes in a song.', 'Explore the music names if you are curious.', 'You do not need music words to make your garden.'], adult: true },
@@ -23,7 +23,7 @@ export default function GardenToolLesson({ tool, onClose, children }: { tool: Ga
       <ol className="list-decimal pl-6 space-y-2 text-base leading-relaxed">
         {lesson.steps.map(step => <li key={step}>{step}</li>)}
       </ol>
-      <p className="my-4 rounded-xl bg-secondary p-3 text-sm leading-relaxed">Grown-up help needed for digging, soil additives, mixtures and purchases. Never taste an unknown plant or mushroom.</p>
+      <p className="my-4 rounded-xl bg-secondary p-3 text-sm leading-relaxed">{tool === 'scent' ? 'Ask a grown-up before touching or tasting a plant. Watch insects without touching them.' : 'Grown-up help needed for digging, soil additives, mixtures and purchases. Never taste an unknown plant or mushroom.'}</p>
       {lesson.adult ? (
         <details className="mt-4">
           <summary className="min-h-11 py-3 cursor-pointer font-semibold">{tool === 'modal' ? 'More details — music names' : 'For grown-ups — more details'}</summary>

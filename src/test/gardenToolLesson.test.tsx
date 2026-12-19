@@ -5,6 +5,11 @@ import GardenToolLesson from '@/components/crop-oracle/GardenToolLesson';
 afterEach(cleanup);
 
 describe('Practical garden tool lessons', () => {
+  it('gives the bug tool its own touching and tasting warning', () => {
+    render(<GardenToolLesson tool="scent" onClose={() => {}}><p>Helper plants</p></GardenToolLesson>);
+    expect(screen.getByText('Ask a grown-up before touching or tasting a plant. Watch insects without touching them.')).toBeInTheDocument();
+    expect(screen.queryByText(/soil additives, mixtures and purchases/)).not.toBeInTheDocument();
+  });
   it.each(['soil', 'propagation', 'hole', 'suppliers'] as const)('keeps %s technical instructions in closed grown-up details', tool => {
     render(<GardenToolLesson tool={tool} onClose={() => {}}><p>Technical instructions</p></GardenToolLesson>);
     const details = screen.getByText('Technical instructions').closest('details');
