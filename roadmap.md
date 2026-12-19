@@ -1,4 +1,7 @@
 # Current work
+- [x] Explain how bed spacing, planting spots, and seed-packet directions determine seed quantities.
+- [x] Give seed and tree tools visible child-friendly shopping checklists and practical child jobs.
+- [x] Check ticking, completion, reset, and phone/desktop layouts; run garden tests (181 passed).
 - [x] Add a five-job, child-friendly before-planting checklist to the garden plan.
 - [x] Check ticking, unticking, completion, and reset on phone and desktop; run garden tests.
 - [x] Rewrite Choose plant neighbors and When to plant with simple steps and practical cards.
