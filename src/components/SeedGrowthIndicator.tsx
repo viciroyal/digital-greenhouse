@@ -87,7 +87,7 @@ const SeedGrowthIndicator = () => {
 
   // Discoveries are tracked on every page; the seed itself only shows where
   // floating extras are allowed.
-  if (!showsFloatingExtras(location.pathname)) return null;
+  if (!showsFloatingExtras(location.pathname, location.search)) return null;
 
   return (
     <>

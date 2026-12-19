@@ -9,7 +9,9 @@ import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
 import { bedFromSaved, readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
 import GardenBedDiagram from '@/components/crop-oracle/GardenBedDiagram';
 import PageHeader from '@/components/layout/PageHeader';
-import { PLAN_SECTIONS, jumpTo } from '@/components/crop-oracle/planSections';
+import TaskDialog from '@/components/layout/TaskDialog';
+import { useSceneTask } from '@/components/layout/useSceneTask';
+import BedSizeCalculator from '@/components/crop-oracle/BedSizeCalculator';
 import GrowthHabitBadge from '@/components/crop-oracle/GrowthHabitBadge';
 import { harvestDuration, plainGrowthHabit } from '@/components/crop-oracle/gardenPlainWords';
 import TrapCropBadge from '@/components/crop-oracle/TrapCropBadge';
@@ -267,10 +269,23 @@ const getSunRequirement = (crop: { category?: string; growth_habit?: string | nu
 const CropOracle = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [sceneTask, setSceneTask] = useSceneTask(['plants', 'bed', 'jobs', 'tools', 'more', 'details']);
+  const [selectedPlantSlot, setSelectedPlantSlot] = useState(0);
+  const [beforeJobs, setBeforeJobs] = useState<string[]>([]);
+  const [printing, setPrinting] = useState(false);
+  const printPlan = () => setPrinting(true);
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener('afterprint', done);
+    const frame = requestAnimationFrame(() => window.print());
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('afterprint', done); };
+  }, [printing]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: allCrops, isLoading } = useMasterCrops();
   const [step, setStep] = useState(1);
+  useEffect(() => { if (step !== 3) { setBeforeJobs([]); if (sceneTask) setSceneTask(null); } }, [step]);
   const [environment, setEnvironment] = useState<string | null>(null);
   const [selectedZone, setSelectedZone] = useState<typeof ZONES[0] | null>(null);
   const [selectedZones, setSelectedZones] = useState<typeof ZONES>([]);
@@ -280,6 +295,13 @@ const CropOracle = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [seasonalOverride, setSeasonalOverride] = useState(false);
   const [swapSlotIndex, setSwapSlotIndex] = useState<number | null>(null);
+  useEffect(() => {
+    if (swapSlotIndex !== null) requestAnimationFrame(() => {
+      const input = document.querySelector<HTMLInputElement>('input[aria-label="Find a plant for your garden plan"]');
+      input?.focus();
+      const area = input?.closest('.task-dialog-body'); if (area) area.scrollTop = 0;
+    });
+  }, [swapSlotIndex]);
   const [manualOverrides, setManualOverrides] = useState<Record<number, MasterCrop>>({});
   const [preSwapCrops, setPreSwapCrops] = useState<Record<number, MasterCrop>>({});
   const [lockedSlots, setLockedSlots] = useState<Set<number>>(new Set());
@@ -1205,6 +1227,12 @@ const CropOracle = () => {
       canSave: !!bedSnapshot && bedEstimate.validSize && !savedBed.load.isError,
       onSignIn: !savedBed.owner ? () => navigate('/auth') : undefined } };
 
+  const savedPlanForDiagram = savedBed.load.data?.plan;
+  const savedDiagramPlants = useMemo(() => savedPlanForDiagram ? [...new Set((savedPlanForDiagram.proMode ? savedPlanForDiagram.slots : savedPlanForDiagram.slots.slice(0,3)).filter(Boolean))].flatMap(id => {
+    const crop = allCrops?.find(c => c.id === id); return crop ? [crop] : [];
+  }) : [], [savedPlanForDiagram, allCrops]);
+  const savedDiagramMissing = !!savedPlanForDiagram?.slots.some(id => id && !allCrops?.some(c => c.id === id));
+
   /* ─── Modal Signature: derive musical mode from filled intervals ─── */
   const modalSignature = useMemo(() => {
     if (!chordCard || chordCard.length === 0) return null;
@@ -1720,10 +1748,11 @@ const CropOracle = () => {
       style={{ background: 'linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 2%) 100%)' }}
     >
       <PageHeader
+        compact={step === 3}
         title={step === 3 ? 'My Garden Plan' : 'Garden Planner'}
         icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(45 80% 55%)' }} aria-hidden="true" />}
         onBack={() => {
-          if (activeToolPanel) { setActiveToolPanel(null); return; }
+          if (sceneTask) { setSceneTask(null); setActiveToolPanel(null); return; }
           if (step === 3) setStep(2);
           else if (step === 2) setStep(1);
           else navigate('/studio-intake');
@@ -1732,7 +1761,7 @@ const CropOracle = () => {
       {savedBed.owner && savedBed.load.isLoading && <p className="page-shell p-4 text-base" role="status">Loading your saved bed settings…</p>}
       {step !== 3 && savedBed.load.isError && <p className="page-shell p-4 text-base" role="alert">Saved bed settings could not be loaded. Check your connection and reload to try again.</p>}
 
-      <div className="page-shell pt-4 text-foreground">
+      <div className={`page-shell pt-4 text-foreground ${step === 3 ? 'hidden' : ''}`}>
         <p className="page-lede">Choose your plants. Learn what to do next. Grow with a grown-up.</p>
         <p className="page-step mt-3" style={{ color: 'hsl(45 80% 65%)' }}>Step {step} of 3</p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
@@ -1756,10 +1785,10 @@ const CropOracle = () => {
       {/* 2-Week Task Dashboard */}
       {step !== 3 && <TwoWeekDashboard />}
 
-      <div className="h-2" />
+      {step !== 3 && <div className="h-2" />}
 
       {/* Content Area */}
-      <div className="page-shell pb-16">
+      <div className={step === 3 ? "scene-shell" : "page-shell pb-16"}>
         <AnimatePresence mode="wait">
           {/* ═══ STEP 1: Environment ═══ */}
           {step === 1 && (
@@ -2007,20 +2036,39 @@ const CropOracle = () => {
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.3 }}
             >
-              <h2 className="text-center text-2xl md:text-3xl font-bubble mb-1" style={{ color: selectedZone.color }}>
-                {plainMode ? 'Your Garden Plan' : `Your ${selectedZones.length > 1 ? selectedZones.map(z => z.vibe).join(' + ') : selectedZone.vibe} Recipe`}
-              </h2>
-              {!plainMode && <p className="text-center text-sm font-mono mb-2" style={{ color: 'hsl(0 0% 45%)' }}>
-                Step 3 — {plainMode ? (proMode ? 'Your Full Garden Plan' : 'Your Garden Plan') : (proMode ? 'The 13th Chord' : 'The Triad')}
-              </p>}
-              {plainMode && <p className="text-center text-base mb-4">{selectedZones.map(z => z.plainVibe || z.vibe).join(' + ')}<br />Try different plants. Plants you keep will stay.</p>}
-              <nav aria-label="Jump to" className="flex flex-wrap items-center justify-center gap-2 mb-6 no-print">
-                <span className="page-note w-full text-center">Jump to:</span>
-                {PLAN_SECTIONS.map(([id, label]) => (
-                  <button key={id} className="page-jump" onClick={() => jumpTo(id, true)}>{label}</button>
-                ))}
-              </nav>
-              <div id="plan-plants" className="page-section" style={{ marginTop: 0 }} />
+              <div className="scene-workspace no-print" aria-label="Garden scene">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-xl sm:text-2xl font-bubble">Your Garden Plan</h2>
+                  <button className="scene-button" onClick={() => setSceneTask('details')}>Plant details</button>
+                </div>
+                <p className="text-sm text-muted-foreground">Tap a button to change your garden.</p>
+                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode="scene"
+                  settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants}
+                  changed={bedSavedSignature !== bedSignature} missingPlants={savedDiagramMissing}
+                /> : <div className="scene-empty">
+                  <Sprout className="h-14 w-14 text-primary" aria-hidden="true" />
+                  <h3 className="text-2xl font-bubble">Your garden starts here</h3>
+                  <p className="text-base max-w-sm">Choose your bed size to make your garden picture. Check the plants, then save your bed settings.</p>
+                  <button className="scene-button" onClick={() => setSceneTask('bed')}>Choose bed size</button>
+                </div>}
+                <nav className="scene-actions" aria-label="Garden actions">
+                  {([['plants','Plants'],['bed','Bed size'],['jobs','Jobs'],['tools','Tools'],['more','More']] as const).map(([key,label]) => <button key={key} className="scene-button" onClick={() => { setActiveToolPanel(null); setSceneTask(key); }}>{label}</button>)}
+                </nav>
+                <div className="scene-save-area">
+                  <p role="status" className="text-sm">{bedSavedSignature === bedSignature && savedBed.owner ? 'Bed settings saved.' : !savedBed.owner ? 'Sign in to save your bed.' : bedSaveError || 'Changes to save.'}</p>
+                  {bedProps.persistence.onSave ? <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button> : <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}
+                </div>
+              </div>
+              <TaskDialog open={!!sceneTask} printing={printing}
+                title={sceneTask === 'tools' && activeToolPanel ? GARDEN_TOOL_LESSONS[activeToolPanel].title : ({plants:'My plants',bed:'My garden bed size',jobs:'Before I plant',tools:'Garden tools',more:'More garden choices',details:'Plant details'}[sceneTask || ''] || 'My garden')}
+                onClose={() => { setSceneTask(null); setActiveToolPanel(null); }}
+                onBack={sceneTask === 'tools' && activeToolPanel ? () => setActiveToolPanel(null) : sceneTask === 'bed' && activeToolPanel === 'propagation' ? () => setSceneTask('tools') : undefined}
+                footer={<div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">{bedProps.persistence.message}</p>{!bedProps.persistence.onSave && <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}{bedProps.persistence.onSave && <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}</div>}>
+              <div hidden={!printing && sceneTask !== 'plants'} className="garden-plan-controls scene-plants-content">
+                <p className="text-base mb-3">Choose a plant to look at or change.</p>
+                <div className="flex flex-wrap gap-2 mb-4">{(proMode ? chordCard : chordCard.slice(0,3)).map((slot,index) => <button key={slot.key} className="scene-button" aria-pressed={selectedPlantSlot === index} onClick={() => { setSelectedPlantSlot(index); setSwapSlotIndex(null); }}>{slot.crop?.common_name || slot.crop?.name || `Plant ${index+1}`}</button>)}</div>
+                <button className="scene-button mb-4" onClick={() => { setProMode(!proMode); setSelectedPlantSlot(0); }}>{proMode ? 'Simple garden choices' : 'More garden choices'}</button>
+              <div hidden={!printing && swapSlotIndex !== null}>
               {/* ═══ Shuffle / Reroll Button ═══ */}
               <div className="flex justify-center gap-2 mb-2">
                 <div className="relative group">
@@ -2404,6 +2452,7 @@ const CropOracle = () => {
                 </AnimatePresence>
               </motion.div>}
 
+              <details className="mb-4 rounded-xl border border-border p-3" open={printing || undefined}><summary className="scene-button w-full justify-start">More plant ideas and season notes</summary>
               {/* ─── Seasonal Companions Panel ─── */}
               {starCrop && seasonalCompanions.length > 0 && (
                 <motion.div
@@ -2576,6 +2625,7 @@ const CropOracle = () => {
                 </motion.div>
               )}
 
+              </details>
               {/* Chord Card */}
               <div
                 className="rounded-2xl overflow-hidden"
@@ -2908,7 +2958,8 @@ const CropOracle = () => {
                     return (
                       <motion.div
                         key={slot.key}
-                        className="px-5 py-4 flex items-center gap-4 w-full text-left transition-all"
+                        data-scene-selected={selectedPlantSlot === i}
+                        className="scene-plan-plant px-5 py-4 flex items-center gap-4 w-full text-left transition-all"
                         style={{
                           background: outsideZone
                             ? 'hsl(0 40% 12% / 0.5)'
@@ -3390,6 +3441,8 @@ const CropOracle = () => {
                 </motion.div>
               )}
 
+              </div>
+              {swapSlotIndex !== null && <div className="mb-4"><p className="text-base mb-2">Find a new plant for {chordCard[swapSlotIndex]?.crop?.common_name || chordCard[swapSlotIndex]?.crop?.name || 'this space'}.</p><button className="scene-button" onClick={() => { setSwapSlotIndex(null); setSearchQuery(''); }}>Back to my plants</button></div>}
               {/* ═══ Unified Crop Search (below Star Picker) ═══ */}
               <motion.div
                 className="mt-4"
@@ -3513,6 +3566,9 @@ const CropOracle = () => {
                 )}
               </motion.div>
 
+              </div>
+              <div hidden={!printing && sceneTask !== 'more'}>
+              <p className="text-base mb-3">Save bed settings keeps your current bed picture. Save my garden plan adds a separate recipe to My saved garden plans.</p>
               {/* Save Recipe Button */}
               <motion.div
                 className="mt-6"
@@ -3566,21 +3622,15 @@ const CropOracle = () => {
                 )}
               </motion.div>
 
-              <section id="plan-before" className="page-section">
-                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram
-                  settings={bedFromSaved(savedBed.load.data.plan)}
-                  plants={[...new Set((savedBed.load.data.plan.proMode ? savedBed.load.data.plan.slots : savedBed.load.data.plan.slots.slice(0, 3)).filter(Boolean))].flatMap(id => {
-                    const crop = allCrops?.find(c => c.id === id);
-                    return crop ? [crop] : [];
-                  })}
-                  changed={bedSavedSignature !== bedSignature}
-                  missingPlants={savedBed.load.data.plan.slots.some(id => id && !allCrops?.some(c => c.id === id))}
-                /> : <p className="page-note">Want to see where each plant goes? Choose your bed size below, then sign in and tap Save bed settings.</p>}
-                <BeforePlantingChecklist bed={bedProps} />
-              </section>
+              </div>
+              <div hidden={!printing && sceneTask !== 'bed'}><BedSizeCalculator {...bedProps} persistence={{...bedProps.persistence, onSave: undefined, onSignIn: undefined}} /></div>
+              <div hidden={!printing && sceneTask !== 'jobs'}><BeforePlantingChecklist checked={beforeJobs} onCheckedChange={setBeforeJobs} /></div>
+              <div hidden={!printing && sceneTask !== 'details'}>
+                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
+              </div>
 
-              <section id="plan-tools" className="page-section" aria-label="Garden tools">
-              <h3 className="section-title mb-2">Garden tools</h3>
+              <section id="plan-tools" hidden={!printing && sceneTask !== 'tools'} className="mt-0" aria-label="Garden tools">
+              <h3 className="sr-only">Garden tools</h3>
               {!activeToolPanel && <p className="page-note mb-4">Choose a tool. Follow a few simple steps.</p>}
               {!activeToolPanel && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 {([
@@ -3594,7 +3644,7 @@ const CropOracle = () => {
                   { id: 'modal' as const, icon: '🎵' },
                 ]).map(tool => (
                   <button key={tool.id}
-                    onClick={() => { setActiveToolPanel(tool.id); jumpTo('plan-tools'); }}
+                    onClick={() => { setActiveToolPanel(tool.id); }}
                     className="min-h-20 p-4 flex gap-3 text-left rounded-xl border border-border bg-card text-foreground">
                     <span aria-hidden="true" className="text-2xl">{tool.icon}</span>
                     <span><span className="block text-base font-semibold">{GARDEN_TOOL_LESSONS[tool.id].title}</span>
@@ -3602,7 +3652,7 @@ const CropOracle = () => {
                   </button>
                 ))}
               </div>}
-              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} bed={bedProps} onClose={() => { setActiveToolPanel(null); jumpTo('plan-tools'); }}>
+              {activeToolPanel && <GardenToolLesson tool={activeToolPanel} bed={bedProps} onEditBed={() => setSceneTask('bed')} onClose={() => { setActiveToolPanel(null); }}>
               {/* ═══ Inline Tool Panels ═══ */}
               <AnimatePresence mode="wait">
                 {activeToolPanel === 'soil' && (
@@ -3733,20 +3783,20 @@ const CropOracle = () => {
               </GardenToolLesson>}
               </section>
 
-              <section id="plan-next" className="page-section" aria-label="What to do next">
+              <section id="plan-next" hidden={!printing && sceneTask !== 'more'} className="page-section" aria-label="What to do next">
                 <h3 className="section-title mb-2">What to do next</h3>
-                <div className="-mx-4">
+                <details className="rounded-xl border border-border p-3" open={printing || undefined}><summary className="scene-button w-full justify-start">Weather and my next jobs</summary>
                   {weatherBanner}
                   {weatherAlerts}
                   <TwoWeekDashboard />
-                </div>
+                </details>
               </section>
 
-              <section id="plan-grownups" className="page-section" aria-label="For grown-ups">
+              <section id="plan-grownups" hidden={!printing && sceneTask !== 'more'} className="page-section" aria-label="For grown-ups">
                 <h3 className="section-title mb-2">For grown-ups</h3>
                 <p className="page-note">Ask a grown-up to help with these.</p>
-                <div className="-mx-4">{zoneBlock}</div>
-                {musicSettings}
+                <details className="my-3 rounded-xl border border-border p-3" open={printing || undefined}><summary className="scene-button w-full justify-start">Growing zone</summary>{zoneBlock}</details>
+                <details className="my-3 rounded-xl border border-border p-3" open={printing || undefined}><summary className="scene-button w-full justify-start">Music settings</summary>{musicSettings}</details>
               <details className="mt-4 rounded-xl border border-border p-4 text-foreground"><summary className="min-h-11 py-2 font-semibold cursor-pointer">For grown-ups — print my plan</summary>
               {/* Print Button */}
               <motion.div
@@ -3756,7 +3806,7 @@ const CropOracle = () => {
                 transition={{ delay: 0.75 }}
               >
                 <button
-                  onClick={() => window.print()}
+                  onClick={printPlan}
                   className="w-full py-3 rounded-xl font-mono text-[10px] tracking-wider flex items-center justify-center gap-2 transition-all hover:scale-[1.01] no-print"
                   style={{
                     background: 'hsl(0 0% 6%)',
@@ -3773,7 +3823,7 @@ const CropOracle = () => {
               </section>
 
               {/* Navigation */}
-              <div className="flex items-center justify-between mt-8">
+              <div hidden={!printing && sceneTask !== 'more'} className="scene-more-navigation flex items-center justify-between mt-8">
                 <button
                   onClick={() => setStep(2)}
                   className="flex items-center gap-2 text-xs font-mono"
@@ -3793,11 +3843,7 @@ const CropOracle = () => {
                   {plainMode ? 'Start a new plan' : 'START OVER'}
                 </button>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* ═══ Saved Recipes ═══ */}
+              <div hidden={!printing && sceneTask !== 'more'}>        {/* ═══ Saved Recipes ═══ */}
         {userId && savedRecipes && savedRecipes.length > 0 && (
           <motion.div
             className="mt-8"
@@ -3971,7 +4017,13 @@ const CropOracle = () => {
               )}
             </AnimatePresence>
           </motion.div>
-        )}
+        )}</div>
+              </TaskDialog>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+
       </div>
 
       {/* Griot Oracle — Floating Help */}

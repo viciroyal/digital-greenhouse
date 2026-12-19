@@ -1,6 +1,7 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { needsOtherStarts, seedNotice, uniquePlants, type BedPlant, type BedSettings, type BedEstimate } from './bedEstimate';
+import { bedSizeInFeet, displayBedSize, type BedUnit } from './bedUnits';
 
 export interface BedCalculatorProps {
   plants: BedPlant[];
@@ -12,17 +13,22 @@ export interface BedCalculatorProps {
 
 export default function BedSizeCalculator({ plants, settings, onChange, estimate, persistence }: BedCalculatorProps) {
   const id = useId();
+  const [selectedPlant, setSelectedPlant] = useState<string | null>(null);
+  const [unit, setUnit] = useState<BedUnit>('feet');
   const changeChoice = (plantId: string, patch: Partial<BedSettings['choices'][string]>) => onChange({ ...settings, choices: { ...settings.choices, [plantId]: { included: true, start: '', spacing: '', ...settings.choices[plantId], ...patch } } });
   return (
     <section aria-label="My garden bed size" className="my-4 rounded-2xl border border-border bg-background p-4 sm:p-5 text-foreground space-y-4">
-      <h4 className="text-xl font-bubble">My garden bed size</h4>
+      <h4 className="bed-calculator-title text-xl font-bubble">My garden bed size</h4>
       <p className="text-base leading-relaxed">Ask a grown-up to help measure. Measure the space you can plant in. Do not include paths.</p>
+      <div className="flex gap-2" aria-label="Bed measurement units">
+        {(['feet','inches'] as const).map(value => <button key={value} className="scene-button" aria-pressed={unit === value} onClick={() => setUnit(value)}>{value === 'feet' ? 'Feet' : 'Inches'}</button>)}
+      </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {[[4,4],[4,8],[10,10]].map(([w,l]) => <button key={`${w}-${l}`} className="min-h-11 rounded-xl border border-border px-3 py-2 text-base aria-pressed:bg-primary/15 aria-pressed:border-primary" aria-pressed={!settings.custom && settings.width === String(w) && settings.length === String(l)} onClick={() => onChange({ ...settings, width: String(w), length: String(l), custom: false })}>{w} × {l} feet</button>)}
+        {[[4,4],[4,8],[10,10]].map(([w,l]) => <button key={`${w}-${l}`} aria-label={`${unit === 'feet' ? w : w * 12} × ${unit === 'feet' ? l : l * 12} ${unit}`} className="min-h-11 rounded-xl border border-border px-3 py-2 text-base aria-pressed:bg-primary/15 aria-pressed:border-primary" aria-pressed={!settings.custom && settings.width === String(w) && settings.length === String(l)} onClick={() => onChange({ ...settings, width: String(w), length: String(l), custom: false })}><span className="block">{unit === 'feet' ? w : w * 12} × {unit === 'feet' ? l : l * 12} {unit}</span><span aria-hidden="true" className="block text-sm text-muted-foreground">{unit === 'feet' ? `${w * 12} × ${l * 12} inches` : `${w} × ${l} feet`}</span></button>)}
         <button className="min-h-11 rounded-xl border border-border px-3 py-2 text-base aria-pressed:bg-primary/15 aria-pressed:border-primary" aria-pressed={settings.custom} onClick={() => onChange({ ...settings, custom: true })}>My own size</button>
       </div>
       {settings.custom && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {(['width','length'] as const).map(key => <div key={key}><label htmlFor={`${id}-${key}`} className="block text-base mb-1">Bed {key} in feet</label><input id={`${id}-${key}`} type="number" min="0.01" step="any" inputMode="decimal" value={settings[key]} onChange={e => onChange({ ...settings, [key]: e.target.value })} className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3 text-base" /></div>)}
+        {(['width','length'] as const).map(key => <div key={key}><label htmlFor={`${id}-${key}`} className="block text-base mb-1">Bed {key} in {unit}</label><input id={`${id}-${key}`} type="number" min="0.01" step="any" inputMode="decimal" value={displayBedSize(settings[key], unit)} onChange={e => onChange({ ...settings, [key]: bedSizeInFeet(e.target.value, unit) })} className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3 text-base" /></div>)}
       </div>}
       {!estimate.validSize && <p className="text-base">Choose a bed size, or enter a positive width and length.</p>}
       <fieldset className="space-y-2"><legend className="text-base font-semibold mb-2">Which plants go in this bed?</legend>
@@ -30,9 +36,10 @@ export default function BedSizeCalculator({ plants, settings, onChange, estimate
       </fieldset>
       <p className="text-base leading-relaxed">Each plant type gets an equal strip across the bed’s width, running the full bed length. Each strip can hold several plants. This does not change your garden plan.</p>
       {estimate.rows.length === 0 && <p className="text-base">Choose at least one plant for this bed.</p>}
-      {estimate.rows.map(row => <article key={row.plant.id} aria-label={`Bed estimate for ${row.plant.common_name || row.plant.name}`} className="rounded-xl border border-border bg-card p-3 space-y-2 text-base leading-relaxed">
+      <div className="scene-plant-picker flex flex-wrap gap-2" aria-label="Plant spacing choices">{estimate.rows.map(row => <button key={row.plant.id} className="scene-button" aria-pressed={(selectedPlant || estimate.rows[0]?.plant.id) === row.plant.id} onClick={() => setSelectedPlant(row.plant.id)}>{row.plant.common_name || row.plant.name}</button>)}</div>
+      {estimate.rows.map(row => <article key={row.plant.id} data-scene-selected={(selectedPlant && estimate.rows.some(r => r.plant.id === selectedPlant) ? selectedPlant : estimate.rows[0]?.plant.id) === row.plant.id} aria-label={`Bed estimate for ${row.plant.common_name || row.plant.name}`} className="scene-plant-estimate rounded-xl border border-border bg-card p-3 space-y-2 text-base leading-relaxed">
         <h5 className="font-semibold">{row.plant.common_name || row.plant.name}</h5>
-        {estimate.validSize && <p>Your section: {Number(row.stripWidth?.toFixed(2))} feet wide × {settings.length} feet long</p>}
+        {estimate.validSize && <p>Your section: {Number(((row.stripWidth || 0) * (unit === 'inches' ? 12 : 1)).toFixed(2))} {unit} wide × {displayBedSize(settings.length, unit)} {unit} long</p>}
         <p>{row.spacing !== null ? `Space between plants: ${row.spacing} inches${row.override ? ' (checked for this estimate)' : ' (using the larger value if a range is listed)'}` : 'Ask a grown-up to check spacing.'}</p>
         <details><summary className="min-h-11 flex items-center cursor-pointer">Check spacing with a grown-up</summary>
           <label className="block" htmlFor={`${id}-spacing-${row.plant.id}`}>Spacing in inches for {row.plant.common_name || row.plant.name}</label>

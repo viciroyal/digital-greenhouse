@@ -1,4 +1,6 @@
 import PageHeader from '@/components/layout/PageHeader';
+import TaskDialog from '@/components/layout/TaskDialog';
+import { useSceneTask } from '@/components/layout/useSceneTask';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +16,7 @@ import { Label } from '@/components/ui/label';
 
 const Profile = () => {
   const navigate = useNavigate();
+  const [profileTask, setProfileTask] = useSceneTask(['account', 'admin']);
   const { toast } = useToast();
   const { user: clerkUser } = useUser();
   const { signOut } = useAuth();
@@ -459,7 +462,7 @@ const Profile = () => {
   return (
     <>
     <PageHeader title="Profile" onBack={() => navigate(-1)} />
-    <main className="min-h-[calc(100vh-4rem)] relative overflow-hidden flex items-center justify-center p-4">
+    <main className="min-h-[calc(100dvh-4rem)] relative overflow-hidden flex items-center justify-center p-4">
       {/* Background */}
       <div
         className="fixed inset-0 pointer-events-none"
@@ -541,6 +544,13 @@ const Profile = () => {
             </p>
           </div>
 
+          <p className="text-center text-base text-foreground mb-4">{displayName || 'Garden friend'}</p>
+          <div className="grid gap-3">
+            <button className="scene-button" onClick={() => setProfileTask('account')}>Account details</button>
+            {isAdmin && <button className="scene-button" onClick={() => setProfileTask('admin')}>Admin tools</button>}
+          </div>
+          <TaskDialog open={!!profileTask} title={profileTask === 'admin' ? 'Admin tools' : 'Account details'} onClose={() => setProfileTask(null)}>
+          <div hidden={profileTask !== 'account'}>
           {/* Form */}
           <div className="space-y-5">
             {/* Display Name */}
@@ -647,6 +657,7 @@ const Profile = () => {
               )}
             </Button>
 
+          </div></div><div hidden={profileTask !== 'admin'}>
             {/* Admin Tools */}
             {isAdmin && (
               <>
@@ -893,6 +904,7 @@ const Profile = () => {
               </>
             )}
           </div>
+          </TaskDialog>
         </div>
       </motion.div>
     </main>

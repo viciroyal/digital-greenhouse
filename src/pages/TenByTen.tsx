@@ -1,4 +1,6 @@
 import PageHeader from '@/components/layout/PageHeader';
+import TaskDialog from '@/components/layout/TaskDialog';
+import { useSceneTask } from '@/components/layout/useSceneTask';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -91,9 +93,11 @@ const PlantingTable = ({ plans }: { plans: PlantingPlan[] }) => (
 
 const TenByTen = () => {
   const navigate = useNavigate();
+  const [seasonOption, setSeasonOption] = useState(0);
   const [selectedSun, setSelectedSun] = useState<'full' | 'partial' | null>(null);
   const [selectedState, setSelectedState] = useState<string | null>(null);
 
+  const [task, setTask] = useSceneTask(['sun', 'plants', 'supplies', 'zone']);
   const totalCost = SOIL_MATERIALS.reduce((sum, m) => sum + m.price * m.qty, 0);
   const activeSun = SUN_OPTIONS.find(s => s.id === selectedSun);
 
@@ -105,15 +109,21 @@ const TenByTen = () => {
         onBack={() => navigate(-1)}
       />
 
-      <div className="page-shell pb-16">
-        {/* Hero */}
-        <motion.div className="flex flex-col items-center mt-6 mb-10" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <img src={collectivelySustainable} alt="Collectively Sustainable" className="w-20 mb-5" style={{ mixBlendMode: 'screen', filter: 'drop-shadow(0 0 12px hsl(45 60% 50% / 0.4))' }} />
-          <h1 className="page-title mb-1">10 × 10</h1>
-          <p className="text-xs text-center font-mono tracking-wide" style={{ color: 'hsl(130 50% 55% / 0.6)' }}>by Collectively Sustainable</p>
-          <p className="page-lede mt-4">A garden the size of a small room. Here is what to plant.</p>
-        </motion.div>
-
+      <div className="scene-shell">
+        <div className="scene-workspace">
+          <h1 className="text-2xl font-bubble text-center">10 × 10</h1>
+          <div className="scene-empty">
+            <img src={collectivelySustainable} alt="Collectively Sustainable" className="w-20" style={{mixBlendMode:'screen'}} />
+            <p className="text-xl font-bubble">A garden the size of a small room</p>
+            <p className="text-base">{activeSun ? activeSun.label + ' · Choose Plants to see your planting options.' : 'Choose your sunshine to see what to plant.'}</p>
+            <button className="scene-button" onClick={() => setTask(activeSun ? 'plants' : 'sun')}>{activeSun ? 'See planting options' : 'Choose sunshine'}</button>
+          </div>
+          <nav aria-label="10 by 10 actions" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {([['sun','Sunshine'],['plants','Plants'],['supplies','Shopping list'],['zone','Growing zone']] as const).map(([key,label]) => <button key={key} className="scene-button" onClick={() => setTask(key)}>{label}</button>)}
+          </nav>
+        </div>
+        <TaskDialog open={!!task} title={{sun:'How much sunshine?',plants:'What to plant',supplies:'What to buy',zone:'Growing zone'}[task || ''] || '10 × 10'} onClose={() => setTask(null)}>
+        <div hidden={task !== 'sun'}>
         {/* ═══ SUN SELECTION ═══ */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-8">
           <div className="flex items-center gap-2 mb-2">
@@ -138,12 +148,14 @@ const TenByTen = () => {
           </div>
         </motion.section>
 
+        </div><div hidden={task !== 'plants'}>
         {/* ═══ PLANTING OPTIONS ═══ */}
         <AnimatePresence mode="wait">
           {activeSun && (
             <motion.section key={activeSun.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
+              <div className="flex gap-2 mb-4">{activeSun.options.map((opt,index) => <button key={opt.season} className="scene-button" aria-pressed={seasonOption === index} onClick={() => setSeasonOption(index)}>{opt.season}</button>)}</div>
               {activeSun.options.map((opt, idx) => (
-                <div key={idx} className="mb-8">
+                <div key={idx} hidden={seasonOption !== idx} className="mb-8">
                   <h3 className="text-base font-bold mb-3 flex items-center gap-2" style={{ color: 'hsl(45 60% 70%)' }}>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full" style={{ background: 'hsl(45 60% 50% / 0.15)', color: 'hsl(45 60% 65%)' }}>
                       Option {selectedSun === 'full' ? 1 : 2}-{idx === 0 ? 'a' : 'b'}
@@ -164,6 +176,7 @@ const TenByTen = () => {
           </p>
         )}
 
+        </div><div hidden={task !== 'supplies'}>
         {/* ═══ SOIL MATERIALS ═══ */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-10">
           <div className="flex items-center gap-2 mb-4">
@@ -180,8 +193,10 @@ const TenByTen = () => {
         </motion.section>
 
 
+        </div><div hidden={task !== 'zone'}>
         {/* ═══ ZONE SELECTOR ═══ */}
         <ZoneSelector selectedState={selectedState} onStateChange={setSelectedState} />
+        </div></TaskDialog>
 
       </div>
     </div>

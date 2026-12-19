@@ -15,18 +15,18 @@ export const GARDEN_TOOL_LESSONS = {
 
 export type GardenToolId = keyof typeof GARDEN_TOOL_LESSONS;
 
-export default function GardenToolLesson({ tool, onClose, children, bed }: { tool: GardenToolId; onClose: () => void; children: ReactNode; bed?: BedCalculatorProps }) {
+export default function GardenToolLesson({ tool, onClose, children, bed, onEditBed }: { tool: GardenToolId; onClose: () => void; children: ReactNode; bed?: BedCalculatorProps; onEditBed?: () => void }) {
   const lesson = GARDEN_TOOL_LESSONS[tool];
   return (
     <section aria-label={`${lesson.title} lesson`} className="garden-tool-lesson rounded-2xl border border-border bg-card p-4 sm:p-6 my-4 text-foreground">
-      <button onClick={onClose} className="min-h-11 px-3 mb-3 rounded-xl border border-border text-sm font-semibold">← Back to my garden plan</button>
+      <button onClick={onClose} className="min-h-11 px-3 mb-3 rounded-xl border border-border text-sm font-semibold">{onEditBed ? '← Back to garden tools' : '← Back to my garden plan'}</button>
       <h3 className="text-xl font-bubble mb-2">{lesson.title}</h3>
       <p className="text-base mb-3">{lesson.hint}</p>
       <ol className="list-decimal pl-6 space-y-2 text-base leading-relaxed">
         {lesson.steps.map(step => <li key={step}>{step}</li>)}
       </ol>
       <p className="my-4 rounded-xl bg-secondary p-3 text-sm leading-relaxed">{tool === 'pairing' ? 'Ask a grown-up to check sunlight, water, and room to grow before planting.' : tool === 'calendar' ? 'Check the seed packet and local weather with a grown-up before planting.' : tool === 'scent' ? 'Ask a grown-up before touching or tasting a plant. Watch insects without touching them.' : tool === 'propagation' ? 'Ask a grown-up before touching seeds or soil. Never eat planting seeds. Wash your hands after gardening.' : tool === 'hole' ? 'A grown-up must check underground pipes and wires before digging. Stay away from the shovel. Wash your hands after gardening.' : 'Grown-up help needed for digging, soil additives, mixtures and purchases. Never taste an unknown plant or mushroom.'}</p>
-      {tool === 'propagation' && bed && <BedSizeCalculator {...bed} />}
+      {tool === 'propagation' && bed && (onEditBed ? <div className="my-4 rounded-xl bg-secondary p-3"><p className="text-base mb-2">Your bed estimate: {bed.estimate.spotsTotal} known planting spots · {bed.estimate.seedsTotal} seeds. Check spacing and starting choices before buying.</p><button className="scene-button" onClick={onEditBed}>Change bed size or spacing</button></div> : <BedSizeCalculator {...bed} />)}
       {(tool === 'propagation' || tool === 'hole') && <GardenShoppingList key={tool} tool={tool} estimate={tool === 'propagation' ? bed?.estimate : undefined} />}
       {lesson.adult ? (
         <details className="mt-4">

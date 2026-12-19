@@ -21,8 +21,8 @@ import { showsFloatingExtras } from "@/lib/floatingExtras";
 // (music, growth seed, hints, logos) show only on the pages listed in
 // showsFloatingExtras, so planning pages stay clear.
 const FloatingExtras = () => {
-  const { pathname } = useLocation();
-  const show = showsFloatingExtras(pathname);
+  const { pathname, search } = useLocation();
+  const show = showsFloatingExtras(pathname, search);
   return (
     <>
       {show && pathname !== "/stage" && <MiniMusicPlayer />}

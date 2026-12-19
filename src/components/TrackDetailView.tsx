@@ -24,6 +24,7 @@ import {
 } from './audio/CulturalTextures';
 
 interface TrackDetailViewProps {
+  embedded?: boolean;
   track: TrackData | null;
   isOpen: boolean;
   onClose: () => void;
@@ -103,6 +104,7 @@ const TrackDetailView = ({
   duration = 0,
   onSeek,
   onPlayTrack,
+  embedded = false,
 }: TrackDetailViewProps) => {
   const [isRxActivated, setIsRxActivated] = useState(false);
   const [isSpectralVaultOpen, setIsSpectralVaultOpen] = useState(false);
@@ -119,7 +121,7 @@ const TrackDetailView = ({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-50 overflow-y-auto"
+          className={embedded ? "embedded-track-details relative overflow-hidden" : "fixed inset-0 z-50 overflow-y-auto"}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -175,7 +177,8 @@ const TrackDetailView = ({
 
           {/* Content */}
           <motion.div
-            className="relative min-h-screen px-4 py-8 md:py-16"
+            hidden={embedded && isSpectralVaultOpen}
+            className={embedded ? "relative px-3 py-4" : "relative min-h-screen px-4 py-8 md:py-16"}
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 50, opacity: 0 }}
@@ -185,7 +188,7 @@ const TrackDetailView = ({
             <div className="max-w-6xl mx-auto">
               {/* Sankofa Return Button - "Go back and fetch it" */}
               <motion.button
-                className="fixed top-4 right-4 md:top-8 md:right-8 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-colors group"
+                className={embedded ? "scene-button relative z-10 mb-4" : "fixed top-4 right-4 md:top-8 md:right-8 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-colors group"}
                 style={{
                   background: `hsl(${theme.baseColor} / 0.9)`,
                   border: `2px solid hsl(${theme.accentColor} / 0.5)`,
@@ -199,7 +202,7 @@ const TrackDetailView = ({
                 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onClose}
-                title="Return to the Sound System"
+                title="Return to the Sound System" aria-label="Return to the Sound System"
               >
                 <div className="w-8 h-8 transition-transform group-hover:scale-110">
                   <SankofaBirdSvg />
@@ -405,14 +408,14 @@ const TrackDetailView = ({
                 </div>
               </motion.div>
 
-              {/* Spectral Vault Drawer */}
-              <SpectralVault 
-                track={track} 
-                isOpen={isSpectralVaultOpen} 
-                onClose={() => setIsSpectralVaultOpen(false)} 
-              />
             </div>
           </motion.div>
+          {/* Spectral Vault replaces details inside a scene task. */}
+          <SpectralVault embedded={embedded}
+            track={track}
+            isOpen={isSpectralVaultOpen}
+            onClose={() => setIsSpectralVaultOpen(false)}
+          />
         </motion.div>
       )}
     </AnimatePresence>

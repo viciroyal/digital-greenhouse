@@ -5,6 +5,69 @@
 @tailwind utilities;
 
 @layer components {
+  .scene-shell { @apply mx-auto w-full max-w-5xl px-4; }
+  .scene-workspace { @apply flex flex-col gap-3 py-4 text-foreground; height: calc(100dvh - 64px); min-height: 470px; }
+  .scene-button { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-3 py-2 text-base text-foreground; }
+  .scene-button:focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+  .scene-button[aria-pressed="true"] { @apply border-primary bg-primary/15; }
+  .scene-button:disabled { @apply opacity-50; }
+  .scene-primary { @apply bg-primary text-primary-foreground; }
+  .scene-actions { @apply grid grid-cols-5 gap-2 shrink-0; }
+  .scene-save-area { @apply flex flex-wrap items-center justify-between gap-2 shrink-0; padding-bottom: env(safe-area-inset-bottom); }
+  .scene-save-area > p { @apply flex-1; }
+  .scene-empty { @apply flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-card p-5 text-center; }
+  .bed-scene { @apply flex flex-1 min-h-0 flex-col gap-2; }
+  .bed-scene > p { @apply text-sm; }
+  .bed-scene > div:has(button) { @apply shrink-0; }
+  .bed-scene-surface { @apply flex-1 min-h-0 overflow-hidden rounded-2xl border border-border bg-background; }
+  .task-dialog { @apply fixed z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-xl; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); height: min(820px, calc(100dvh - 32px)); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .task-dialog-heading, .task-dialog-footer { @apply shrink-0 border-border p-4 sm:p-5; }
+  .task-dialog-heading { @apply border-b; }
+  .task-dialog-footer { @apply border-t; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .task-dialog-body { @apply flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5; overscroll-behavior: contain; scroll-padding-block: 16px; }
+  .task-dialog-body .garden-tool-lesson > h3 { display: none; }
+  .task-dialog-body .garden-tool-lesson { margin: 0; padding: 0; border: 0; background: transparent; }
+  .task-dialog-body .bed-calculator-title { display: none; }
+  .task-dialog-body section[aria-label="My garden bed size"] { margin: 0; padding: 0; border: 0; background: transparent; }
+  .task-dialog-body [hidden] { display: none !important; }
+  .music-scene { height: calc(100dvh - 64px); min-height: 600px; padding-bottom: 180px; }
+  .embedded-track-details > [class~="fixed"] { position: absolute; }
+  .scene-step-nav { position: sticky; bottom: 0; z-index: 20; background: hsl(var(--background) / 0.95); border-radius: 16px; padding: 12px 0; }
+  .wizard-choice > svg:last-child { @apply h-6 w-6; }
+  .wizard-choice { min-width: 0; overflow-wrap: anywhere; }
+  .wizard-choice > [class~="flex-1"] { width: 100%; min-width: 0; }
+  .wizard-choice .flex { flex-wrap: wrap; }
+  .wizard-choice .whitespace-nowrap { white-space: normal; }
+  .scene-step-page .wizard-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-dialog-body :is(p, label, li, input, button, summary) { overflow-wrap: anywhere; }
+  .task-dialog-body :is(button, input, summary) { min-height: 44px; }
+  .task-dialog-body .scene-plan-plant[data-scene-selected="false"],
+  .task-dialog-body .scene-plant-estimate[data-scene-selected="false"] { display: none; }
+  .scene-plant-picker { display: none; }
+  .task-dialog-body .scene-plant-picker { display: flex; }
+  .task-dialog-body .scene-plan-plant { @apply flex-wrap rounded-xl; }
+  .task-dialog-body .scene-plan-plant [class~="flex-1"] { min-width: 0; }
+  .task-dialog-body .scene-plants-content :is(p, span, label, button, input) { font-size: max(0.875rem, 1em); line-height: 1.5; letter-spacing: normal; }
+  .task-dialog-body .scene-plants-content :is(p, span, label)[style] { color: hsl(var(--foreground)) !important; }
+  .task-dialog-body .truncate { white-space: normal; overflow-wrap: anywhere; }
+  .scene-topic-grid { @apply grid grid-cols-1 sm:grid-cols-2 gap-3; }
+  .scene-step-page .page-lede { @apply text-base my-2; }
+  .scene-step-page .page-shell { padding-bottom: 24px; }
+  .scene-step-page .page-step { @apply mt-1 mb-2; }
+  @media (max-width: 639px) {
+    .scene-workspace { height: calc(100dvh - 104px); }
+    .garden-plan-controls .scene-workspace { height: calc(100dvh - 64px); }
+    .scene-actions { @apply grid-cols-3; }
+    .scene-actions .scene-button { @apply px-2; }
+    .task-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
+    .task-dialog-heading, .task-dialog-footer { padding: 12px; }
+    .music-scene { height: calc(100dvh - 104px); }
+  }
+  @media print {
+    .task-print-content [hidden] { display: block !important; }
+    .task-print-content .scene-plant-picker { display: none; }
+    .task-print-content { color: black; }
+  }
   /* ── Shared page layout: one width, one text scale, one rhythm ── */
   .page-shell { @apply mx-auto w-full max-w-2xl px-4; }
   .page-header {
@@ -46,7 +109,7 @@
   .garden-plain-page .garden-location-details .flex {
     flex-wrap: wrap;
   }
-  .garden-plain-page .garden-plan-controls .flex-1 { min-width: 0; }
+  .garden-plain-page .garden-plan-controls [class~="flex-1"] { min-width: 0; }
   .garden-plain-page .garden-plan-controls .truncate,
   .garden-plain-page .garden-location-details .truncate {
     white-space: normal;

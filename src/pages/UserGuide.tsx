@@ -1,4 +1,6 @@
 import PageHeader from '@/components/layout/PageHeader';
+import TaskDialog from '@/components/layout/TaskDialog';
+import { useSceneTask } from '@/components/layout/useSceneTask';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, ChevronDown, ChevronUp } from 'lucide-react';
@@ -6,37 +8,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 /* ─── Collapsible Section ─── */
 const Section = ({ title, emoji, children }: { title: string; emoji: string; children: React.ReactNode }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="border rounded-2xl mb-3 overflow-hidden print:border-muted" style={{ borderColor: 'hsl(0 0% 20%)' }}>
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-5 py-4 text-left font-['Chewy'] text-lg print:py-2"
-        style={{ background: 'hsl(0 0% 6%)', color: 'hsl(40 50% 95%)' }}
-      >
-        <span>{emoji} {title}</span>
-        {open ? <ChevronUp className="w-5 h-5 shrink-0 print:hidden" /> : <ChevronDown className="w-5 h-5 shrink-0 print:hidden" />}
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="px-5 py-4 font-['Space_Mono'] text-sm leading-relaxed space-y-3 print:py-2" style={{ color: 'hsl(40 40% 80%)' }}>
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {/* Always render for print */}
-      <div className="hidden print:block px-5 py-3 font-['Space_Mono'] text-sm leading-relaxed space-y-2" style={{ color: 'hsl(0 0% 20%)' }}>
-        {children}
-      </div>
-    </div>
-  );
+  const [task, setTask] = useSceneTask([title]);
+  return <>
+    <button className="scene-button justify-start text-left w-full min-h-16 mb-3 no-print" onClick={() => setTask(title)}><span aria-hidden="true" className="mr-3">{emoji}</span>{title}</button>
+    <TaskDialog open={task === title} title={title} description="Read one topic at a time. Close to choose another." onClose={() => setTask(null)}><div className="text-base leading-relaxed space-y-3">{children}</div></TaskDialog>
+    <section className="hidden print:block mb-5"><h2 className="text-xl font-bold">{title}</h2>{children}</section>
+  </>;
 };
 
 const UserGuide = () => {
@@ -64,10 +41,10 @@ const UserGuide = () => {
 
       <main className="page-shell py-8">
         <h1 className="font-['Chewy'] text-3xl md:text-4xl text-center mb-2" style={{ color: 'hsl(40 50% 95%)' }}>
-          🌿 PharmBoi User Guide
+          Garden Help
         </h1>
         <p className="text-center font-['Space_Mono'] text-sm mb-4" style={{ color: 'hsl(40 40% 60%)' }}>
-          Everything you need to know — explained so a 5th grader can use it!
+          Choose a topic. Read one thing at a time.
         </p>
         <div className="no-print flex justify-center mb-8">
           <button
@@ -79,19 +56,12 @@ const UserGuide = () => {
           </button>
         </div>
 
-        <div className="rounded-2xl p-5 mb-6" style={{ background: 'hsl(130 30% 8%)', border: '2px solid hsl(130 50% 40% / 0.5)' }}>
-          <h2 className="font-['Chewy'] text-2xl mb-3" style={{ color: 'hsl(130 50% 70%)' }}>🌱 Start here</h2>
-          <p className="text-lg mb-2" style={{ color: 'hsl(40 50% 95%)' }}><strong>What is this for?</strong> Help anyone grow food, one simple step at a time.</p>
-          <p className="text-lg mb-4" style={{ color: 'hsl(40 50% 95%)' }}><strong>Our dream:</strong> Children and families learn to care for plants together.</p>
-          <ol className="list-decimal pl-6 space-y-1 text-lg" style={{ color: 'hsl(40 40% 88%)' }}>
-            <li>Pick your space.</li>
-            <li>Pick your sunshine.</li>
-            <li>Pick what you like.</li>
-            <li>See your garden!</li>
-          </ol>
-          <p className="text-base mt-4" style={{ color: 'hsl(40 40% 75%)' }}>Tap <strong>Home</strong> at the top to start. Ask a grown-up when you need help.</p>
+        <div className="rounded-2xl border border-border bg-card p-4 mb-5 text-foreground">
+          <h2 className="text-xl font-bubble mb-2">Start here</h2>
+          <p className="text-base">Pick your space. Pick your sunshine. Pick what you like. See your garden.</p>
+          <p className="text-base mt-2">On your plan, tap Plants, Bed size, Jobs, Tools, or More. Close the pop-up to see your garden. Save bed settings to update the picture.</p>
         </div>
-
+        <div className="scene-topic-grid">
         <Section title="What Is This App?" emoji="🤔">
           <p>PharmBoi is a <strong>garden planning tool</strong> that helps you figure out what to plant, where to plant it, and how to take care of your soil. Think of it like a recipe book — but for growing food!</p>
           <p>The app uses <strong>music ideas</strong> (like keys on a piano) to organize plants into groups called <strong>"Zones."</strong> Each zone has a color and a purpose, just like notes in a song work together.</p>
@@ -206,6 +176,7 @@ const UserGuide = () => {
           <p>Use <strong>Change this plant</strong> to pick another plant, or the lock button to <strong>Keep this plant</strong>. <strong>Try other plants</strong> changes plants you have not kept.</p>
           <p>In <strong>Before planting</strong>, choose <strong>My garden bed size</strong> and the plant types for this bed. Each type gets an equal strip; several plants can fit in each strip. Choose <strong>Seeds</strong> or <strong>Small plants / other starts</strong> for each type. The seed estimate counts one seed per planting spot, with no automatic extras. Check the packet’s spacing and seeds per packet with a grown-up before buying. Sign in and tap <strong>Save bed settings</strong> after making changes. Your latest saved bed size, spacing, and plant choices return after reload, with matching counts in Before planting and Start my seeds. This is separate from My saved garden plans.</p>
           <p><strong>Where my plants go</strong> shows your last saved bed from above. Match each numbered strip to its plant name. Each dot is one planting spot. Zoom in to look closer and ask a grown-up to help measure the first spot and mark plant labels. Save bed settings again to update the picture after changes. Check packet directions, paths, and plant neighbors together; trees and fungi need a separate layout.</p>
+          <p>Tap <strong>Bed size</strong> to open your measurements. Choose <strong>Feet</strong> or <strong>Inches</strong>; 4 × 4 feet is 48 × 48 inches. Use <strong>My own size</strong> for custom measurements. Switching units does not change the size of your bed or your planting counts.</p>
           <p>Choose your main plant to start a plan around it. Where do you live? asks a grown-up to help check your growing zone. Music words are optional under <strong>Music &amp; garden learning</strong>. A grown-up can print your plan below the plant list.</p>
           <p>Always ask a grown-up about digging, soil additives, medicinal plants and mushrooms. Never taste an unknown plant or mushroom.</p>
         </Section>
@@ -336,6 +307,7 @@ const UserGuide = () => {
           </ul>
         </Section>
 
+        </div>
         <p className="text-center font-['Space_Mono'] text-xs mt-8" style={{ color: 'hsl(0 0% 30%)' }}>
           PharmBoi User Guide • v4.0 • Artwork by Alyssa Best • © {new Date().getFullYear()} — The Charles Legend
         </p>

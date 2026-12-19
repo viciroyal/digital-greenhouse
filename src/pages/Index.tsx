@@ -1,5 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PageHeader from '@/components/layout/PageHeader';
+import TaskDialog from '@/components/layout/TaskDialog';
+import { useSceneTask } from '@/components/layout/useSceneTask';
 import ShopSection from '@/components/ShopSection';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, User, Music } from 'lucide-react';
@@ -24,6 +27,7 @@ const CREDITS = [
 
 const Index = () => {
   const navigate = useNavigate();
+  const [task, setTask] = useSceneTask(['music', 'event', 'credits']);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   const handleInitiate = useCallback(() => {
@@ -35,6 +39,7 @@ const Index = () => {
 
   return (
     <main className="min-h-screen bg-background overflow-x-hidden relative">
+      <PageHeader title="Music & the garden" onBack={() => navigate(-1)} />
       {/* Eshu Loader Transition Overlay */}
       <AnimatePresence>
         {isTransitioning && (
@@ -61,7 +66,7 @@ const Index = () => {
       {/* Content */}
       <div className="relative z-10">
         {/* ═══ HERO — Full Screen ═══ */}
-        <section className="min-h-screen flex flex-col items-center justify-center px-4 relative">
+        <section className="music-scene flex flex-col items-center justify-center px-4 relative">
           {/* Dark vignette */}
           <div
             className="absolute inset-0 pointer-events-none"
@@ -76,13 +81,12 @@ const Index = () => {
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, ease: 'easeOut' }}
-              className="mb-8"
+              className="mb-4"
             >
               <div 
                 className="relative group cursor-pointer"
                 onClick={() => {
-                  const el = document.querySelector('[data-section="sound-system"]');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  setTask('music');
                 }}
               >
                 <div
@@ -94,7 +98,7 @@ const Index = () => {
                 <img
                   src={albumArt}
                   alt="PHARMBOI"
-                  className="relative w-56 md:w-72 lg:w-80 rounded-3xl transition-transform group-hover:scale-[1.03]"
+                  className="relative w-32 sm:w-48 lg:w-56 rounded-3xl transition-transform group-hover:scale-[1.03]"
                   style={{
                     border: '3px solid hsl(20 40% 20% / 0.6)',
                     boxShadow: '0 30px 80px rgba(0,0,0,0.7), 0 0 80px hsl(350 75% 50% / 0.2)',
@@ -105,15 +109,14 @@ const Index = () => {
 
             {/* Title */}
             <motion.h1
-              className="text-5xl md:text-7xl lg:text-8xl font-bubble mb-2 select-none cursor-pointer"
+              className="text-4xl md:text-6xl lg:text-7xl font-bubble mb-2 select-none cursor-pointer"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5 }}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => {
-                const el = document.querySelector('[data-section="shop"]');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                setTask('event');
               }}
               style={{
                 background: `url('/images/root-texture.png'), linear-gradient(180deg, hsl(20 30% 40%) 0%, hsl(20 40% 25%) 100%)`,
@@ -129,7 +132,7 @@ const Index = () => {
             </motion.h1>
 
             <motion.p
-              className="text-xs tracking-[0.4em] uppercase font-body mb-10"
+              className="text-xs tracking-[0.4em] uppercase font-body mb-5"
               style={{ color: 'hsl(40 50% 75% / 0.5)' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -148,8 +151,7 @@ const Index = () => {
               {/* Plant Seeds — scroll to Sound System */}
               <motion.button
                 onClick={() => {
-                  const el = document.querySelector('[data-section="sound-system"]');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  setTask('music');
                 }}
                 className="relative px-6 py-3 rounded-full font-bubble text-sm md:text-base tracking-[0.2em] uppercase overflow-hidden"
                 style={{
@@ -198,66 +200,25 @@ const Index = () => {
             </motion.div>
           </div>
 
-          {/* Header icons */}
-          <div className="absolute top-4 right-4 flex items-center gap-2 z-20">
-            <motion.button
-              onClick={() => navigate('/profile')}
-              className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
-              style={{
-                background: 'hsl(0 0% 10% / 0.6)',
-                border: '1px solid hsl(0 0% 25% / 0.4)',
-                backdropFilter: 'blur(8px)',
-              }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.2 }}
-              whileHover={{ background: 'hsl(120 30% 15% / 0.6)' }}
-              title="Profile"
-            >
-              <User className="w-4 h-4" style={{ color: 'hsl(40 50% 75% / 0.7)' }} />
-            </motion.button>
-            <motion.button
-              onClick={() => navigate('/user-guide')}
-              className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
-              style={{
-                background: 'hsl(0 0% 10% / 0.6)',
-                border: '1px solid hsl(0 0% 25% / 0.4)',
-                backdropFilter: 'blur(8px)',
-              }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.2 }}
-              whileHover={{ background: 'hsl(120 30% 15% / 0.6)' }}
-              title="User Guide"
-            >
-              <BookOpen className="w-4 h-4" style={{ color: 'hsl(40 50% 75% / 0.7)' }} />
-            </motion.button>
+          <div className="relative flex flex-wrap justify-center gap-3 mt-5">
+            <button className="scene-button" onClick={() => setTask('event')}>Event & shop</button>
+            <button className="scene-button" onClick={() => setTask('credits')}>Credits</button>
           </div>
-
-          {/* Scroll indicator */}
-          <motion.div
-            className="absolute bottom-8 left-1/2 -translate-x-1/2"
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <p className="text-[10px] tracking-[0.3em] uppercase font-body" style={{ color: 'hsl(40 50% 75% / 0.3)' }}>
-              Scroll to listen
-            </p>
-          </motion.div>
         </section>
 
+        <TaskDialog open={!!task} title={{music:'Music',event:'Event & shop',credits:'Production credits'}[task || ''] || 'Music'} onClose={() => setTask(null)}>
         {/* ═══ SOUND SYSTEM — Track Listings + Player ═══ */}
-        <section data-section="sound-system" className="py-16 px-4 md:px-8 max-w-7xl mx-auto">
-          <AutomajicSoundSystem />
+        <section hidden={task !== 'music'} data-section="sound-system" className="py-4">
+          <AutomajicSoundSystem embedded />
         </section>
 
         {/* ═══ EVENT — ThEarlyShow 11 Year Anniversary ═══ */}
-        <section data-section="shop">
+        <section hidden={task !== 'event'} data-section="shop">
           <ShopSection />
         </section>
 
         {/* ═══ PRODUCTION CREDITS ═══ */}
-        <section className="py-16 px-4 max-w-2xl mx-auto">
+        <section hidden={task !== 'credits'} className="py-4 max-w-2xl mx-auto">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -314,6 +275,7 @@ const Index = () => {
             </div>
           </motion.div>
         </section>
+        </TaskDialog>
       </div>
 
       {/* Griot Oracle — Floating Help */}

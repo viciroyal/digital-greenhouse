@@ -96,6 +96,10 @@ const TrackItem = ({ track, crateColor, isPlaying, onPlay, onOpenDetail }: Track
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={onOpenDetail}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open track details: ${track.track}`}
+      onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenDetail(); } }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
     >
@@ -510,7 +514,7 @@ const NowPlaying = ({
   );
 };
 
-const AutomajicSoundSystem = () => {
+const AutomajicSoundSystem = ({ embedded = false }: { embedded?: boolean }) => {
   const {
     currentTrack, isPlaying, currentTime, duration, volume, isMuted,
     playTrack, togglePlay, seek, setVolume, setIsMuted, toggleMute,
@@ -559,6 +563,7 @@ const AutomajicSoundSystem = () => {
 
   return (
     <div className="w-full">
+      <div hidden={embedded && isDetailOpen}>
       {/* Header */}
       <motion.div
         className="text-center mb-8"
@@ -607,10 +612,11 @@ const AutomajicSoundSystem = () => {
         ))}
       </div>
 
+      </div>
       {/* Audio element is managed by PlaybackContext */}
 
       {/* Track Detail View Modal */}
-      <TrackDetailView
+      <TrackDetailView embedded={embedded}
         track={selectedTrack}
         isOpen={isDetailOpen}
         onClose={handleCloseDetail}

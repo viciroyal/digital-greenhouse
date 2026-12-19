@@ -9,6 +9,7 @@ interface PageHeaderProps {
   /** Leave out to hide the Back button (first step of Home). */
   onBack?: () => void;
   backLabel?: string;
+  compact?: boolean;
 }
 
 /**
@@ -16,7 +17,7 @@ interface PageHeaderProps {
  * middle, Home / Help / Sign In on the right. On phones the page name sits
  * on its own line just below, so the buttons never cover it.
  */
-const PageHeader = ({ title, icon, onBack, backLabel = 'Back' }: PageHeaderProps) => (
+const PageHeader = ({ title, icon, onBack, backLabel = 'Back', compact = false }: PageHeaderProps) => (
   <>
     <header className="page-header no-print sticky top-0 z-40">
       <div className="page-shell flex items-center gap-2 h-16">
@@ -35,9 +36,9 @@ const PageHeader = ({ title, icon, onBack, backLabel = 'Back' }: PageHeaderProps
         </div>
       </div>
     </header>
-    <p className="sm:hidden no-print flex items-center justify-center gap-2 pt-4 px-4 page-header-title">
+    {!compact && <p className="sm:hidden no-print flex items-center justify-center gap-2 pt-4 px-4 page-header-title">
       {icon}<span>{title}</span>
-    </p>
+    </p>}
   </>
 );
 

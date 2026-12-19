@@ -4,6 +4,7 @@ import { Scan, Beaker, TrendingUp, X } from 'lucide-react';
 import type { TrackData } from '@/data/trackData';
 
 interface SpectralVaultProps {
+  embedded?: boolean;
   track: TrackData;
   isOpen: boolean;
   onClose: () => void;
@@ -19,7 +20,7 @@ interface SpectralVaultProps {
  * a centered modal, so it doesn't use GlassModal directly but follows
  * the same glassmorphism design system.
  */
-const SpectralVault = ({ track, isOpen, onClose }: SpectralVaultProps) => {
+const SpectralVault = ({ track, isOpen, onClose, embedded = false }: SpectralVaultProps) => {
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [showResults, setShowResults] = useState(false);
@@ -77,7 +78,7 @@ const SpectralVault = ({ track, isOpen, onClose }: SpectralVaultProps) => {
   return (
     <>
       {/* Backdrop - Glassmorphism standard */}
-      <motion.div
+      {!embedded && <motion.div
         className="fixed inset-0 z-50"
         style={{
           background: 'rgba(0, 0, 0, 0.6)',
@@ -87,11 +88,11 @@ const SpectralVault = ({ track, isOpen, onClose }: SpectralVaultProps) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-      />
+      />}
       
       {/* Drawer - Lab variant styling */}
       <motion.div
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto"
+        className={embedded ? "relative w-full overflow-hidden rounded-xl" : "fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto"}
         style={{
           background: 'linear-gradient(180deg, hsl(200 40% 8%) 0%, hsl(220 50% 6%) 50%, hsl(200 40% 8%) 100%)',
           borderLeft: '1px solid hsl(200 60% 30% / 0.3)',
@@ -129,6 +130,7 @@ const SpectralVault = ({ track, isOpen, onClose }: SpectralVaultProps) => {
 
         {/* Content */}
         <div className="relative p-6">
+          {embedded && <button className="scene-button mb-4" onClick={onClose}>Back to track details</button>}
           {/* Header */}
           <div className="flex items-start justify-between mb-8">
             <div>

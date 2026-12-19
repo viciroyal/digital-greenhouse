@@ -91,7 +91,7 @@ const StudioIntake = () => {
   }, [stateSearch]);
 
   return (
-    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(260 20% 5%)' }}>
+    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(260 20% 5%)' }}>
       <PageHeader
         title="Garden Planner"
         icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(45 80% 55%)' }} aria-hidden="true" />}
@@ -106,7 +106,7 @@ const StudioIntake = () => {
       </p>
 
       {/* Progress dots */}
-      <div className="flex justify-center gap-2 mb-8">
+      <div className="flex justify-center gap-2 mb-3">
         {[0, 1, 2, 3].map(i => (
           <div
             key={i}
@@ -119,7 +119,7 @@ const StudioIntake = () => {
         ))}
       </div>
 
-      <div className="page-shell pb-16">
+      <div className="page-shell pb-6">
         <AnimatePresence mode="wait">
           {/* ─── STEP 0: Space / Environment ─── */}
           {step === 0 && (
@@ -143,14 +143,14 @@ const StudioIntake = () => {
                 Tap one.
               </motion.p>
 
-              <div className="grid gap-3">
+              <div className="wizard-choice-grid grid grid-cols-2 gap-3">
                 {SPACE_OPTIONS.map(opt => {
                   const isSelected = space === opt.id;
                   return (
                     <button
                       key={opt.id}
                       onClick={() => setSpace(opt.id)}
-                      className="flex items-center gap-4 p-4 min-h-20 rounded-2xl text-left transition-all duration-300"
+                      className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
                         border: `2px solid ${isSelected ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
@@ -158,7 +158,7 @@ const StudioIntake = () => {
                       }}
                     >
                       <div
-                        className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center"
+                        className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
                           background: isSelected ? 'hsl(45 80% 45% / 0.15)' : 'hsl(0 0% 10%)',
                           color: isSelected ? 'hsl(45 80% 60%)' : 'hsl(45 40% 55%)',
@@ -209,14 +209,14 @@ const StudioIntake = () => {
                 Tap one.
               </motion.p>
 
-              <div className="grid gap-3">
+              <div className="wizard-choice-grid grid grid-cols-2 gap-3">
                 {SUN_OPTIONS.map(opt => {
                   const isSelected = sun === opt.id;
                   return (
                     <button
                       key={opt.id}
                       onClick={() => setSun(opt.id)}
-                      className="flex items-center gap-4 p-4 min-h-20 rounded-2xl text-left transition-all duration-300"
+                      className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
                         border: `2px solid ${isSelected ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
@@ -224,7 +224,7 @@ const StudioIntake = () => {
                       }}
                     >
                       <div
-                        className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center"
+                        className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
                           background: isSelected ? 'hsl(45 80% 45% / 0.15)' : 'hsl(0 0% 10%)',
                           color: isSelected ? 'hsl(45 80% 60%)' : 'hsl(45 40% 55%)',
@@ -291,7 +291,7 @@ const StudioIntake = () => {
                             : [...prev, opt.id]
                         );
                       }}
-                      className="flex items-center gap-4 p-4 min-h-20 rounded-2xl text-left transition-all duration-300"
+                      className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
                         border: `2px solid ${isSelected ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
@@ -299,7 +299,7 @@ const StudioIntake = () => {
                       }}
                     >
                       <div
-                        className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center"
+                        className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
                           background: isSelected ? 'hsl(45 80% 45% / 0.15)' : 'hsl(0 0% 10%)',
                           color: isSelected ? 'hsl(45 80% 60%)' : 'hsl(45 40% 55%)',
@@ -445,7 +445,7 @@ const StudioIntake = () => {
         </AnimatePresence>
 
         {/* Navigation buttons */}
-        <div className="mt-8 flex flex-col items-center gap-3">
+        <div className="scene-step-nav mt-4 flex flex-col items-center gap-3">
           <div className="flex items-center justify-between gap-3 w-full">
           {step > 0 && (
             <button

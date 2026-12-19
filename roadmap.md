@@ -1,4 +1,8 @@
 # Current work
+- [x] Add inches to presets and custom entry; verify unit switching, saved physical dimensions, and matching plant counts.
+- [x] Replace the long plan page with a screen-fit garden scene and single task pop-ups; preserve edits, job ticks, explicit saving, and full-plan print.
+- [x] Apply compact tasks to First Garden, Studio Intake, 10 × 10, Help, Profile, and Music; signed-in Profile remains blocked on a Clerk session below.
+- [x] Verify all eight tools, direct plant search, seed-to-bed return, failed saves/retry/reload with simulated storage, keyboard focus/Escape, phone/desktop/landscape/large text, music detail/back, and 215 tests.
 - [x] Show a saved-bed diagram with matching equal-strip planting spots, simple placement directions, and zoom controls.
 - [x] Test saved diagram geometry (209 tests passed) and phone/desktop save, reload, failed-save, and zoom behavior using simulated storage responses to leave the owner’s saved settings unchanged.
 - [x] Save private bed settings and current plan in Lovable Cloud; restore both calculator views after reload.

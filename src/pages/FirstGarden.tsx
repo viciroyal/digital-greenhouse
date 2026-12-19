@@ -1,4 +1,6 @@
 import PageHeader from '@/components/layout/PageHeader';
+import TaskDialog from '@/components/layout/TaskDialog';
+import { useSceneTask } from '@/components/layout/useSceneTask';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -172,6 +174,16 @@ function getPlainInstructions(crop: MasterCrop, space: SpaceOption): string[] {
 
 const FirstGarden = () => {
   const navigate = useNavigate();
+  const [resultTask, setResultTask] = useSceneTask(['plant', 'more']);
+  const [resultPlant, setResultPlant] = useState<string | null>(null);
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener('afterprint', done);
+    const frame = requestAnimationFrame(() => window.print());
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('afterprint', done); };
+  }, [printing]);
   const { data: allCrops, isLoading } = useMasterCrops();
   const [showGate, setShowGate] = useState(true);
   const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goal, 3=zone, 4=result
@@ -204,7 +216,7 @@ const FirstGarden = () => {
   };
 
   const handlePrint = () => {
-    window.print();
+    setPrinting(true);
   };
 
   const canAdvance = (step === 0 && space) || (step === 1 && sun) || (step === 2 && goals.length > 0) || step === 3;
@@ -223,7 +235,7 @@ const FirstGarden = () => {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(140 15% 5%)' }}>
+    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(140 15% 5%)' }}>
       {/* Eshu Gate Opening */}
       <AnimatePresence>
         {showGate && (
@@ -255,7 +267,7 @@ const FirstGarden = () => {
           Step {step + 1} of 4
         </p>
       )}
-      <div className="flex justify-center gap-2 mb-8">
+      <div className="flex justify-center gap-2 mb-3">
         {[0, 1, 2, 3, 4].map(i => (
           <div
             key={i}
@@ -268,7 +280,7 @@ const FirstGarden = () => {
         ))}
       </div>
 
-      <div className="page-shell pb-56">
+      <div className="page-shell pb-6">
         <AnimatePresence mode="wait">
           {/* ─── STEPS 0-3: Questions ─── */}
           {step < 4 && step < 3 && (
@@ -306,7 +318,7 @@ const FirstGarden = () => {
                 )}
               </div>
 
-              <div className="grid gap-3">
+              <div className="wizard-choice-grid grid grid-cols-2 gap-3">
                 {(step === 0 ? SPACE_OPTIONS : step === 1 ? SUN_OPTIONS : GOAL_OPTIONS).map((opt) => {
                   const isSelected =
                     (step === 0 && space === opt.id) ||
@@ -324,7 +336,7 @@ const FirstGarden = () => {
                           setGoals(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]);
                         }
                       }}
-                      className="flex items-center gap-4 p-4 min-h-20 rounded-2xl text-left transition-all duration-300"
+                      className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)',
                         border: `2px solid ${isSelected ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)'}`,
@@ -332,7 +344,7 @@ const FirstGarden = () => {
                       }}
                     >
                       <div
-                        className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center"
+                        className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
                           background: isSelected ? 'hsl(130 50% 45% / 0.2)' : 'hsl(0 0% 12%)',
                           color: isSelected ? 'hsl(130 50% 60%)' : 'hsl(130 30% 55%)',
@@ -341,7 +353,7 @@ const FirstGarden = () => {
                         {opt.icon}
                       </div>
                       <div className="flex-1">
-                        <div className="font-bold text-xl" style={{ color: isSelected ? 'hsl(130 50% 75%)' : 'hsl(0 0% 90%)' }}>
+                        <div className="font-bold text-lg" style={{ color: isSelected ? 'hsl(130 50% 75%)' : 'hsl(0 0% 90%)' }}>
                           {opt.label}
                         </div>
                         <div className="text-base mt-0.5" style={{ color: 'hsl(0 0% 65%)' }}>
@@ -357,7 +369,7 @@ const FirstGarden = () => {
               </div>
 
               {/* Next button */}
-              <div className="mt-8 flex flex-col items-center gap-3">
+              <div className="scene-step-nav mt-4 flex flex-col items-center gap-3">
                 <div className="flex items-center justify-between gap-3 w-full">
                 {step > 0 && (
                 <button
@@ -532,7 +544,7 @@ const FirstGarden = () => {
             >
               {/* Celebration Header */}
               <motion.div
-                className="text-center mb-8"
+                className="text-center mb-4"
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', damping: 15, delay: 0.1 }}
@@ -561,10 +573,13 @@ const FirstGarden = () => {
                   )}
                 </p>
                 <p className="text-base mt-3" style={{ color: 'hsl(130 50% 65%)' }}>
-                  Here is what to plant. Scroll down to see.
+                  Tap a plant to see how to grow it.
                 </p>
               </motion.div>
 
+              {!isLoading && <div className="scene-topic-grid no-print">{recipe.map((crop, index) => <button key={crop.id} className="scene-button min-h-20 justify-start text-left" onClick={() => { setResultPlant(crop.id); setResultTask('plant'); }}>{index + 1}. {crop.common_name || crop.name}</button>)}<button className="scene-button" onClick={() => setResultTask('more')}>More and print</button></div>}
+              <TaskDialog open={!!resultTask} printing={printing} title={resultTask === 'more' ? 'More garden choices' : recipe.find(c => c.id === resultPlant)?.common_name || recipe.find(c => c.id === resultPlant)?.name || 'My garden plants'} onClose={() => setResultTask(null)}>
+              <div hidden={!printing && resultTask !== 'plant'}>
               {isLoading ? (
                 <div className="text-center py-12">
                   <Sprout className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'hsl(130 50% 45%)' }} />
@@ -582,6 +597,7 @@ const FirstGarden = () => {
                     return (
                       <motion.div
                         key={crop.id}
+                        hidden={!printing && resultPlant !== crop.id}
                         className="rounded-2xl p-5 relative overflow-hidden"
                         style={{
                           background: 'hsl(0 0% 7%)',
@@ -695,6 +711,7 @@ const FirstGarden = () => {
                 </div>
               )}
 
+              </div><div hidden={!printing && resultTask !== 'more'}>
               {/* What's Next section */}
               <motion.div
                 className="mt-8 p-5 rounded-2xl text-center"
@@ -758,6 +775,7 @@ const FirstGarden = () => {
                   💡 <strong>Tip:</strong> Start with 2 or 3 plants. You can add more later!
                 </p>
               </motion.div>
+              </div></TaskDialog>
             </motion.div>
           )}
         </AnimatePresence>

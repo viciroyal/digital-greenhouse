@@ -17,6 +17,11 @@ describe('Floating extras', () => {
       expect(showsFloatingExtras(page)).toBe(false);
     }
   });
+  it('hide floating extras while a scene task is open', () => {
+    expect(showsFloatingExtras('/stage', '?task=music')).toBe(false);
+    expect(showsFloatingExtras('/', '?task=plant')).toBe(false);
+    expect(showsFloatingExtras('/stage', '?other=choice')).toBe(true);
+  });
 
   it('keep counting a planning page as discovered while the growth seed is hidden', () => {
     const { container } = render(
@@ -39,7 +44,7 @@ describe('Shared page layout', () => {
     for (const page of ['/', '/studio-intake', '/crop-oracle', '/ten-by-ten', '/user-guide', '/profile']) {
       expect(hasSharedTopRow(page)).toBe(true);
     }
-    expect(hasSharedTopRow('/stage')).toBe(false);
+    expect(hasSharedTopRow('/stage')).toBe(true);
   });
 
   it('orders the garden plan into its five sections', () => {

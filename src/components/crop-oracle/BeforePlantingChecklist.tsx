@@ -10,8 +10,10 @@ const JOBS = [
   { id: 'water', icon: '💧', title: 'Get water and plant labels ready', help: 'Find a small watering can. Write each plant name on a label.' },
 ] as const;
 
-export default function BeforePlantingChecklist({ bed }: { bed?: BedCalculatorProps }) {
-  const [done, setDone] = useState<string[]>([]);
+export default function BeforePlantingChecklist({ bed, checked, onCheckedChange }: { bed?: BedCalculatorProps; checked?: string[]; onCheckedChange?: (done: string[]) => void }) {
+  const [localDone, setLocalDone] = useState<string[]>([]);
+  const done = checked ?? localDone;
+  const setDone = (update: (current: string[]) => string[]) => onCheckedChange ? onCheckedChange(update(done)) : setLocalDone(update);
   const allDone = done.length === JOBS.length;
 
   return (
