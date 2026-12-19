@@ -8,7 +8,7 @@ import { emptyBed, estimateBed, reconcileBed } from '@/components/crop-oracle/be
 import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
 import { bedFromSaved, readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
 import GardenBedDiagram from '@/components/crop-oracle/GardenBedDiagram';
-import { type BedSpotSelection } from '@/components/crop-oracle/bedDiagram';
+import { buildBedDiagram, cleanMarks, type BedMarks, type BedSpotSelection } from '@/components/crop-oracle/bedDiagram';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
@@ -270,10 +270,11 @@ const getSunRequirement = (crop: { category?: string; growth_habit?: string | nu
 const CropOracle = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [sceneTask, setSceneTask] = useSceneTask(['plants', 'bed', 'jobs', 'tools', 'more', 'details']);
+  const [sceneTask, setSceneTask] = useSceneTask(['plants', 'bed', 'jobs', 'tools', 'more', 'details', 'layout']);
   const [selectedPlantSlot, setSelectedPlantSlot] = useState(0);
   const [beforeJobs, setBeforeJobs] = useState<string[]>([]);
   const [measuredBedSpot, setMeasuredBedSpot] = useState<BedSpotSelection | null>(null);
+  const [bedMarks, setBedMarks] = useState<BedMarks>({});
   const [printing, setPrinting] = useState(false);
   const printPlan = () => setPrinting(true);
   useEffect(() => {
@@ -329,7 +330,7 @@ const CropOracle = () => {
   useEffect(() => {
     if (previousBedOwner.current && previousBedOwner.current !== savedBed.owner) {
       setBedSettings(emptyBed()); setManualOverrides({}); setStep(1); setEnvironment(null); setSelectedZone(null);
-      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError('');
+      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({});
       arrivedFromIntake.current = false;
     }
     previousBedOwner.current = savedBed.owner;
@@ -1190,8 +1191,11 @@ const CropOracle = () => {
       const row = bedEstimate.rows.find(row => row.plant.id === id);
       return [id, { ...choice, spacing: choice.spacing || (row?.spacing ? String(row.spacing) : '') }];
     }));
-    return readSavedBedPlan({ bed: { ...currentBed, choices }, environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, slots: chordCard.map(slot => slot.crop?.id || null) });
-  }, [currentBed, bedEstimate, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, chordCard]);
+    // Marked spots are kept only where they are still real spots in this bed.
+    const bed = { ...currentBed, choices };
+    const marks = cleanMarks(bedMarks, buildBedDiagram(bed, bedPlants).strips);
+    return readSavedBedPlan({ ...(Object.keys(marks).length ? { marks } : {}), bed, environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, slots: chordCard.map(slot => slot.crop?.id || null) });
+  }, [currentBed, bedEstimate, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, chordCard]);
   const bedSignature = JSON.stringify(bedSnapshot);
 
   useEffect(() => {
@@ -1210,7 +1214,7 @@ const CropOracle = () => {
     restoringPlan.current = true;
     setEnvironment(plan.environment); setSelectedZones(zones); setSelectedZone(zones[0]);
     setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState);
-    setManualOverrides(overrides); setBedSettings(bedFromSaved(plan)); setStep(3);
+    setManualOverrides(overrides); setBedSettings(bedFromSaved(plan)); setBedMarks((plan.marks ?? {}) as BedMarks); setStep(3);
     setBedSavedSignature(JSON.stringify(plan));
     if (plan.slots.some(id => id && !allCrops.some(c => c.id === id))) setBedSaveError('A saved plant is no longer available. Check your counts before saving again.');
   }, [savedBed.owner, savedBed.load.isSuccess, savedBed.load.data, allCrops, step]);
@@ -1220,7 +1224,7 @@ const CropOracle = () => {
     setBedSaveError('');
     try {
       const result = await savedBed.save.mutateAsync(bedSnapshot);
-      setBedSavedSignature(JSON.stringify(result.plan));
+      setBedSavedSignature(JSON.stringify(result.plan)); setBedMarks((result.plan.marks ?? {}) as BedMarks);
     } catch { setBedSaveError('Your bed settings were not saved. Check your connection and try Save bed settings again.'); }
   };
   const bedProps = { plants: bedPlants, settings: currentBed, onChange: setBedSettings, estimate: bedEstimate,
@@ -2039,15 +2043,18 @@ const CropOracle = () => {
               transition={{ duration: 0.3 }}
             >
               <div className="scene-workspace no-print" aria-label="Garden scene">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xl sm:text-2xl font-bubble">Your Garden Plan</h2>
-                  <button className="scene-button" onClick={() => setSceneTask('details')}>Mark plant spots</button>
+                  <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
+                    <button className="scene-button !px-2 text-sm sm:text-base" onClick={() => setSceneTask('details')}>Mark plant spots</button>
+                    <button className="scene-button !px-2 text-sm sm:text-base" onClick={() => setSceneTask('layout')}>My garden layout</button>
+                  </div>
                 </div>
                 <p className="text-sm text-muted-foreground">Tap a button to change your garden.</p>
                 {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode="scene"
                   settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants}
                   changed={bedSavedSignature !== bedSignature} missingPlants={savedDiagramMissing}
-                  selection={measuredBedSpot} onSelect={setMeasuredBedSpot}
+                  selection={measuredBedSpot} onSelect={setMeasuredBedSpot} marks={bedMarks} onMarksChange={setBedMarks}
                 /> : <div className="scene-empty">
                   <Sprout className="h-14 w-14 text-primary" aria-hidden="true" />
                   <h3 className="text-2xl font-bubble">Your garden starts here</h3>
@@ -2063,7 +2070,7 @@ const CropOracle = () => {
                 </div>
               </div>
               <TaskDialog open={!!sceneTask} printing={printing}
-                title={sceneTask === 'tools' && activeToolPanel ? GARDEN_TOOL_LESSONS[activeToolPanel].title : ({plants:'My plants',bed:'My garden bed size',jobs:'Before I plant',tools:'Garden tools',more:'More garden choices',details:'Plant details'}[sceneTask || ''] || 'My garden')}
+                title={sceneTask === 'tools' && activeToolPanel ? GARDEN_TOOL_LESSONS[activeToolPanel].title : ({plants:'My plants',bed:'My garden bed size',jobs:'Before I plant',tools:'Garden tools',more:'More garden choices',details:'Mark plant spots',layout:'My garden layout'}[sceneTask || ''] || 'My garden')}
                 onClose={() => { setSceneTask(null); setActiveToolPanel(null); }}
                 onBack={sceneTask === 'tools' && activeToolPanel ? () => setActiveToolPanel(null) : sceneTask === 'bed' && activeToolPanel === 'propagation' ? () => setSceneTask('tools') : undefined}
                 footer={<div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm flex-1">{bedProps.persistence.message}</p>{!bedProps.persistence.onSave && <button className="scene-button" onClick={() => navigate('/auth')}>Sign in to save bed settings</button>}{bedProps.persistence.onSave && <button className="scene-button scene-primary" onClick={saveBedSettings} disabled={bedProps.persistence.busy || !bedProps.persistence.canSave}>{bedProps.persistence.busy ? 'Saving bed settings…' : 'Save bed settings'}</button>}</div>}>
@@ -3629,7 +3636,10 @@ const CropOracle = () => {
               <div hidden={!printing && sceneTask !== 'bed'}><BedSizeCalculator {...bedProps} persistence={{...bedProps.persistence, onSave: undefined, onSignIn: undefined}} /></div>
               <div hidden={!printing && sceneTask !== 'jobs'}><BeforePlantingChecklist checked={beforeJobs} onCheckedChange={setBeforeJobs} /></div>
               <div hidden={!printing && sceneTask !== 'details'}>
-                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} selection={measuredBedSpot} onSelect={setMeasuredBedSpot} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
+                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode={printing ? "full" : "details"} settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} selection={measuredBedSpot} onSelect={setMeasuredBedSpot} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings to see plant positions.</p>}
+              </div>
+              <div hidden={!printing && sceneTask !== 'layout'}>
+                {savedBed.owner && savedBed.load.data?.plan ? <GardenBedDiagram mode="layout" settings={bedFromSaved(savedBed.load.data.plan)} plants={savedDiagramPlants} missingPlants={savedDiagramMissing} changed={bedSavedSignature !== bedSignature} marks={bedMarks} onMarksChange={setBedMarks} onOpenTask={setSceneTask} /> : <p>Choose your bed size and save bed settings. Then mark plant spots to build your garden layout.</p>}
               </div>
 
               <section id="plan-tools" hidden={!printing && sceneTask !== 'tools'} className="mt-0" aria-label="Garden tools">

@@ -1,6 +1,55 @@
 import { estimateBed, positiveNumber, type BedPlant, type BedSettings } from './bedEstimate';
 
 export interface BedSpotSelection { plantId: string; row: number; column: number }
+/** Marked planting spots per plant id, each as [row, column] in that plant's strip. */
+export type BedMarks = Record<string, [number, number][]>;
+export const MAX_BED_MARKS = 1500;
+type BedStrip = ReturnType<typeof buildBedDiagram>['strips'][number];
+
+export const countMarks = (marks: BedMarks) => Object.values(marks).reduce((sum, list) => sum + list.length, 0);
+export const isMarked = (marks: BedMarks, plantId: string, row: number, column: number) =>
+  !!marks[plantId]?.some(([r, c]) => r === row && c === column);
+
+/** Adds or removes one mark; refuses to grow past the saving limit. */
+export function toggleMark(marks: BedMarks, plantId: string, row: number, column: number): BedMarks {
+  const list = marks[plantId] ?? [];
+  if (isMarked(marks, plantId, row, column)) return { ...marks, [plantId]: list.filter(([r, c]) => r !== row || c !== column) };
+  if (countMarks(marks) >= MAX_BED_MARKS) return marks;
+  return { ...marks, [plantId]: [...list, [row, column]] };
+}
+
+export function canMarkWholeStrip(marks: BedMarks, strip: BedStrip) {
+  return !!strip.spots && countMarks(marks) - (marks[strip.plant.id]?.length ?? 0) + strip.spots <= MAX_BED_MARKS;
+}
+
+export function markWholeStrip(marks: BedMarks, strip: BedStrip): BedMarks {
+  if (!canMarkWholeStrip(marks, strip)) return marks;
+  const all: [number, number][] = [];
+  for (let row = 1; row <= strip.rows; row++) for (let column = 1; column <= strip.columns; column++) all.push([row, column]);
+  return { ...marks, [strip.plant.id]: all };
+}
+
+/** Keeps only marks that are real spots in these strips, without repeats, in one stable order. */
+export function cleanMarks(marks: BedMarks, strips: BedStrip[]): BedMarks {
+  const clean: BedMarks = {};
+  for (const strip of [...strips].sort((a, b) => a.plant.id.localeCompare(b.plant.id))) {
+    const seen = new Set<string>();
+    const list = (marks[strip.plant.id] ?? []).filter(([row, column]) => {
+      const key = `${row}-${column}`;
+      if (seen.has(key) || !measuredSpot(strip, row, column)) return false;
+      seen.add(key); return true;
+    }).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (list.length) clean[strip.plant.id] = list;
+  }
+  return clean;
+}
+
+/** The marked spots of each strip with their real distances (inches) from the bed's left and top edges. */
+export function buildGardenLayout(strips: BedStrip[], marks: BedMarks) {
+  const clean = cleanMarks(marks, strips);
+  const groups = strips.map(strip => ({ strip, spots: (clean[strip.plant.id] ?? []).map(([row, column]) => ({ row, column, ...measuredSpot(strip, row, column)! })) }));
+  return { groups, total: countMarks(clean), marks: clean };
+}
 
 /** Tape-measure labels rounded to the nearest eighth inch, carrying into feet. */
 export function feetAndInches(inches: number) {
@@ -20,7 +69,7 @@ export function bedRulerTicks(size: number) {
   return [...ticks, size];
 }
 
-export function measuredSpot(strip: ReturnType<typeof buildBedDiagram>['strips'][number], row: number, column: number) {
+export function measuredSpot(strip: BedStrip, row: number, column: number) {
   if (!strip.spots || !strip.spacing || !Number.isInteger(row) || !Number.isInteger(column)
     || row < 1 || row > strip.rows || column < 1 || column > strip.columns) return null;
   return { x: strip.firstX + (column - 1) * strip.spacing, y: strip.firstY + (row - 1) * strip.spacing };

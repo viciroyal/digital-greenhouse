@@ -14,6 +14,7 @@ const allowedOrigins = new Set([
 ]);
 const numberText = z.string().max(40).refine(v => v === '' || (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v) && Number.isFinite(Number(v)) && Number(v) > 0));
 const choice = z.object({ included: z.boolean(), start: z.enum(['', 'seeds', 'starts']), spacing: numberText }).strict();
+const mark = z.tuple([z.number().int().min(1).max(100000), z.number().int().min(1).max(100000)]);
 const planSchema = z.object({
   bed: z.object({ width: numberText, length: numberText, custom: z.boolean(), choices: z.record(z.string().uuid(), choice) }).strict(),
   environment: z.enum(['pot', 'raised-bed', 'farm', 'high-tunnel', 'food-forest']),
@@ -23,7 +24,11 @@ const planSchema = z.object({
   hardinessSubZone: z.string().max(10).nullable(),
   selectedState: z.string().max(100).nullable(),
   slots: z.array(z.string().uuid().nullable()).max(13),
-}).strict().refine(p => Object.keys(p.bed.choices).length <= 13);
+  // Marked planting spots per plant, [row, column]; only for plants in this bed.
+  marks: z.record(z.string().uuid(), z.array(mark).max(1500)).optional(),
+}).strict().refine(p => Object.keys(p.bed.choices).length <= 13)
+  .refine(p => Object.keys(p.marks ?? {}).every(id => id in p.bed.choices)
+    && Object.values(p.marks ?? {}).reduce((sum, list) => sum + list.length, 0) <= 1500);
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('load') }).strict(),
   z.object({ action: z.literal('save'), plan: planSchema }).strict(),

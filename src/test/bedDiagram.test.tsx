@@ -75,3 +75,47 @@ describe('Saved bed diagram placement', () => {
     expect(buildBedDiagram(bed, plants).estimate.validSize).toBe(false);
   });
 });
+import { buildGardenLayout, cleanMarks, countMarks, markWholeStrip, toggleMark, MAX_BED_MARKS, type BedMarks } from '@/components/crop-oracle/bedDiagram';
+import { readSavedBedPlan } from '@/components/crop-oracle/savedBedPlan';
+
+describe('Garden layout from marked spots', () => {
+  it('places each marked plant at its real distance from the bed edges', () => {
+    const { strips } = buildBedDiagram(settings(), plants);
+    let marks: BedMarks = toggleMark({}, 'a', 4, 2);
+    marks = toggleMark(marks, 'b', 2, 1);
+    const layout = buildGardenLayout(strips, marks);
+    expect(layout.total).toBe(2);
+    expect(layout.groups.map(g => [g.strip.plant.name, g.spots])).toEqual([
+      ['Lettuce', [{ row: 4, column: 2, x: 18, y: 42 }]],
+      ['Kale', [{ row: 2, column: 1, x: 36, y: 33 }]],
+    ]);
+  });
+  it('marks and unmarks one spot, and marks every spot of a plant strip', () => {
+    const { strips } = buildBedDiagram(settings(), plants);
+    const once = toggleMark({}, 'a', 1, 1);
+    expect(toggleMark(once, 'a', 1, 1).a).toEqual([]);
+    expect(buildGardenLayout(strips, markWholeStrip(once, strips[0])).groups[0].spots).toHaveLength(8);
+  });
+  it('drops marks that are no longer real spots, repeated marks, and unknown plants', () => {
+    const { strips } = buildBedDiagram(settings(), plants);
+    expect(cleanMarks({ a: [[4, 2], [4, 2], [5, 1], [1, 3]], zz: [[1, 1]], b: [] }, strips)).toEqual({ a: [[4, 2]] });
+    const small = settings(); small.length = '2';
+    expect(cleanMarks({ a: [[4, 2], [1, 1]] }, buildBedDiagram(small, plants).strips)).toEqual({ a: [[1, 1]] });
+  });
+  it('never holds more marks than can be saved', () => {
+    const big = reconcileBed({ ...emptyBed(), width: '40', length: '40' }, [plants[0]]);
+    const strip = buildBedDiagram(big, [plants[0]]).strips[0];
+    expect(markWholeStrip({}, strip)).toEqual({});
+    const fullMarks: BedMarks = { a: Array.from({ length: MAX_BED_MARKS }, (_, i) => [1 + Math.floor(i / 40), 1 + i % 40] as [number, number]) };
+    expect(countMarks(toggleMark(fullMarks, 'a', 40, 40))).toBe(MAX_BED_MARKS);
+  });
+  it('saves marks with the bed plan and still reads plans saved before marks existed', () => {
+    const id = '12345678-1234-4234-8234-123456789012';
+    const plan = { bed: { width: '4', length: '4', custom: false, choices: { [id]: { included: true, start: 'seeds', spacing: '12' } } }, environment: 'raised-bed', zoneHz: [639], proMode: false, hardinessZone: null, hardinessSubZone: null, selectedState: null, slots: [id] };
+    expect(readSavedBedPlan(plan)).not.toBeNull();
+    expect(readSavedBedPlan({ ...plan, marks: { [id]: [[1, 2], [3, 4]] } })!.marks).toEqual({ [id]: [[1, 2], [3, 4]] });
+    expect(readSavedBedPlan({ ...plan, marks: { [id]: [[0, 2]] } })).toBeNull();
+    expect(readSavedBedPlan({ ...plan, marks: { [id]: [[1.5, 2]] } })).toBeNull();
+    expect(readSavedBedPlan({ ...plan, marks: { 'not-an-id': [[1, 2]] } })).toBeNull();
+  });
+});

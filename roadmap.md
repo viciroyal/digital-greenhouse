@@ -1,4 +1,5 @@
 # Current work
+- [x] Mark planting spots (one at a time or a whole plant strip), build “My garden layout” from them with numbered circles and feet-and-inches distances, and save marks with Save bed settings; 224 tests and desktop/phone checks passed with simulated saves.
 - [x] Add measured rulers, row/column guides, and spot lookup in feet and inches (nearest ⅛ inch); 219 tests and desktop/phone checks passed with simulated saves, leaving the real garden unchanged.
 - [x] Add inches to presets and custom entry; verify unit switching, saved physical dimensions, and matching plant counts.
 - [x] Replace the long plan page with a screen-fit garden scene and single task pop-ups; preserve edits, job ticks, explicit saving, and full-plan print.
