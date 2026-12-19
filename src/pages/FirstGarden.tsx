@@ -5,7 +5,6 @@ import { useSceneTask } from '@/components/layout/useSceneTask';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import EshuLoader from '@/components/EshuLoader';
 import { ArrowLeft, ArrowRight, Sprout, Sun, SunMedium, CloudSun, TreePine, Salad, CookingPot, Flower2, Leaf, Check, Printer, ChevronRight, MapPin, X } from 'lucide-react';
 import { useMasterCrops, type MasterCrop } from '@/hooks/useMasterCrops';
 import { companionScore, getSynergyNotes } from '@/lib/companionScoring';
@@ -186,7 +185,6 @@ const FirstGarden = () => {
     return () => { cancelAnimationFrame(frame); window.removeEventListener('afterprint', done); };
   }, [printing]);
   const { data: allCrops, isLoading } = useMasterCrops();
-  const [showGate, setShowGate] = useState(true);
   const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goal, 3=zone, 4=result
   const [space, setSpace] = useState<SpaceOption | null>(null);
   const [sun, setSun] = useState<SunOption | null>(null);
@@ -232,82 +230,50 @@ const FirstGarden = () => {
     'Where do you live?',
   ];
 
-  // Auto-dismiss the gate after 3.5s
-  useEffect(() => {
-    const timer = setTimeout(() => setShowGate(false), 3500);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
-    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(140 15% 5%)' }}>
-      {/* Eshu Gate Opening */}
-      <AnimatePresence>
-        {showGate && (
-          <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center"
-            style={{ background: 'hsl(20 30% 5%)' }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <EshuLoader size="lg" message="Eshu is opening the gate..." />
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(var(--background))' }}>
       <PageHeader
         title="My First Garden"
-        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(130 50% 55%)' }} aria-hidden="true" />}
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(var(--muted-foreground))' }} aria-hidden="true" />}
         onBack={step > 0 ? handleBack : undefined}
       />
 
       {step < 4 && <div className="page-shell mt-3"><GardenJourneyBar selected="plan" done={[]} /></div>}
       {step < 4 && (
-        <p className="page-lede page-shell mt-4 mb-4">
+        <p className="page-lede page-shell mt-2 mb-2">
           Help anyone grow food, one simple step at a time.
         </p>
       )}
 
       {/* Progress dots */}
       {step < 4 && (
-        <p className="page-step mb-2" style={{ color: 'hsl(130 50% 65%)' }}>
+        <p className="page-step mb-2" style={{ color: 'hsl(var(--foreground))' }}>
           Step {step + 1} of 4
         </p>
       )}
-      <div className="flex justify-center gap-2 mb-3">
-        {[0, 1, 2, 3, 4].map(i => (
-          <div
-            key={i}
-            className="w-2.5 h-2.5 rounded-full transition-all duration-300"
-            style={{
-              background: i <= step ? 'hsl(130 50% 55%)' : 'hsl(0 0% 15%)',
-              boxShadow: i === step ? '0 0 8px hsl(130 50% 55% / 0.5)' : 'none',
-            }}
-          />
-        ))}
-      </div>
-
       <div className="page-shell pb-6">
         <AnimatePresence mode="wait">
           {/* ─── STEPS 0-3: Questions ─── */}
           {step < 4 && step < 3 && (
             <motion.div
               key={`step-${step}`}
-              initial={{ opacity: 0, x: 40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                 {stepTitles[step]}
               </h2>
 
               {/* Usage hint */}
-              <div className="flex items-center justify-center gap-2 mb-6">
+              <div className="flex items-center justify-center gap-2 mb-3">
                 <motion.p
                   className="text-base"
-                  style={{ color: 'hsl(130 50% 65%)' }}
-                  initial={{ opacity: 0, y: 5 }}
+                  style={{ color: 'hsl(var(--foreground))' }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
+                  transition={{ duration: 0.15 }}
                 >
                   {step === 0 && 'Tap one.'}
                   {step === 1 && 'Tap one.'}
@@ -316,7 +282,7 @@ const FirstGarden = () => {
                 {step === 2 && goals.length > 0 && (
                   <span
                     className="text-sm font-semibold px-3 py-1 rounded-full"
-                    style={{ background: 'hsl(130 50% 55% / 0.15)', color: 'hsl(130 50% 65%)' }}
+                    style={{ background: 'hsl(var(--secondary) / 0.15)', color: 'hsl(var(--foreground))' }}
                   >
                     {goals.length} picked
                   </span>
@@ -343,30 +309,30 @@ const FirstGarden = () => {
                       }}
                       className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
-                        background: isSelected ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)',
-                        border: `2px solid ${isSelected ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)'}`,
-                        boxShadow: isSelected ? '0 0 20px hsl(130 50% 45% / 0.25)' : 'none',
+                        background: isSelected ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                        border: `2px solid ${isSelected ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
+                        boxShadow: isSelected ? '0 0 20px hsl(var(--foreground) / 0.06)' : 'none',
                       }}
                     >
                       <div
                         className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
-                          background: isSelected ? 'hsl(130 50% 45% / 0.2)' : 'hsl(0 0% 12%)',
-                          color: isSelected ? 'hsl(130 50% 60%)' : 'hsl(130 30% 55%)',
+                          background: isSelected ? 'hsl(var(--secondary) / 0.2)' : 'hsl(var(--card))',
+                          color: isSelected ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))',
                         }}
                       >
                         {opt.icon}
                       </div>
                       <div className="flex-1">
-                        <div className="font-bold text-lg" style={{ color: isSelected ? 'hsl(130 50% 75%)' : 'hsl(0 0% 90%)' }}>
+                        <div className="font-bold text-lg" style={{ color: isSelected ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))' }}>
                           {opt.label}
                         </div>
-                        <div className="text-base mt-0.5" style={{ color: 'hsl(0 0% 65%)' }}>
+                        <div className="text-base mt-0.5" style={{ color: 'hsl(var(--foreground))' }}>
                           {opt.desc}
                         </div>
                       </div>
                       {isSelected && (
-                        <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(130 50% 55%)' }} />
+                        <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />
                       )}
                     </button>
                   );
@@ -379,8 +345,8 @@ const FirstGarden = () => {
                 {step > 0 && (
                 <button
                   onClick={handleBack}
-                  className="flex items-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg min-h-16"
-                  style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 80%)', border: '2px solid hsl(0 0% 22%)' }}
+                  className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-base min-h-11"
+                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '2px solid hsl(var(--border))' }}
                 >
                   <ArrowLeft className="w-5 h-5" />
                   Back
@@ -389,18 +355,18 @@ const FirstGarden = () => {
                 <motion.button
                   onClick={handleNext}
                   disabled={!canAdvance}
-                  className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
+                  className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-3 min-h-11 rounded-xl font-bold text-lg transition-all duration-300"
                   style={{
-                    background: canAdvance ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)',
-                    color: canAdvance ? 'hsl(0 0% 5%)' : 'hsl(0 0% 30%)',
-                    boxShadow: canAdvance ? '0 4px 25px hsl(130 50% 45% / 0.4)' : 'none',
+                    background: canAdvance ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+                    color: canAdvance ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                    boxShadow: canAdvance ? '0 4px 25px hsl(var(--foreground) / 0.06)' : 'none',
                     cursor: canAdvance ? 'pointer' : 'not-allowed',
                   }}
                   animate={canAdvance ? {
                     boxShadow: [
-                      '0 4px 20px hsl(130 50% 45% / 0.3)',
-                      '0 4px 35px hsl(130 50% 45% / 0.55)',
-                      '0 4px 20px hsl(130 50% 45% / 0.3)',
+                      '0 4px 20px hsl(var(--foreground) / 0.06)',
+                      '0 4px 35px hsl(var(--foreground) / 0.06)',
+                      '0 4px 20px hsl(var(--foreground) / 0.06)',
                     ],
                   } : {}}
                   transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
@@ -417,7 +383,7 @@ const FirstGarden = () => {
 
                 {/* Hint text */}
                 {!canAdvance && (
-                  <p className="text-base" style={{ color: 'hsl(0 0% 65%)' }}>
+                  <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>
                     {step === 2 ? 'Pick at least one to keep going.' : 'Pick one to keep going.'}
                   </p>
                 )}
@@ -426,7 +392,7 @@ const FirstGarden = () => {
                 <button
                   onClick={() => navigate('/studio-intake')}
                   className="text-base underline underline-offset-4 py-3 mt-2"
-                  style={{ color: 'hsl(0 0% 65%)' }}
+                  style={{ color: 'hsl(var(--foreground))' }}
                 >
                   More tools for grown-ups →
                 </button>
@@ -438,21 +404,21 @@ const FirstGarden = () => {
           {step === 3 && (
             <motion.div
               key="step-zone"
-              initial={{ opacity: 0, x: 40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                 {stepTitles[3]}
               </h2>
-              <p className="text-base text-center mb-6" style={{ color: 'hsl(130 50% 65%)' }}>
+              <p className="text-base text-center mb-6" style={{ color: 'hsl(var(--foreground))' }}>
                 Ask a grown-up to help. Tap your state.
               </p>
 
               <div
                 className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto rounded-xl p-3"
-                style={{ background: 'hsl(0 0% 6%)', border: '1px solid hsl(0 0% 12%)' }}
+                style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
               >
                 {US_STATES.map(state => {
                   const info = STATE_HARDINESS_ZONES[state];
@@ -467,9 +433,9 @@ const FirstGarden = () => {
                       }}
                       className="text-left px-3 py-3 min-h-11 rounded-lg text-base transition-all truncate"
                       style={{
-                        background: isActive ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)',
-                        border: `1.5px solid ${isActive ? 'hsl(130 50% 45%)' : 'hsl(0 0% 15%)'}`,
-                        color: isActive ? 'hsl(130 50% 70%)' : 'hsl(0 0% 80%)',
+                        background: isActive ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                        border: `1.5px solid ${isActive ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
+                        color: isActive ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))',
                       }}
                     >
                       <span className="font-semibold">{state}</span>
@@ -481,10 +447,10 @@ const FirstGarden = () => {
               {selectedState && (
                 <div
                   className="mt-3 px-3 py-2 rounded-xl flex items-center gap-2"
-                  style={{ background: 'hsl(130 30% 10%)', border: '1px solid hsl(130 50% 30% / 0.4)' }}
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
                 >
-                  <MapPin className="w-3.5 h-3.5" style={{ color: 'hsl(130 50% 55%)' }} />
-                  <span className="text-base" style={{ color: 'hsl(130 50% 70%)' }}>
+                  <MapPin className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+                  <span className="text-base" style={{ color: 'hsl(var(--foreground))' }}>
                     {selectedState} — growing zone {hardinessSubZone}
                   </span>
                   <button
@@ -496,7 +462,7 @@ const FirstGarden = () => {
                     aria-label="Clear state"
                     className="ml-auto p-2"
                   >
-                    <X className="w-5 h-5" style={{ color: 'hsl(0 0% 65%)' }} />
+                    <X className="w-5 h-5" style={{ color: 'hsl(var(--foreground))' }} />
                   </button>
                 </div>
               )}
@@ -504,24 +470,24 @@ const FirstGarden = () => {
               <div className="mt-6 flex items-center justify-between gap-3">
                 <button
                   onClick={handleBack}
-                  className="flex items-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg min-h-16"
-                  style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 80%)', border: '2px solid hsl(0 0% 22%)' }}
+                  className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-base min-h-11"
+                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '2px solid hsl(var(--border))' }}
                 >
                   <ArrowLeft className="w-5 h-5" />
                   Back
                 </button>
                 <motion.button
                   onClick={handleNext}
-                  className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-6 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
+                  className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-6 py-3 min-h-11 rounded-xl font-bold text-lg transition-all duration-300"
                   style={{
-                    background: 'hsl(130 50% 45%)',
-                    color: 'hsl(0 0% 5%)',
+                    background: 'hsl(var(--secondary))',
+                    color: 'hsl(var(--foreground))',
                   }}
                   animate={{
                     boxShadow: [
-                      '0 4px 20px hsl(130 50% 45% / 0.3)',
-                      '0 4px 35px hsl(130 50% 45% / 0.55)',
-                      '0 4px 20px hsl(130 50% 45% / 0.3)',
+                      '0 4px 20px hsl(var(--foreground) / 0.06)',
+                      '0 4px 35px hsl(var(--foreground) / 0.06)',
+                      '0 4px 20px hsl(var(--foreground) / 0.06)',
                     ],
                   }}
                   transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
@@ -542,7 +508,7 @@ const FirstGarden = () => {
           {step === 4 && (
             <motion.div
               key="result"
-              initial={{ opacity: 0, y: 30 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
               className="print:bg-white"
@@ -561,23 +527,23 @@ const FirstGarden = () => {
                 >
                   🎉
                 </motion.div>
-                <h2 className="text-3xl font-bold mb-2" style={{ color: 'hsl(130 50% 65%)' }}>
+                <h2 className="text-3xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                   Your Garden!
                 </h2>
-                <p className="text-xl font-bold" style={{ color: 'hsl(0 0% 90%)' }}>
+                <p className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>
                   {goals.includes('salads') && goals.length === 1 ? '🥗 Salad Garden' :
                    goals.includes('cooking') && goals.length === 1 ? '🍳 Dinner Veggie Garden' :
                    goals.includes('herbs') && goals.length === 1 ? '🌿 Herb and Tea Garden' :
                    goals.includes('flowers') && goals.length === 1 ? '🌸 Flower Garden' :
                    '🌱 Mix-and-Match Garden'}
                 </p>
-                <p className="text-base mt-2" style={{ color: 'hsl(0 0% 70%)' }}>
+                <p className="text-base mt-2" style={{ color: 'hsl(var(--foreground))' }}>
                   {space === 'windowsill' ? 'Window' : space === 'patio' ? 'Porch' : space === 'small-bed' ? 'Garden box' : 'Big yard'} · {sun === 'full' ? 'Lots of sun' : sun === 'partial' ? 'Some sun' : 'Mostly shade'} · {recipe.length} plants
                   {selectedState && hardinessSubZone && (
                     <span> · Zone {hardinessSubZone} ({STATE_HARDINESS_ZONES[selectedState]?.abbr})</span>
                   )}
                 </p>
-                <p className="text-base mt-3" style={{ color: 'hsl(130 50% 65%)' }}>
+                <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>
                   Tap a plant to see how to grow it.
                 </p>
               </motion.div>
@@ -587,12 +553,12 @@ const FirstGarden = () => {
               <div hidden={!printing && resultTask !== 'plant'}>
               {isLoading ? (
                 <div className="text-center py-12">
-                  <Sprout className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'hsl(130 50% 45%)' }} />
-                  <p className="text-base mt-3" style={{ color: 'hsl(0 0% 70%)' }}>Finding your plants...</p>
+                  <Sprout className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'hsl(var(--muted-foreground))' }} />
+                  <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>Finding your plants...</p>
                 </div>
               ) : recipe.length === 0 ? (
                 <div className="text-center py-12">
-                  <p className="text-base" style={{ color: 'hsl(0 0% 75%)' }}>We could not find plants for that. Go back and try other choices.</p>
+                  <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>We could not find plants for that. Go back and try other choices.</p>
                 </div>
               ) : (
                 <div className="grid gap-4">
@@ -605,15 +571,15 @@ const FirstGarden = () => {
                         hidden={!printing && resultPlant !== crop.id}
                         className="rounded-2xl p-5 relative overflow-hidden"
                         style={{
-                          background: 'hsl(0 0% 7%)',
-                          border: '1px solid hsl(130 50% 30% / 0.15)',
+                          background: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
                         }}
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.12, duration: 0.4 }}
                         whileHover={{
-                          borderColor: 'hsl(130 50% 45% / 0.4)',
-                          boxShadow: '0 0 25px hsl(130 50% 45% / 0.1)',
+                          borderColor: 'hsl(var(--primary) / 0.45)',
+                          boxShadow: '0 0 25px hsl(var(--foreground) / 0.06)',
                         }}
                       >
                         {/* Plant number badge */}
@@ -621,10 +587,10 @@ const FirstGarden = () => {
                           <motion.div
                             className="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold"
                             style={{
-                              background: 'linear-gradient(135deg, hsl(130 40% 15%), hsl(130 30% 10%))',
-                              color: 'hsl(130 50% 60%)',
-                              border: '2px solid hsl(130 50% 45% / 0.3)',
-                              boxShadow: '0 0 12px hsl(130 50% 45% / 0.15)',
+                              background: 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+                              color: 'hsl(var(--muted-foreground))',
+                              border: '2px solid hsl(var(--primary) / 0.45)',
+                              boxShadow: '0 0 12px hsl(var(--foreground) / 0.06)',
                             }}
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
@@ -633,36 +599,36 @@ const FirstGarden = () => {
                             {i + 1}
                           </motion.div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-xl" style={{ color: 'hsl(0 0% 92%)' }}>
+                            <h3 className="font-bold text-xl" style={{ color: 'hsl(var(--foreground))' }}>
                               {crop.common_name || crop.name}
                             </h3>
                             {crop.scientific_name && (
-                              <p className="text-xs italic mt-0.5" style={{ color: 'hsl(0 0% 55%)' }}>{crop.scientific_name}</p>
+                              <p className="text-xs italic mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{crop.scientific_name}</p>
                             )}
 
                             {/* Quick stats row */}
                             <div className="flex gap-2 mt-2 flex-wrap">
                               {crop.harvest_days && (
-                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
-                                  style={{ background: 'hsl(200 30% 12%)', color: 'hsl(200 50% 65%)', border: '1px solid hsl(200 40% 25% / 0.3)' }}>
+                                <span className="text-xs font-body px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
                                   ⏱ {crop.harvest_days} days
                                 </span>
                               )}
                               {crop.est_yield_lbs_per_plant != null && (
-                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
-                                  style={{ background: 'hsl(130 30% 12%)', color: 'hsl(130 50% 65%)', border: '1px solid hsl(130 40% 25% / 0.3)' }}>
+                                <span className="text-xs font-body px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
                                   🌾 ~{crop.est_yield_lbs_per_plant} lbs
                                 </span>
                               )}
                               {crop.hardiness_zone_min != null && crop.hardiness_zone_max != null && (
-                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
-                                  style={{ background: 'hsl(140 30% 12%)', color: 'hsl(140 50% 60%)', border: '1px solid hsl(140 40% 25% / 0.3)' }}>
+                                <span className="text-xs font-body px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                                   🌍 Zone {Math.floor(crop.hardiness_zone_min)}–{Math.floor(crop.hardiness_zone_max)}
                                 </span>
                               )}
                               {hardinessZone && crop.planting_season && crop.planting_season.length > 0 && (
-                                <span className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
-                                  style={{ background: 'hsl(200 40% 12%)', color: 'hsl(200 60% 60%)', border: '1px solid hsl(200 40% 25% / 0.3)' }}>
+                                <span className="text-xs font-body px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                                   📅 {getZoneAwarePlantingWindows(crop.planting_season, hardinessZone).map(w => w.window).join(' · ')}
                                 </span>
                               )}
@@ -673,11 +639,11 @@ const FirstGarden = () => {
                               <div className="flex gap-1.5 mt-2 flex-wrap">
                                 {synergies.map((note, k) => (
                                   <span key={k}
-                                    className="text-xs font-mono px-2 py-1 rounded-lg inline-flex items-center gap-1"
+                                    className="text-xs font-body px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                     style={{
-                                      background: note.type === 'companion' ? 'hsl(270 30% 12%)' : 'hsl(0 30% 12%)',
-                                      color: note.type === 'companion' ? 'hsl(270 50% 70%)' : 'hsl(0 50% 65%)',
-                                      border: `1px solid ${note.type === 'companion' ? 'hsl(270 40% 25% / 0.3)' : 'hsl(0 40% 25% / 0.3)'}`,
+                                      background: note.type === 'companion' ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                                      color: note.type === 'companion' ? 'hsl(var(--foreground))' : 'hsl(var(--destructive))',
+                                      border: `1px solid ${note.type === 'companion' ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
                                     }}
                                   >
                                     {note.type === 'companion' ? '✦' : '⚠'} {note.message}
@@ -688,20 +654,20 @@ const FirstGarden = () => {
 
                             {/* Step-by-step instructions */}
                             <div className="mt-3 space-y-1.5">
-                              <p className="text-base font-semibold mb-1" style={{ color: 'hsl(130 50% 65%)' }}>
+                              <p className="text-base font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
                                 How to grow it:
                               </p>
                               {instructions.map((inst, j) => (
                                 <motion.div
                                   key={j}
                                   className="flex items-start gap-2.5 text-base rounded-lg px-2.5 py-2"
-                                  style={{ color: 'hsl(0 0% 80%)', background: 'hsl(0 0% 5%)' }}
-                                  initial={{ opacity: 0, x: -10 }}
+                                  style={{ color: 'hsl(var(--foreground))', background: 'hsl(var(--card))' }}
+                                  initial={false}
                                   animate={{ opacity: 1, x: 0 }}
                                   transition={{ delay: i * 0.12 + j * 0.08 + 0.3 }}
                                 >
                                   <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
-                                    style={{ background: 'hsl(130 40% 15%)', color: 'hsl(130 50% 55%)', border: '1px solid hsl(130 50% 45% / 0.2)' }}>
+                                    style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.45)' }}>
                                     {j + 1}
                                   </span>
                                   <span>{inst}</span>
@@ -720,21 +686,21 @@ const FirstGarden = () => {
               {/* What's Next section */}
               <motion.div
                 className="mt-8 p-5 rounded-2xl text-center"
-                style={{ background: 'hsl(45 20% 7%)', border: '1px solid hsl(45 40% 25% / 0.3)' }}
+                style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
               >
-                <p className="text-lg font-bold mb-1" style={{ color: 'hsl(45 60% 65%)' }}>For grown-ups</p>
-                <p className="text-base mb-4" style={{ color: 'hsl(45 40% 70%)' }}>
+                <p className="text-lg font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>For grown-ups</p>
+                <p className="text-base mb-4" style={{ color: 'hsl(var(--foreground))' }}>
                   Print this plan, or sort these plants into beds or pots and see where each one goes.
                 </p>
                 <div className="flex flex-wrap gap-3 justify-center print:hidden">
                   <motion.button
                     onClick={handlePrint}
                     className="flex items-center gap-2 px-5 py-3 min-h-12 rounded-xl text-base font-semibold transition-all"
-                    style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 85%)', border: '1px solid hsl(0 0% 25%)' }}
-                    whileHover={{ scale: 1.03, borderColor: 'hsl(0 0% 30%)' }}
+                    style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}
+                    whileHover={{ scale: 1.03, borderColor: 'hsl(var(--border))' }}
                     whileTap={{ scale: 0.97 }}
                   >
                     <Printer className="w-5 h-5" />
@@ -744,15 +710,15 @@ const FirstGarden = () => {
                     onClick={() => planPlaces()}
                     className="flex items-center gap-2 px-5 py-3 min-h-12 rounded-xl text-base font-semibold transition-all"
                     style={{
-                      background: 'hsl(130 40% 15%)',
-                      color: 'hsl(130 50% 70%)',
-                      border: '1px solid hsl(130 50% 45% / 0.3)',
+                      background: 'hsl(var(--card))',
+                      color: 'hsl(var(--foreground))',
+                      border: '1px solid hsl(var(--primary) / 0.45)',
                     }}
                     animate={{
                       boxShadow: [
-                        '0 0 10px hsl(130 50% 45% / 0.15)',
-                        '0 0 25px hsl(130 50% 45% / 0.35)',
-                        '0 0 10px hsl(130 50% 45% / 0.15)',
+                        '0 0 10px hsl(var(--foreground) / 0.06)',
+                        '0 0 25px hsl(var(--foreground) / 0.06)',
+                        '0 0 10px hsl(var(--foreground) / 0.06)',
                       ],
                     }}
                     transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
@@ -771,12 +737,12 @@ const FirstGarden = () => {
               {/* Beginner tip */}
               <motion.div
                 className="mt-4 p-3 rounded-xl text-center"
-                style={{ background: 'hsl(45 30% 8%)', border: '1px solid hsl(45 40% 25% / 0.2)' }}
+                style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
               >
-                <p className="text-base" style={{ color: 'hsl(45 40% 70%)' }}>
+                <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>
                   💡 <strong>Tip:</strong> Start with 2 or 3 plants. You can add more later!
                 </p>
               </motion.div>

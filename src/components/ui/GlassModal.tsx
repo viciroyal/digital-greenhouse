@@ -5,12 +5,12 @@ import { cn } from '@/lib/utils';
 
 /**
  * GLASS MODAL - Unified Glassmorphism Modal System
- * 
+ *
  * A standardized modal component following the Rooted Mosaic design system:
  * - Glassmorphism: rgba(0,0,0,0.7), backdrop-blur(20px), white border 0.1 opacity
  * - Heavy rounding: 25px+ borders
  * - Organic, cosmic aesthetic with gemstone accents
- * 
+ *
  * Variants:
  * - default: Standard glass dark modal
  * - cosmic: Deep space gradient background
@@ -26,34 +26,34 @@ interface GlassModalProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
-  
+
   /** Modal variant for different visual themes */
   variant?: GlassModalVariant;
-  
+
   /** Modal size preset */
   size?: GlassModalSize;
-  
+
   /** Show close button */
   showClose?: boolean;
-  
+
   /** Custom close button style */
   closeVariant?: 'glass' | 'wax-seal' | 'gold';
-  
+
   /** Allow clicking backdrop to close */
   closeOnBackdrop?: boolean;
-  
+
   /** Additional classes for the modal container */
   className?: string;
-  
+
   /** Additional classes for the backdrop */
   backdropClassName?: string;
-  
+
   /** Custom header content */
   header?: ReactNode;
-  
+
   /** Custom footer content */
   footer?: ReactNode;
-  
+
   /** Disable scroll inside modal */
   noScroll?: boolean;
 }
@@ -73,94 +73,94 @@ const variantStyles: Record<GlassModalVariant, {
 }> = {
   default: {
     container: {
-      background: 'rgba(0, 0, 0, 0.7)',
-      backdropFilter: 'blur(20px)',
-      WebkitBackdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.1)',
-      boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+      background: 'hsl(var(--card))',
+      backdropFilter: 'none',
+      WebkitBackdropFilter: 'none',
+      border: '1px solid hsl(var(--border))',
+      boxShadow: 'var(--shadow-soft)',
     },
     containerClass: 'rounded-3xl',
     backdrop: {
-      background: 'rgba(0, 0, 0, 0.6)',
-      backdropFilter: 'blur(8px)',
+      background: 'hsl(var(--foreground) / 0.25)',
+      backdropFilter: 'none',
     },
   },
   cosmic: {
     container: {
-      background: 'linear-gradient(180deg, hsl(240 50% 8%) 0%, hsl(260 40% 6%) 50%, hsl(280 35% 8%) 100%)',
-      border: '1px solid rgba(147, 112, 219, 0.2)',
-      boxShadow: '0 20px 80px rgba(147, 112, 219, 0.15), inset 0 0 60px rgba(147, 112, 219, 0.05)',
+      background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 50%, hsl(var(--card)) 100%)',
+      border: '1px solid hsl(var(--border))',
+      boxShadow: 'var(--shadow-soft)',
     },
     containerClass: 'rounded-3xl',
     backdrop: {
-      background: 'radial-gradient(ellipse at 50% 30%, hsl(280 50% 10%), hsl(250 40% 3%))',
+      background: 'radial-gradient(ellipse at 50% 30%, hsl(var(--card)), hsl(var(--card)))',
     },
   },
   soil: {
     container: {
-      background: 'linear-gradient(180deg, hsl(20 40% 12%) 0%, hsl(25 35% 10%) 50%, hsl(20 40% 12%) 100%)',
-      border: '3px solid hsl(51 80% 45%)',
-      boxShadow: '0 0 60px hsl(51 80% 40% / 0.3), 0 20px 60px rgba(0,0,0,0.6), inset 0 0 100px hsl(51 50% 20% / 0.1)',
+      background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 50%, hsl(var(--card)) 100%)',
+      border: '3px solid hsl(var(--primary) / 0.45)',
+      boxShadow: 'var(--shadow-soft)',
     },
     containerClass: 'rounded-2xl',
     backdrop: {
-      background: 'radial-gradient(ellipse at 50% 30%, hsl(280 50% 15%), hsl(250 40% 5%))',
+      background: 'radial-gradient(ellipse at 50% 30%, hsl(var(--card)), hsl(var(--card)))',
     },
   },
   parchment: {
     container: {
-      background: 'linear-gradient(135deg, hsl(35 40% 85%) 0%, hsl(30 35% 80%) 25%, hsl(35 45% 82%) 50%, hsl(28 38% 78%) 75%, hsl(32 42% 83%) 100%)',
-      boxShadow: '0 20px 60px rgba(0,0,0,0.5), inset 0 0 100px hsl(30 30% 70% / 0.3)',
+      background: 'linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--secondary)) 25%, hsl(var(--secondary)) 50%, hsl(var(--secondary)) 75%, hsl(var(--secondary)) 100%)',
+      boxShadow: 'var(--shadow-soft)',
     },
     containerClass: 'rounded-lg',
     backdrop: {
-      background: 'rgba(0, 0, 0, 0.7)',
-      backdropFilter: 'blur(4px)',
+      background: 'hsl(var(--foreground) / 0.25)',
+      backdropFilter: 'none',
     },
   },
   lab: {
     container: {
-      background: 'linear-gradient(180deg, hsl(200 40% 8%) 0%, hsl(220 50% 6%) 50%, hsl(200 40% 8%) 100%)',
-      borderLeft: '1px solid hsl(200 60% 30% / 0.3)',
-      boxShadow: '-20px 0 60px rgba(0, 150, 200, 0.15)',
+      background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 50%, hsl(var(--card)) 100%)',
+      borderLeft: '1px solid hsl(var(--border))',
+      boxShadow: 'var(--shadow-soft)',
     },
     containerClass: 'rounded-none',
     backdrop: {
-      background: 'rgba(0, 0, 0, 0.6)',
-      backdropFilter: 'blur(8px)',
+      background: 'hsl(var(--foreground) / 0.25)',
+      backdropFilter: 'none',
     },
   },
 };
 
-const CloseButton = ({ 
-  variant, 
-  onClick 
-}: { 
+const CloseButton = ({
+  variant,
+  onClick
+}: {
   variant: 'glass' | 'wax-seal' | 'gold';
   onClick: () => void;
 }) => {
   const styles: Record<typeof variant, { container: React.CSSProperties; icon: React.CSSProperties }> = {
     glass: {
       container: {
-        background: 'rgba(255, 255, 255, 0.1)',
-        backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255, 255, 255, 0.15)',
+        background: 'hsl(var(--card))',
+        backdropFilter: 'none',
+        border: '1px solid hsl(var(--border))',
       },
-      icon: { color: 'hsl(0 0% 80%)' },
+      icon: { color: 'hsl(var(--foreground))' },
     },
     'wax-seal': {
       container: {
-        background: 'radial-gradient(circle at 30% 30%, hsl(0 60% 45%), hsl(0 50% 30%))',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.4), inset 0 1px 2px hsl(0 60% 60%)',
+        background: 'radial-gradient(circle at 30% 30%, hsl(var(--secondary)), hsl(var(--secondary)))',
+        boxShadow: 'var(--shadow-soft)',
       },
       icon: { color: 'rgba(255, 255, 255, 0.8)' },
     },
     gold: {
       container: {
-        background: 'hsl(0 0% 15% / 0.8)',
-        border: '1px solid hsl(51 80% 40% / 0.5)',
+        background: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--primary) / 0.45)',
       },
-      icon: { color: 'hsl(40 30% 70%)' },
+      icon: { color: 'hsl(var(--foreground))' },
     },
   };
 
@@ -274,7 +274,7 @@ export const GlassModalHeader = ({
   icon,
   title,
   subtitle,
-  accentColor = 'hsl(51 100% 55%)',
+  accentColor = 'hsl(var(--muted-foreground))',
 }: {
   icon?: ReactNode;
   title: string;
@@ -303,8 +303,8 @@ export const GlassModalHeader = ({
     </h2>
     {subtitle && (
       <p
-        className="text-sm font-mono tracking-wider"
-        style={{ color: 'hsl(40 50% 60%)' }}
+        className="text-sm font-body tracking-wider"
+        style={{ color: 'hsl(var(--muted-foreground))' }}
       >
         {subtitle}
       </p>
@@ -320,32 +320,32 @@ export const GoldCornerAccents = () => (
     <div
       className="absolute top-0 left-0 w-12 h-12"
       style={{
-        borderTop: '3px solid hsl(51 80% 50%)',
-        borderLeft: '3px solid hsl(51 80% 50%)',
+        borderTop: '3px solid hsl(var(--primary) / 0.45)',
+        borderLeft: '3px solid hsl(var(--primary) / 0.45)',
         borderTopLeftRadius: '12px',
       }}
     />
     <div
       className="absolute top-0 right-0 w-12 h-12"
       style={{
-        borderTop: '3px solid hsl(51 80% 50%)',
-        borderRight: '3px solid hsl(51 80% 50%)',
+        borderTop: '3px solid hsl(var(--primary) / 0.45)',
+        borderRight: '3px solid hsl(var(--primary) / 0.45)',
         borderTopRightRadius: '12px',
       }}
     />
     <div
       className="absolute bottom-0 left-0 w-12 h-12"
       style={{
-        borderBottom: '3px solid hsl(51 80% 50%)',
-        borderLeft: '3px solid hsl(51 80% 50%)',
+        borderBottom: '3px solid hsl(var(--primary) / 0.45)',
+        borderLeft: '3px solid hsl(var(--primary) / 0.45)',
         borderBottomLeftRadius: '12px',
       }}
     />
     <div
       className="absolute bottom-0 right-0 w-12 h-12"
       style={{
-        borderBottom: '3px solid hsl(51 80% 50%)',
-        borderRight: '3px solid hsl(51 80% 50%)',
+        borderBottom: '3px solid hsl(var(--primary) / 0.45)',
+        borderRight: '3px solid hsl(var(--primary) / 0.45)',
         borderBottomRightRadius: '12px',
       }}
     />
@@ -357,7 +357,7 @@ export const GoldCornerAccents = () => (
  */
 export const FloatingParticles = ({
   count = 30,
-  color = 'hsl(51 80% 55%)',
+  color = 'hsl(var(--muted-foreground))',
 }: {
   count?: number;
   color?: string;

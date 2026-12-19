@@ -202,8 +202,8 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
         transition={{ delay: 1 }}
         className="mt-8 p-6 rounded-2xl"
         style={{
-          background: 'linear-gradient(180deg, hsl(20 30% 12%) 0%, hsl(15 35% 8%) 100%)',
-          border: '2px solid hsl(25 40% 25%)',
+          background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 100%)',
+          border: '2px solid hsl(var(--border))',
         }}
       >
         {/* Header */}
@@ -211,21 +211,21 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
           <motion.div
             className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{
-              background: 'linear-gradient(145deg, hsl(25 50% 20%), hsl(15 45% 12%))',
-              border: '1px solid hsl(25 50% 35%)',
+              background: 'linear-gradient(145deg, hsl(var(--card)), hsl(var(--card)))',
+              border: '1px solid hsl(var(--border))',
             }}
             animate={{
               boxShadow: [
-                '0 0 10px hsl(25 70% 40% / 0.2)',
-                '0 0 20px hsl(25 70% 50% / 0.4)',
-                '0 0 10px hsl(25 70% 40% / 0.2)',
+                '0 0 10px hsl(var(--foreground) / 0.06)',
+                '0 0 20px hsl(var(--foreground) / 0.06)',
+                '0 0 10px hsl(var(--foreground) / 0.06)',
               ],
             }}
             transition={{ duration: 3, repeat: Infinity }}
           >
-            <Flame 
-              className="w-6 h-6" 
-              style={{ color: 'hsl(25 80% 55%)' }}
+            <Flame
+              className="w-6 h-6"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             />
           </motion.div>
           <div>
@@ -233,7 +233,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
               className="text-lg tracking-wider mb-1"
               style={{
                 fontFamily: "'Staatliches', sans-serif",
-                color: 'hsl(25 70% 60%)',
+                color: 'hsl(var(--muted-foreground))',
               }}
             >
               THE GREEN CORN CEREMONY
@@ -242,7 +242,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
               className="text-sm tracking-widest"
               style={{
                 fontFamily: "'Space Mono', monospace",
-                color: 'hsl(25 50% 45%)',
+                color: 'hsl(var(--muted-foreground))',
               }}
             >
               (Posketv)
@@ -255,10 +255,10 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
           className="text-sm leading-relaxed mb-6 italic"
           style={{
             fontFamily: "'Space Mono', monospace",
-            color: 'hsl(40 40% 65%)',
+            color: 'hsl(var(--foreground))',
           }}
         >
-          "When the corn is ripe, we extinguish the old fire and light the new. 
+          "When the corn is ripe, we extinguish the old fire and light the new.
           All debts are forgiven."
         </p>
 
@@ -267,8 +267,8 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
           <motion.div
             className="mb-4 p-3 rounded-lg flex items-center gap-3"
             style={{
-              background: 'hsl(45 40% 15% / 0.5)',
-              border: '1px solid hsl(45 50% 40%)',
+              background: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--primary) / 0.45)',
             }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -278,7 +278,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
               className="text-xs"
               style={{
                 fontFamily: "'Space Mono', monospace",
-                color: 'hsl(45 60% 65%)',
+                color: 'hsl(var(--foreground))',
               }}
             >
               Your "Master Steward" badge will be preserved through the renewal.
@@ -291,15 +291,15 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
           className="w-full py-4 rounded-xl flex items-center justify-center gap-3 text-sm tracking-widest"
           style={{
             fontFamily: "'Staatliches', sans-serif",
-            background: 'hsl(0 0% 18%)',
-            border: '2px solid hsl(0 0% 30%)',
-            color: 'hsl(0 0% 60%)',
+            background: 'hsl(var(--card))',
+            border: '2px solid hsl(var(--border))',
+            color: 'hsl(var(--muted-foreground))',
           }}
           whileHover={{
-            background: 'linear-gradient(145deg, hsl(25 60% 25%), hsl(15 50% 18%))',
-            borderColor: 'hsl(25 70% 50%)',
-            color: 'hsl(25 80% 70%)',
-            boxShadow: '0 0 30px hsl(25 70% 40% / 0.4)',
+            background: 'linear-gradient(145deg, hsl(var(--card)), hsl(var(--card)))',
+            borderColor: 'hsl(var(--primary) / 0.45)',
+            color: 'hsl(var(--foreground))',
+            boxShadow: '0 0 30px hsl(var(--foreground) / 0.06)',
           }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setIsConfirmOpen(true)}
@@ -314,22 +314,22 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
         <DialogContent
           className="max-w-md"
           style={{
-            background: 'linear-gradient(180deg, hsl(0 30% 15%) 0%, hsl(15 35% 10%) 100%)',
-            border: '2px solid hsl(25 50% 40%)',
-            color: 'hsl(40 50% 85%)',
+            background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 100%)',
+            border: '2px solid hsl(var(--primary) / 0.45)',
+            color: 'hsl(var(--foreground))',
           }}
         >
           <DialogHeader>
             <DialogTitle
               className="text-xl tracking-wider flex items-center gap-3"
-              style={{ fontFamily: "'Staatliches', sans-serif", color: 'hsl(25 70% 60%)' }}
+              style={{ fontFamily: "'Staatliches', sans-serif", color: 'hsl(var(--muted-foreground))' }}
             >
-              <AlertTriangle className="w-6 h-6" style={{ color: 'hsl(45 80% 55%)' }} />
+              <AlertTriangle className="w-6 h-6" style={{ color: 'hsl(var(--muted-foreground))' }} />
               CONFIRM THE CEREMONY
             </DialogTitle>
             <DialogDescription
               className="text-sm pt-2"
-              style={{ fontFamily: "'Space Mono', monospace", color: 'hsl(40 40% 65%)' }}
+              style={{ fontFamily: "'Space Mono', monospace", color: 'hsl(var(--foreground))' }}
             >
               This sacred act cannot be undone.
             </DialogDescription>
@@ -339,28 +339,28 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
             <div
               className="p-4 rounded-xl"
               style={{
-                background: 'hsl(25 30% 12% / 0.8)',
-                border: '1px solid hsl(25 40% 30%)',
+                background: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--border))',
               }}
             >
               <p
                 className="text-sm leading-relaxed"
-                style={{ color: 'hsl(40 50% 75%)' }}
+                style={{ color: 'hsl(var(--foreground))' }}
               >
                 The following will occur:
               </p>
               <ul className="mt-3 space-y-2 text-xs" style={{ fontFamily: "'Space Mono', monospace" }}>
                 <li className="flex items-center gap-2">
-                  <span style={{ color: 'hsl(140 50% 50%)' }}>✓</span>
-                  <span style={{ color: 'hsl(40 40% 65%)' }}>Field Journal photos moved to "The Vault"</span>
+                  <span style={{ color: 'hsl(var(--muted-foreground))' }}>✓</span>
+                  <span style={{ color: 'hsl(var(--foreground))' }}>Field Journal photos moved to "The Vault"</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span style={{ color: 'hsl(140 50% 50%)' }}>✓</span>
-                  <span style={{ color: 'hsl(40 40% 65%)' }}>All 4 Level checklists reset to empty</span>
+                  <span style={{ color: 'hsl(var(--muted-foreground))' }}>✓</span>
+                  <span style={{ color: 'hsl(var(--foreground))' }}>All 4 Level checklists reset to empty</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span style={{ color: 'hsl(45 80% 55%)' }}>👑</span>
-                  <span style={{ color: 'hsl(45 60% 65%)' }}>Master Steward badge preserved (if earned)</span>
+                  <span style={{ color: 'hsl(var(--muted-foreground))' }}>👑</span>
+                  <span style={{ color: 'hsl(var(--foreground))' }}>Master Steward badge preserved (if earned)</span>
                 </li>
               </ul>
             </div>
@@ -372,9 +372,9 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
                 onClick={() => setIsConfirmOpen(false)}
                 disabled={isProcessing}
                 style={{
-                  background: 'hsl(0 0% 15%)',
-                  borderColor: 'hsl(0 0% 30%)',
-                  color: 'hsl(0 0% 60%)',
+                  background: 'hsl(var(--card))',
+                  borderColor: 'hsl(var(--border))',
+                  color: 'hsl(var(--muted-foreground))',
                 }}
               >
                 Cancel
@@ -383,12 +383,12 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
                 className="flex-1 py-2 px-4 rounded-md flex items-center justify-center gap-2 text-sm"
                 style={{
                   fontFamily: "'Staatliches', sans-serif",
-                  background: 'linear-gradient(145deg, hsl(25 60% 35%), hsl(15 50% 25%))',
-                  border: '2px solid hsl(25 70% 50%)',
-                  color: 'hsl(40 90% 85%)',
+                  background: 'linear-gradient(145deg, hsl(var(--secondary)), hsl(var(--card)))',
+                  border: '2px solid hsl(var(--primary) / 0.45)',
+                  color: 'hsl(var(--foreground))',
                 }}
                 whileHover={{
-                  boxShadow: '0 0 25px hsl(25 70% 50% / 0.5)',
+                  boxShadow: '0 0 25px hsl(var(--foreground) / 0.06)',
                 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={performCeremony}
@@ -421,7 +421,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             style={{
-              background: 'hsl(15 50% 5% / 0.95)',
+              background: 'hsl(var(--card))',
             }}
           >
             {/* Fire particles */}
@@ -461,7 +461,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
                 width: '300px',
                 height: '300px',
                 borderRadius: '50%',
-                background: 'radial-gradient(circle, hsl(25 80% 50% / 0.4) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, hsl(var(--secondary)) 0%, transparent 70%)',
                 bottom: '20%',
               }}
               animate={{
@@ -481,9 +481,9 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
               <motion.div
                 animate={{
                   textShadow: [
-                    '0 0 20px hsl(25 80% 50% / 0.5)',
-                    '0 0 40px hsl(25 80% 60% / 0.8)',
-                    '0 0 20px hsl(25 80% 50% / 0.5)',
+                    '0 0 20px hsl(var(--foreground) / 0.06)',
+                    '0 0 40px hsl(var(--foreground) / 0.06)',
+                    '0 0 20px hsl(var(--foreground) / 0.06)',
                   ],
                 }}
                 transition={{ duration: 2, repeat: Infinity }}
@@ -492,7 +492,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
                   className="text-3xl sm:text-4xl mb-4 tracking-widest"
                   style={{
                     fontFamily: "'Staatliches', sans-serif",
-                    color: 'hsl(25 80% 70%)',
+                    color: 'hsl(var(--foreground))',
                   }}
                 >
                   THE OLD DEBTS ARE FORGIVEN
@@ -501,7 +501,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
                   className="text-xl sm:text-2xl tracking-wide"
                   style={{
                     fontFamily: "'Staatliches', sans-serif",
-                    color: 'hsl(45 70% 65%)',
+                    color: 'hsl(var(--foreground))',
                   }}
                 >
                   THE NEW CYCLE BEGINS
@@ -512,7 +512,7 @@ const GreenCornCeremony = ({ userId, hasMasterStewardBadge, onReset }: GreenCorn
                 className="mt-6 text-sm"
                 style={{
                   fontFamily: "'Space Mono', monospace",
-                  color: 'hsl(40 40% 55%)',
+                  color: 'hsl(var(--muted-foreground))',
                 }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

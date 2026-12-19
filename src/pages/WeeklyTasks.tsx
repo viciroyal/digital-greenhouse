@@ -35,12 +35,12 @@ interface WeeklyTask {
 }
 
 const TASK_TYPE_META: Record<string, { label: string; color: string; icon: typeof Sprout }> = {
-  seed_start:  { label: '🏠 SEED START',  color: 'hsl(270 50% 55%)', icon: Sprout },
-  transplant:  { label: '🌱 TRANSPLANT',  color: 'hsl(140 50% 50%)', icon: Leaf },
-  direct_sow:  { label: '🌰 DIRECT SOW',  color: 'hsl(90 50% 50%)',  icon: Shovel },
-  harvest:     { label: '🌾 HARVEST',      color: 'hsl(45 70% 55%)',  icon: Scissors },
-  soil:        { label: '🧪 SOIL PREP',    color: 'hsl(25 50% 50%)',  icon: Droplets },
-  maintenance: { label: '🔧 FIELD TASK',   color: 'hsl(200 45% 55%)', icon: Clock },
+  seed_start:  { label: '🏠 SEED START',  color: 'hsl(var(--muted-foreground))', icon: Sprout },
+  transplant:  { label: '🌱 TRANSPLANT',  color: 'hsl(var(--muted-foreground))', icon: Leaf },
+  direct_sow:  { label: '🌰 DIRECT SOW',  color: 'hsl(var(--muted-foreground))',  icon: Shovel },
+  harvest:     { label: '🌾 HARVEST',      color: 'hsl(var(--muted-foreground))',  icon: Scissors },
+  soil:        { label: '🧪 SOIL PREP',    color: 'hsl(var(--muted-foreground))',  icon: Droplets },
+  maintenance: { label: '🔧 FIELD TASK',   color: 'hsl(var(--muted-foreground))', icon: Clock },
 };
 
 /* ─── SEASON → MONTH MAPPING ─── */
@@ -262,7 +262,7 @@ const WeeklyTasks = () => {
         cropName: '',
         recipeName: '',
         environment: '',
-        zoneColor: 'hsl(0 0% 40%)',
+        zoneColor: 'hsl(var(--foreground))',
         priority: task.priority === 'high' ? 'urgent' : task.priority === 'medium' ? 'this_week' : 'upcoming',
         description: task.task,
         daysUntil: 0,
@@ -280,7 +280,7 @@ const WeeklyTasks = () => {
         cropName: '',
         recipeName: '',
         environment: '',
-        zoneColor: 'hsl(200 60% 55%)',
+        zoneColor: 'hsl(var(--foreground))',
         priority: daysToFrost <= 7 ? 'urgent' : 'this_week',
         description: `First frost expected in ~${daysToFrost} days (${firstFrost.label}). Prepare row covers, harvest tender crops.`,
         daysUntil: daysToFrost,
@@ -344,28 +344,28 @@ const WeeklyTasks = () => {
         {/* Summary badges */}
         <div className="flex items-center justify-center gap-3 mb-6">
           {urgentCount > 0 && (
-            <span className="text-[9px] font-mono px-3 py-1 rounded-full animate-pulse"
-              style={{ background: 'hsl(0 50% 15%)', color: 'hsl(0 70% 65%)', border: '1px solid hsl(0 40% 30%)' }}>
+            <span className="text-sm font-body px-3 py-1 rounded-full animate-pulse"
+              style={{ background: 'hsl(var(--card))', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--border))' }}>
               <AlertTriangle className="w-3 h-3 inline mr-1" />
               {urgentCount} URGENT
             </span>
           )}
           {thisWeekCount > 0 && (
-            <span className="text-[9px] font-mono px-3 py-1 rounded-full"
-              style={{ background: 'hsl(140 30% 12%)', color: 'hsl(140 50% 55%)', border: '1px solid hsl(140 30% 25%)' }}>
+            <span className="text-sm font-body px-3 py-1 rounded-full"
+              style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
               {thisWeekCount} THIS WEEK
             </span>
           )}
-          <span className="text-[9px] font-mono px-3 py-1 rounded-full"
-            style={{ background: 'hsl(0 0% 8%)', color: 'hsl(0 0% 40%)', border: '1px solid hsl(0 0% 15%)' }}>
+          <span className="text-sm font-body px-3 py-1 rounded-full"
+            style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
             {weeklyTasks.length} TOTAL
           </span>
         </div>
 
         {/* Empty state */}
         {!recipesLoading && weeklyTasks.length === 0 && (
-          <div className="text-center py-16 rounded-xl" style={{ background: 'hsl(0 0% 5%)', border: '1px solid hsl(0 0% 10%)' }}>
-            <Sprout className="w-8 h-8 mx-auto mb-3" style={{ color: 'hsl(0 0% 20%)' }} />
+          <div className="text-center py-16 rounded-xl" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+            <Sprout className="w-8 h-8 mx-auto mb-3" style={{ color: 'hsl(var(--foreground))' }} />
             <p className="font-apothecary text-sm text-muted-foreground mb-1">No tasks this week</p>
             <p className="font-apothecary text-xs text-muted-foreground/60 mb-4">
               Save recipes in the Crop Oracle to generate weekly tasks
@@ -391,23 +391,23 @@ const WeeklyTasks = () => {
               <div
                 key={type}
                 className="rounded-xl overflow-hidden"
-                style={{ background: 'hsl(0 0% 5%)', border: `1px solid ${meta.color}20` }}
+                style={{ background: 'hsl(var(--card))', border: `1px solid ${meta.color}20` }}
               >
                 <button
                   onClick={() => setExpandedType(expandedType === type ? null : type)}
                   className="w-full px-4 py-3 flex items-center gap-2.5 text-left"
                 >
                   <Icon className="w-4 h-4" style={{ color: meta.color }} />
-                  <span className="text-[10px] font-mono tracking-wider flex-1" style={{ color: meta.color }}>
+                  <span className="text-sm font-body tracking-wider flex-1" style={{ color: meta.color }}>
                     {meta.label}
                   </span>
-                  <span className="text-[9px] font-mono px-2 py-0.5 rounded-full"
+                  <span className="text-sm font-body px-2 py-0.5 rounded-full"
                     style={{ background: `${meta.color}15`, color: meta.color }}>
                     {tasks.length}
                   </span>
                   <ChevronDown
                     className="w-3 h-3 transition-transform"
-                    style={{ color: 'hsl(0 0% 30%)', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                    style={{ color: 'hsl(var(--muted-foreground))', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
                   />
                 </button>
 
@@ -427,11 +427,11 @@ const WeeklyTasks = () => {
                             className="flex items-start gap-3 px-3 py-2.5 rounded-lg"
                             style={{
                               background: task.priority === 'urgent'
-                                ? 'hsl(0 40% 8% / 0.6)'
+                                ? 'hsl(var(--card))'
                                 : task.priority === 'this_week'
-                                  ? 'hsl(0 0% 7%)'
-                                  : 'hsl(0 0% 4%)',
-                              border: `1px solid ${task.priority === 'urgent' ? 'hsl(0 40% 25% / 0.4)' : 'hsl(0 0% 10%)'}`,
+                                  ? 'hsl(var(--card))'
+                                  : 'hsl(var(--card))',
+                              border: `1px solid ${task.priority === 'urgent' ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
                             }}
                           >
                             <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
@@ -439,34 +439,34 @@ const WeeklyTasks = () => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-0.5">
                                 {task.cropName && (
-                                  <span className="text-[10px] font-mono font-bold" style={{ color: 'hsl(0 0% 70%)' }}>
+                                  <span className="text-sm font-body font-bold" style={{ color: 'hsl(var(--foreground))' }}>
                                     {task.cropName}
                                   </span>
                                 )}
                                 {task.recipeName && (
-                                  <span className="text-[7px] font-mono px-1.5 py-0.5 rounded"
-                                    style={{ background: 'hsl(0 0% 8%)', color: 'hsl(0 0% 35%)' }}>
+                                  <span className="text-sm font-body px-1.5 py-0.5 rounded"
+                                    style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))' }}>
                                     {task.recipeName}
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[9px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 50%)' }}>
+                              <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                                 {task.description}
                               </p>
                             </div>
                             <span
-                              className="text-[8px] font-mono font-bold px-2 py-0.5 rounded flex-shrink-0"
+                              className="text-sm font-body font-bold px-2 py-0.5 rounded flex-shrink-0"
                               style={{
                                 color: task.priority === 'urgent'
-                                  ? 'hsl(0 70% 65%)'
+                                  ? 'hsl(var(--destructive))'
                                   : task.priority === 'this_week'
-                                    ? 'hsl(140 50% 55%)'
-                                    : 'hsl(0 0% 40%)',
+                                    ? 'hsl(var(--muted-foreground))'
+                                    : 'hsl(var(--muted-foreground))',
                                 background: task.priority === 'urgent'
-                                  ? 'hsl(0 50% 12%)'
+                                  ? 'hsl(var(--card))'
                                   : task.priority === 'this_week'
-                                    ? 'hsl(140 30% 10%)'
-                                    : 'hsl(0 0% 6%)',
+                                    ? 'hsl(var(--card))'
+                                    : 'hsl(var(--card))',
                               }}
                             >
                               {task.priority === 'urgent' ? 'NOW' : task.daysUntil === 0 ? 'TODAY' : `${task.daysUntil}d`}

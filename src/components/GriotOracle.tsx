@@ -78,7 +78,7 @@ const GriotOracle = () => {
     try {
       // Get user session for authenticated requests
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (!session?.access_token) {
         const authErrorMessage: Message = {
           id: (Date.now() + 1).toString(),
@@ -169,14 +169,14 @@ const GriotOracle = () => {
         animate={{
           boxShadow: isCropOracle
             ? [
-                '0 0 20px hsl(120 50% 35% / 0.3)',
-                '0 0 40px hsl(120 50% 45% / 0.5)',
-                '0 0 20px hsl(120 50% 35% / 0.3)',
+                '0 0 20px hsl(var(--foreground) / 0.06)',
+                '0 0 40px hsl(var(--foreground) / 0.06)',
+                '0 0 20px hsl(var(--foreground) / 0.06)',
               ]
             : [
-                '0 0 20px hsl(270 50% 35% / 0.3)',
-                '0 0 40px hsl(270 50% 45% / 0.5)',
-                '0 0 20px hsl(270 50% 35% / 0.3)',
+                '0 0 20px hsl(var(--foreground))',
+                '0 0 40px hsl(var(--foreground))',
+                '0 0 20px hsl(var(--foreground))',
               ],
         }}
         transition={{
@@ -184,19 +184,19 @@ const GriotOracle = () => {
         }}
         style={{
           background: isCropOracle
-            ? 'linear-gradient(135deg, hsl(120 40% 18%), hsl(140 35% 12%))'
-            : 'linear-gradient(135deg, hsl(270 40% 18%), hsl(280 35% 12%))',
-          border: `2px solid ${isCropOracle ? 'hsl(120 40% 35%)' : 'hsl(270 40% 35%)'}`,
+            ? 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))'
+            : 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+          border: `2px solid ${isCropOracle ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
         }}
       >
         {isCropOracle ? (
-          <Leaf className="w-7 h-7" style={{ color: 'hsl(120 50% 65%)' }} />
+          <Leaf className="w-7 h-7" style={{ color: 'hsl(var(--foreground))' }} />
         ) : (
           <motion.div
             animate={hasScrolledToSound ? {} : { y: [0, -4, 0, -2, 0] }}
             transition={{ duration: 2, repeat: Infinity, repeatDelay: 1.5, ease: 'easeInOut' }}
           >
-            <Music className="w-7 h-7" style={{ color: 'hsl(270 60% 70%)' }} />
+            <Music className="w-7 h-7" style={{ color: 'hsl(var(--foreground))' }} />
           </motion.div>
         )}
 
@@ -207,8 +207,8 @@ const GriotOracle = () => {
           transition={{ duration: 4, repeat: Infinity }}
           style={{
             background: isCropOracle
-              ? 'radial-gradient(circle, hsl(120 50% 45% / 0.3) 0%, transparent 70%)'
-              : 'radial-gradient(circle, hsl(270 50% 45% / 0.3) 0%, transparent 70%)',
+              ? 'radial-gradient(circle, hsl(var(--secondary)) 0%, transparent 70%)'
+              : 'radial-gradient(circle, hsl(var(--secondary)) 0%, transparent 70%)',
           }}
         />
 
@@ -216,9 +216,9 @@ const GriotOracle = () => {
         <div
           className="absolute bottom-full right-0 mb-2 px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
           style={{
-            background: 'hsl(220 40% 10% / 0.9)',
-            border: `1px solid ${isCropOracle ? 'hsl(120 50% 40%)' : 'hsl(270 50% 40%)'}`,
-            color: isCropOracle ? 'hsl(120 50% 70%)' : 'hsl(270 60% 75%)',
+            background: 'hsl(var(--card))',
+            border: `1px solid ${isCropOracle ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--primary) / 0.45)'}`,
+            color: isCropOracle ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))',
             fontSize: '10px',
             letterSpacing: '0.15em',
             textTransform: 'uppercase' as const,
@@ -240,10 +240,10 @@ const GriotOracle = () => {
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             style={{
               maxHeight: 'calc(100vh - 120px)',
-              background: 'linear-gradient(180deg, hsl(240 50% 12% / 0.95) 0%, hsl(250 45% 8% / 0.98) 100%)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid hsl(185 50% 30% / 0.4)',
-              boxShadow: '0 0 60px hsl(185 60% 30% / 0.2), 0 20px 40px rgba(0,0,0,0.5)',
+              background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 100%)',
+              backdropFilter: 'none',
+              border: '1px solid hsl(var(--border))',
+              boxShadow: '0 0 60px hsl(var(--foreground) / 0.06), 0 20px 40px rgba(0,0,0,0.5)',
             }}
           >
             {/* Mycelial network texture */}
@@ -259,31 +259,31 @@ const GriotOracle = () => {
             <div
               className="relative flex items-center justify-between px-5 py-4"
               style={{
-                borderBottom: '1px solid hsl(185 40% 25% / 0.3)',
-                background: 'linear-gradient(90deg, hsl(240 50% 15% / 0.5) 0%, hsl(185 40% 15% / 0.3) 100%)',
+                borderBottom: '1px solid hsl(var(--border))',
+                background: 'linear-gradient(90deg, hsl(var(--card)) 0%, hsl(var(--card)) 100%)',
               }}
             >
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center"
                   style={{
-                    background: 'linear-gradient(135deg, hsl(120 40% 20%), hsl(140 35% 15%))',
-                    border: '2px solid hsl(120 50% 40%)',
-                    boxShadow: '0 0 15px hsl(120 50% 40% / 0.4)',
+                    background: 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+                    border: '2px solid hsl(var(--primary) / 0.45)',
+                    boxShadow: '0 0 15px hsl(var(--foreground) / 0.06)',
                   }}
                 >
-                  <Leaf className="w-5 h-5" style={{ color: 'hsl(120 50% 65%)' }} />
+                  <Leaf className="w-5 h-5" style={{ color: 'hsl(var(--foreground))' }} />
                 </div>
                 <div>
                   <h3
                     className="text-sm font-bold tracking-wide"
-                    style={{ color: 'hsl(40 50% 85%)', fontFamily: 'Space Mono, monospace' }}
+                    style={{ color: 'hsl(var(--foreground))', fontFamily: 'Space Mono, monospace' }}
                   >
                     FIELD ADVISOR
                   </h3>
                   <p
-                    className="text-[10px] tracking-widest uppercase"
-                    style={{ color: 'hsl(185 60% 50%)' }}
+                    className="text-sm tracking-widest uppercase"
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                   >
                     Soil Science · Crop Strategy
                   </p>
@@ -294,7 +294,7 @@ const GriotOracle = () => {
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 className="p-2 rounded-full"
-                style={{ color: 'hsl(40 50% 60%)' }}
+                style={{ color: 'hsl(var(--muted-foreground))' }}
               >
                 <X className="w-5 h-5" />
               </motion.button>
@@ -318,20 +318,20 @@ const GriotOracle = () => {
                     style={{
                       background:
                         message.role === 'griot'
-                          ? 'linear-gradient(135deg, hsl(30 30% 20% / 0.9), hsl(25 25% 15% / 0.95))'
-                          : 'linear-gradient(135deg, hsl(185 40% 20% / 0.8), hsl(200 35% 15% / 0.9))',
-                      borderRadius: message.role === 'griot' 
-                        ? '4px 20px 20px 20px' 
+                          ? 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))'
+                          : 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+                      borderRadius: message.role === 'griot'
+                        ? '4px 20px 20px 20px'
                         : '20px 4px 20px 20px',
                       border: `1px solid ${
-                        message.role === 'griot' 
-                          ? 'hsl(35 40% 35% / 0.5)' 
-                          : 'hsl(185 50% 35% / 0.5)'
+                        message.role === 'griot'
+                          ? 'hsl(var(--border))'
+                          : 'hsl(var(--border))'
                       }`,
                       boxShadow:
                         message.role === 'griot'
-                          ? '0 4px 15px hsl(30 30% 10% / 0.5), inset 0 1px 0 hsl(40 40% 40% / 0.1)'
-                          : '0 4px 15px hsl(200 40% 10% / 0.5)',
+                          ? '0 4px 15px hsl(var(--foreground) / 0.06), inset 0 1px 0 hsl(var(--foreground) / 0.06)'
+                          : '0 4px 15px hsl(var(--foreground) / 0.06)',
                     }}
                   >
                     {/* Torn edge effect for griot messages */}
@@ -339,14 +339,14 @@ const GriotOracle = () => {
                       <div
                         className="absolute -left-1 top-2 bottom-2 w-1 opacity-30"
                         style={{
-                          background: 'linear-gradient(180deg, transparent 0%, hsl(35 50% 50%) 20%, transparent 40%, hsl(35 50% 50%) 60%, transparent 80%, hsl(35 50% 50%) 100%)',
+                          background: 'linear-gradient(180deg, transparent 0%, hsl(var(--secondary)) 20%, transparent 40%, hsl(var(--secondary)) 60%, transparent 80%, hsl(var(--secondary)) 100%)',
                         }}
                       />
                     )}
                     <p
                       className="text-sm leading-relaxed"
                       style={{
-                        color: message.role === 'griot' ? 'hsl(40 50% 85%)' : 'hsl(185 60% 85%)',
+                        color: message.role === 'griot' ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))',
                         fontFamily: message.role === 'griot' ? 'Space Mono, monospace' : 'inherit',
                       }}
                     >
@@ -365,8 +365,8 @@ const GriotOracle = () => {
                   <div
                     className="px-4 py-3 rounded-2xl"
                     style={{
-                      background: 'linear-gradient(135deg, hsl(30 30% 20% / 0.9), hsl(25 25% 15% / 0.95))',
-                      border: '1px solid hsl(35 40% 35% / 0.5)',
+                      background: 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+                      border: '1px solid hsl(var(--border))',
                     }}
                   >
                     <div className="flex gap-1.5">
@@ -374,7 +374,7 @@ const GriotOracle = () => {
                         <motion.div
                           key={i}
                           className="w-2 h-2 rounded-full"
-                          style={{ background: 'hsl(185 60% 50%)' }}
+                          style={{ background: 'hsl(var(--secondary))' }}
                           animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1, 0.8] }}
                           transition={{
                             duration: 1.2,
@@ -395,15 +395,15 @@ const GriotOracle = () => {
             <div
               className="p-4"
               style={{
-                borderTop: '1px solid hsl(185 40% 25% / 0.3)',
-                background: 'hsl(240 50% 8% / 0.5)',
+                borderTop: '1px solid hsl(var(--border))',
+                background: 'hsl(var(--card))',
               }}
             >
               <div
                 className="flex items-center gap-3 px-4 py-3 rounded-xl"
                 style={{
-                  background: 'hsl(240 45% 12% / 0.8)',
-                  border: '1px solid hsl(185 40% 30% / 0.4)',
+                  background: 'hsl(var(--card))',
+                  border: '1px solid hsl(var(--border))',
                 }}
               >
                 <input
@@ -416,7 +416,7 @@ const GriotOracle = () => {
                   disabled={isLoading}
                   className="flex-1 bg-transparent outline-none text-sm"
                   style={{
-                    color: 'hsl(40 50% 85%)',
+                    color: 'hsl(var(--foreground))',
                     fontFamily: 'Space Mono, monospace',
                   }}
                 />
@@ -427,8 +427,8 @@ const GriotOracle = () => {
                   whileTap={{ scale: 0.9 }}
                   className="p-2 rounded-full disabled:opacity-40"
                   style={{
-                    background: 'linear-gradient(135deg, hsl(185 60% 40%), hsl(200 50% 35%))',
-                    color: 'hsl(40 50% 95%)',
+                    background: 'linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--secondary)))',
+                    color: 'hsl(var(--foreground))',
                   }}
                 >
                   <Send className="w-4 h-4" />

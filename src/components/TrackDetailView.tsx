@@ -15,12 +15,12 @@ import LogicQuadrant from './track-detail/LogicQuadrant';
 import ActivationQuadrant from './track-detail/ActivationQuadrant';
 import SpectralVault from './track-detail/SpectralVault';
 import SpectralVaultTrigger from './track-detail/SpectralVaultTrigger';
-import { 
-  BogolanPattern, 
-  IncaStonePattern, 
-  StarChartPattern, 
+import {
+  BogolanPattern,
+  IncaStonePattern,
+  StarChartPattern,
   FlowerOfLifePattern,
-  SankofaBirdSvg 
+  SankofaBirdSvg
 } from './audio/CulturalTextures';
 
 interface TrackDetailViewProps {
@@ -93,9 +93,9 @@ const getCivilizationTheme = (trackNumber: number) => {
   }
 };
 
-const TrackDetailView = ({ 
-  track, 
-  isOpen, 
+const TrackDetailView = ({
+  track,
+  isOpen,
   onClose,
   onSwitchTrack,
   isPlaying = false,
@@ -108,7 +108,7 @@ const TrackDetailView = ({
 }: TrackDetailViewProps) => {
   const [isRxActivated, setIsRxActivated] = useState(false);
   const [isSpectralVaultOpen, setIsSpectralVaultOpen] = useState(false);
-  
+
   if (!track) return null;
 
   const prevTrack = trackData.find(t => t.row === (track.row > 1 ? track.row - 1 : 12));
@@ -130,16 +130,7 @@ const TrackDetailView = ({
           <motion.div
             className="fixed inset-0"
             style={{
-              background: `
-                radial-gradient(ellipse at 30% 20%, hsl(${theme.accentColor} / 0.4) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 80%, hsl(${theme.accentColor} / 0.3) 0%, transparent 40%),
-                radial-gradient(ellipse at 50% 50%, hsl(${theme.baseColor}) 0%, transparent 80%),
-                linear-gradient(180deg, 
-                  hsl(${theme.baseColor}) 0%, 
-                  hsl(${theme.baseColor} / 0.95) 50%,
-                  hsl(0 0% 5%) 100%
-                )
-              `,
+              background: 'hsl(var(--background))',
             }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -148,7 +139,7 @@ const TrackDetailView = ({
           />
 
           {/* Cultural Texture Overlay - THE VISUAL CONSTITUTION */}
-          <div 
+          <div
             className="fixed inset-0 pointer-events-none"
             style={{
               background: theme.pattern,
@@ -159,16 +150,16 @@ const TrackDetailView = ({
           />
 
           {/* Darkroom Overlay for text legibility */}
-          <div 
+          <div
             className="fixed inset-0 pointer-events-none"
             style={{
-              background: 'hsl(0 0% 0% / 0.20)',
+              background: 'hsl(var(--card) / 0.20)',
               mixBlendMode: 'multiply',
             }}
           />
 
           {/* Noise texture overlay */}
-          <div 
+          <div
             className="fixed inset-0 pointer-events-none opacity-[0.03]"
             style={{
               backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
@@ -190,15 +181,15 @@ const TrackDetailView = ({
               <motion.button
                 className={embedded ? "scene-button relative z-10 mb-4" : "fixed top-4 right-4 md:top-8 md:right-8 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-colors group"}
                 style={{
-                  background: `hsl(${theme.baseColor} / 0.9)`,
+                  background: 'hsl(var(--card))',
                   border: `2px solid hsl(${theme.accentColor} / 0.5)`,
-                  color: `hsl(${theme.accentColor})`,
-                  backdropFilter: 'blur(10px)',
+                  color: 'hsl(var(--primary))',
+                  backdropFilter: 'none',
                 }}
-                whileHover={{ 
-                  scale: 1.1, 
+                whileHover={{
+                  scale: 1.1,
                   boxShadow: `0 0 25px hsl(${theme.accentColor} / 0.5)`,
-                  rotate: -15 
+                  rotate: -15
                 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onClose}
@@ -216,30 +207,30 @@ const TrackDetailView = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 }}
               >
-                <div 
+                <div
                   className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full"
                   style={{
                     background: `hsl(${theme.accentColor} / 0.2)`,
                     border: `1px solid hsl(${theme.accentColor} / 0.4)`,
                   }}
                 >
-                  <span 
+                  <span
                     className="text-xs tracking-[0.2em] uppercase"
-                    style={{ 
+                    style={{
                       fontFamily: "'Staatliches', sans-serif",
-                      color: `hsl(${theme.accentColor})`,
+                      color: 'hsl(var(--primary))',
                       textShadow: `0 0 10px hsl(${theme.accentColor} / 0.5)`,
                     }}
                   >
                     {theme.name}
                   </span>
-                  <span className="text-[10px] font-body" style={{ color: 'hsl(40 50% 75%)' }}>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>
                     {theme.frequency}
                   </span>
                 </div>
-                <p 
-                  className="text-[10px] font-body mt-2 italic"
-                  style={{ color: 'hsl(40 30% 65%)' }}
+                <p
+                  className="text-sm font-body mt-2 italic"
+                  style={{ color: 'hsl(var(--foreground))' }}
                 >
                   "{theme.concept}"
                 </p>
@@ -252,9 +243,9 @@ const TrackDetailView = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <p 
+                <p
                   className="font-body text-xs tracking-[0.3em] uppercase mb-2"
-                  style={{ color: `hsl(${theme.accentColor} / 0.9)` }}
+                  style={{ color: 'hsl(var(--primary))' }}
                 >
                   FREQUENCY DASHBOARD
                 </p>
@@ -266,11 +257,11 @@ const TrackDetailView = ({
                     <motion.button
                       className="flex flex-col items-center gap-1 p-2 rounded-xl group"
                       style={{
-                        background: 'hsl(0 0% 0% / 0.3)',
-                        border: '1px solid hsl(40 30% 25% / 0.5)',
+                        background: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
                       }}
-                      whileHover={{ 
-                        scale: 1.05, 
+                      whileHover={{
+                        scale: 1.05,
                         borderColor: `hsl(${theme.accentColor} / 0.6)`,
                         background: `hsl(${theme.accentColor} / 0.1)`,
                       }}
@@ -278,7 +269,7 @@ const TrackDetailView = ({
                       onClick={() => onSwitchTrack(prevTrack)}
                     >
                       <ChevronLeft className="w-5 h-5" style={{ color: `hsl(${theme.accentColor} / 0.7)` }} />
-                      <span className="text-[9px] font-body tracking-wider uppercase hidden md:block" style={{ color: 'hsl(40 30% 55%)' }}>
+                      <span className="text-sm font-body tracking-wider uppercase hidden md:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         {prevTrack.track}
                       </span>
                     </motion.button>
@@ -286,11 +277,11 @@ const TrackDetailView = ({
 
                   {/* Song Title */}
                   <div className="flex-shrink-0">
-                    <h1 
+                    <h1
                       className="text-3xl md:text-4xl mb-2"
-                      style={{ 
+                      style={{
                         fontFamily: "'Staatliches', sans-serif",
-                        color: 'hsl(40 50% 95%)',
+                        color: 'hsl(var(--foreground))',
                         textShadow: `0 0 30px hsl(${theme.accentColor} / 0.4)`,
                         letterSpacing: '0.05em',
                       }}
@@ -298,16 +289,16 @@ const TrackDetailView = ({
                       {track.track}
                     </h1>
                     {track.featuring && (
-                      <p 
+                      <p
                         className="font-body text-sm mb-2"
-                        style={{ color: 'hsl(40 40% 75%)' }}
+                        style={{ color: 'hsl(var(--foreground))' }}
                       >
                         ft. {track.featuring}
                       </p>
                     )}
-                    <p 
+                    <p
                       className="font-body text-sm"
-                      style={{ color: 'hsl(40 40% 65%)' }}
+                      style={{ color: 'hsl(var(--foreground))' }}
                     >
                       Lab Report #{String(track.row).padStart(2, '0')}
                     </p>
@@ -318,11 +309,11 @@ const TrackDetailView = ({
                     <motion.button
                       className="flex flex-col items-center gap-1 p-2 rounded-xl group"
                       style={{
-                        background: 'hsl(0 0% 0% / 0.3)',
-                        border: '1px solid hsl(40 30% 25% / 0.5)',
+                        background: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
                       }}
-                      whileHover={{ 
-                        scale: 1.05, 
+                      whileHover={{
+                        scale: 1.05,
                         borderColor: `hsl(${theme.accentColor} / 0.6)`,
                         background: `hsl(${theme.accentColor} / 0.1)`,
                       }}
@@ -330,7 +321,7 @@ const TrackDetailView = ({
                       onClick={() => onSwitchTrack(nextTrack)}
                     >
                       <ChevronRight className="w-5 h-5" style={{ color: `hsl(${theme.accentColor} / 0.7)` }} />
-                      <span className="text-[9px] font-body tracking-wider uppercase hidden md:block" style={{ color: 'hsl(40 30% 55%)' }}>
+                      <span className="text-sm font-body tracking-wider uppercase hidden md:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         {nextTrack.track}
                       </span>
                     </motion.button>
@@ -344,8 +335,8 @@ const TrackDetailView = ({
               {/* Audio Player, Rx Prescription, Lunar Protocol, and Spectral Vault */}
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 {/* Audio Player */}
-                <WaveformPlayer 
-                  track={track} 
+                <WaveformPlayer
+                  track={track}
                   isPlaying={isPlaying}
                   onTogglePlay={onTogglePlay}
                   currentTime={currentTime}
@@ -353,7 +344,7 @@ const TrackDetailView = ({
                   onSeek={onSeek}
                   onPlayTrack={onPlayTrack}
                 />
-                
+
                 {/* Rx Prescription Pad */}
                 <RxPrescription track={track} onActivate={() => setIsRxActivated(true)} />
 
@@ -396,9 +387,9 @@ const TrackDetailView = ({
                   <div className="w-6 h-6 opacity-40">
                     <SankofaBirdSvg />
                   </div>
-                  <p 
+                  <p
                     className="font-body text-xs tracking-wide"
-                    style={{ color: 'hsl(40 30% 55%)' }}
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                   >
                     Click the Sankofa to return • ESC to close
                   </p>

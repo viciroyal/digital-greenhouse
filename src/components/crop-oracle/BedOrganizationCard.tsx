@@ -110,9 +110,9 @@ const PATTERN_LABELS: Record<string, { label: string; visual: string }> = {
 };
 
 const DENSITY_COLORS = {
-  high:     { color: 'hsl(140 60% 50%)', bg: 'hsl(140 30% 10%)', label: 'HIGH DENSITY' },
-  standard: { color: 'hsl(45 80% 55%)',  bg: 'hsl(45 25% 10%)',  label: 'STANDARD' },
-  wide:     { color: 'hsl(210 60% 55%)', bg: 'hsl(210 25% 10%)', label: 'WIDE SPACING' },
+  high:     { color: 'hsl(var(--muted-foreground))', bg: 'hsl(var(--foreground))', label: 'HIGH DENSITY' },
+  standard: { color: 'hsl(var(--muted-foreground))',  bg: 'hsl(var(--foreground))',  label: 'STANDARD' },
+  wide:     { color: 'hsl(var(--muted-foreground))', bg: 'hsl(var(--foreground))', label: 'WIDE SPACING' },
 };
 
 interface BedOrganizationCardProps {
@@ -133,7 +133,7 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
       animate={{ opacity: 1, y: 0 }}
       className="rounded-xl overflow-hidden"
       style={{
-        background: `linear-gradient(135deg, ${zoneColor}08, hsl(0 0% 4%))`,
+        background: `linear-gradient(135deg, ${zoneColor}08, hsl(var(--card)))`,
         border: `1px solid ${zoneColor}30`,
       }}
     >
@@ -143,14 +143,14 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
           <div className="flex items-center gap-2">
             <Grid3X3 className="w-4 h-4" style={{ color: zoneColor }} />
             <span
-              className="text-[10px] font-mono font-bold tracking-wider"
+              className="text-sm font-body font-bold tracking-wider"
               style={{ color: zoneColor }}
             >
               BED ORGANIZATION — {bedLengthFt}ft × {bedWidthFt}ft
             </span>
           </div>
           <span
-            className="text-[7px] font-mono font-bold px-1.5 py-0.5 rounded-full"
+            className="text-sm font-body font-bold px-1.5 py-0.5 rounded-full"
             style={{
               background: densityStyle.bg,
               color: densityStyle.color,
@@ -185,7 +185,7 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
             icon={<TrendingUp className="w-3 h-3" />}
             label="TOTAL"
             value={`${layout.totalPlants}`}
-            color="hsl(140 60% 50%)"
+            color="hsl(var(--muted-foreground))"
           />
         </div>
 
@@ -193,15 +193,15 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
         <div
           className="rounded-lg p-3 mb-3"
           style={{
-            background: 'hsl(0 0% 3%)',
-            border: '1px solid hsl(0 0% 10%)',
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
           }}
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
               PATTERN: {patternInfo.label.toUpperCase()}
             </span>
-            <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
+            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
               ↕ {bedWidthFt}ft width
             </span>
           </div>
@@ -210,8 +210,8 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
             <div
               className="absolute inset-0 rounded"
               style={{
-                background: 'hsl(30 30% 10%)',
-                border: '1px solid hsl(30 20% 18%)',
+                background: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--border))',
               }}
             />
             {/* Plant dots */}
@@ -258,8 +258,8 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
             )}
             {/* Bed length label */}
             <span
-              className="absolute bottom-0.5 right-1 text-[7px] font-mono"
-              style={{ color: 'hsl(0 0% 25%)' }}
+              className="absolute bottom-0.5 right-1 text-sm font-body"
+              style={{ color: 'hsl(var(--foreground))' }}
             >
               → {bedLengthFt}ft
             </span>
@@ -277,8 +277,8 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
           <div className="flex items-start gap-2">
             <TrendingUp className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: zoneColor }} />
             <p
-              className="text-[10px] font-mono leading-relaxed"
-              style={{ color: 'hsl(0 0% 55%)' }}
+              className="text-sm font-body leading-relaxed"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               {layout.tip}
             </p>
@@ -293,13 +293,13 @@ const BedOrganizationCard = ({ crop, zoneColor, bedLengthFt = DEFAULT_BED_LENGTH
 const LayoutStat = ({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: string; color: string }) => (
   <div
     className="rounded-lg p-2 text-center"
-    style={{ background: 'hsl(0 0% 5%)', border: '1px solid hsl(0 0% 10%)' }}
+    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
   >
     <div className="flex justify-center mb-1">
       <span style={{ color }}>{icon}</span>
     </div>
-    <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 35%)' }}>{label}</span>
-    <span className="text-xs font-mono font-bold block" style={{ color }}>{value}</span>
+    <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+    <span className="text-xs font-body font-bold block" style={{ color }}>{value}</span>
   </div>
 );
 

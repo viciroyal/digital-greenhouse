@@ -169,14 +169,14 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
     <div className="space-y-3">
       {/* Header */}
       <div className="flex items-center gap-2 mb-1">
-        <TreePine className="w-3.5 h-3.5" style={{ color: 'hsl(120 35% 45%)' }} />
-        <span className="text-[9px] font-mono tracking-widest" style={{ color: 'hsl(120 30% 50%)' }}>
+        <TreePine className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+        <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Plant a tree with a grown-up
         </span>
       </div>
 
-      <p className="text-[8px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 45%)' }}>
-        Each layer of the food forest needs a different hole size, backfill ratio, and soil recipe. 
+      <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Each layer of the food forest needs a different hole size, backfill ratio, and soil recipe.
         Tree holes get more native soil to encourage outward root growth. Surface layers get more amendment.
       </p>
 
@@ -185,15 +185,15 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
         onClick={() => setShowCalculator(!showCalculator)}
         className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left"
         style={{
-          background: showCalculator ? `${zoneColor}10` : 'hsl(0 0% 7%)',
-          border: `1px solid ${showCalculator ? `${zoneColor}30` : 'hsl(0 0% 13%)'}`,
+          background: showCalculator ? `${zoneColor}10` : 'hsl(var(--card))',
+          border: `1px solid ${showCalculator ? `${zoneColor}30` : 'hsl(var(--border))'}`,
         }}
       >
         <Ruler className="w-3 h-3" style={{ color: zoneColor }} />
-        <span className="text-[9px] font-mono font-bold flex-1" style={{ color: showCalculator ? zoneColor : 'hsl(0 0% 55%)' }}>
+        <span className="text-sm font-body font-bold flex-1" style={{ color: showCalculator ? zoneColor : 'hsl(var(--muted-foreground))' }}>
           CUSTOM HOLE CALCULATOR
         </span>
-        {showCalculator ? <ChevronUp className="w-3 h-3" style={{ color: 'hsl(0 0% 40%)' }} /> : <ChevronDown className="w-3 h-3" style={{ color: 'hsl(0 0% 40%)' }} />}
+        {showCalculator ? <ChevronUp className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} /> : <ChevronDown className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />}
       </button>
 
       <AnimatePresence>
@@ -204,10 +204,10 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="p-2.5 rounded-lg space-y-2" style={{ background: 'hsl(0 0% 6%)', border: '1px solid hsl(0 0% 12%)' }}>
+            <div className="p-2.5 rounded-lg space-y-2" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[7px] font-mono block mb-1" style={{ color: 'hsl(0 0% 40%)' }}>HOLE WIDTH (ft)</label>
+                  <label className="text-sm font-body block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>HOLE WIDTH (ft)</label>
                   <input
                     type="number"
                     min={0.5}
@@ -215,12 +215,12 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
                     step={0.5}
                     value={customHole.width}
                     onChange={e => setCustomHole(prev => ({ ...prev, width: parseFloat(e.target.value) || 1 }))}
-                    className="w-full px-2 py-1 rounded text-[9px] font-mono bg-transparent"
-                    style={{ border: '1px solid hsl(0 0% 18%)', color: 'hsl(0 0% 65%)' }}
+                    className="w-full px-2 py-1 rounded text-sm font-body bg-transparent"
+                    style={{ border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
                   />
                 </div>
                 <div>
-                  <label className="text-[7px] font-mono block mb-1" style={{ color: 'hsl(0 0% 40%)' }}>HOLE DEPTH (ft)</label>
+                  <label className="text-sm font-body block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>HOLE DEPTH (ft)</label>
                   <input
                     type="number"
                     min={0.5}
@@ -228,25 +228,25 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
                     step={0.5}
                     value={customHole.depth}
                     onChange={e => setCustomHole(prev => ({ ...prev, depth: parseFloat(e.target.value) || 1 }))}
-                    className="w-full px-2 py-1 rounded text-[9px] font-mono bg-transparent"
-                    style={{ border: '1px solid hsl(0 0% 18%)', color: 'hsl(0 0% 65%)' }}
+                    className="w-full px-2 py-1 rounded text-sm font-body bg-transparent"
+                    style={{ border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
                   />
                 </div>
               </div>
 
               {/* Results */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="p-1.5 rounded" style={{ background: 'hsl(0 0% 8%)' }}>
-                  <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>VOLUME</span>
-                  <span className="text-[10px] font-mono font-bold" style={{ color: zoneColor }}>{customVolume.cuFt.toFixed(1)} ft³</span>
+                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))' }}>
+                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>VOLUME</span>
+                  <span className="text-sm font-body font-bold" style={{ color: zoneColor }}>{customVolume.cuFt.toFixed(1)} ft³</span>
                 </div>
-                <div className="p-1.5 rounded" style={{ background: 'hsl(0 0% 8%)' }}>
-                  <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>≈ GALLONS</span>
-                  <span className="text-[10px] font-mono font-bold" style={{ color: zoneColor }}>{customVolume.gal.toFixed(1)} gal</span>
+                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))' }}>
+                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>≈ GALLONS</span>
+                  <span className="text-sm font-body font-bold" style={{ color: zoneColor }}>{customVolume.gal.toFixed(1)} gal</span>
                 </div>
-                <div className="p-1.5 rounded" style={{ background: 'hsl(0 0% 8%)' }}>
-                  <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>BACKFILL (70/30)</span>
-                  <span className="text-[9px] font-mono" style={{ color: 'hsl(45 50% 55%)' }}>
+                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))' }}>
+                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>BACKFILL (70/30)</span>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {customBackfill.native}g native · {customBackfill.amendment}g amend
                   </span>
                 </div>
@@ -268,21 +268,21 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
                 onClick={() => setExpandedLayer(isExpanded ? null : layer.layer)}
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left transition-all"
                 style={{
-                  background: isExpanded ? `${zoneColor}08` : 'hsl(0 0% 7%)',
-                  border: `1px solid ${isExpanded ? `${zoneColor}30` : 'hsl(0 0% 13%)'}`,
+                  background: isExpanded ? `${zoneColor}08` : 'hsl(var(--card))',
+                  border: `1px solid ${isExpanded ? `${zoneColor}30` : 'hsl(var(--border))'}`,
                 }}
               >
                 <span className="text-base shrink-0">{layer.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <span className="text-[9px] font-mono font-bold block" style={{ color: isExpanded ? zoneColor : 'hsl(0 0% 55%)' }}>
+                  <span className="text-sm font-body font-bold block" style={{ color: isExpanded ? zoneColor : 'hsl(var(--muted-foreground))' }}>
                     {layer.label}
                   </span>
-                  <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {layer.holeWidth}ft × {layer.holeDepth}ft deep · {layer.backfillRatio.native}/{layer.backfillRatio.amendment} backfill
                     {layer.minContainerGal && ` · Min pot: ${layer.minContainerGal} gal`}
                   </span>
                 </div>
-                {isExpanded ? <ChevronUp className="w-3 h-3 shrink-0" style={{ color: 'hsl(0 0% 40%)' }} /> : <ChevronDown className="w-3 h-3 shrink-0" style={{ color: 'hsl(0 0% 40%)' }} />}
+                {isExpanded ? <ChevronUp className="w-3 h-3 shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} /> : <ChevronDown className="w-3 h-3 shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />}
               </button>
 
               <AnimatePresence>
@@ -293,25 +293,25 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="ml-4 mt-1 mb-1 p-2.5 rounded-lg space-y-2" style={{ background: 'hsl(0 0% 5%)', border: '1px solid hsl(0 0% 11%)' }}>
+                    <div className="ml-4 mt-1 mb-1 p-2.5 rounded-lg space-y-2" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                       {/* Hole stats */}
                       <div className="flex items-center gap-3 flex-wrap">
                         <div className="flex items-center gap-1">
-                          <Shovel className="w-2.5 h-2.5" style={{ color: 'hsl(30 50% 50%)' }} />
-                          <span className="text-[8px] font-mono" style={{ color: 'hsl(30 45% 55%)' }}>
+                          <Shovel className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+                          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                             Hole: {layer.holeWidth}′W × {layer.holeDepth}′D = {vol.toFixed(1)} gal
                           </span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Droplets className="w-2.5 h-2.5" style={{ color: 'hsl(200 50% 50%)' }} />
-                          <span className="text-[8px] font-mono" style={{ color: 'hsl(200 40% 55%)' }}>
+                          <Droplets className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+                          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                             {layer.backfillRatio.native}% native soil · {layer.backfillRatio.amendment}% amendment
                           </span>
                         </div>
                         {layer.minContainerGal && (
                           <div className="flex items-center gap-1">
-                            <Leaf className="w-2.5 h-2.5" style={{ color: 'hsl(120 35% 50%)' }} />
-                            <span className="text-[8px] font-mono" style={{ color: 'hsl(120 30% 55%)' }}>
+                            <Leaf className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+                            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                               Min container: {layer.minContainerGal} gal
                             </span>
                           </div>
@@ -320,19 +320,19 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
 
                       {/* Soil recipe table */}
                       <div>
-                        <span className="text-[7px] font-mono tracking-wider block mb-1" style={{ color: 'hsl(0 0% 35%)' }}>
+                        <span className="text-sm font-body tracking-wider block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           AMENDMENT RECIPE
                         </span>
                         <div className="space-y-0.5">
                           {layer.soilRecipe.map((r, i) => (
-                            <div key={i} className="flex items-start gap-2 px-2 py-1 rounded" style={{ background: i % 2 === 0 ? 'hsl(0 0% 7%)' : 'transparent' }}>
-                              <span className="text-[8px] font-mono font-bold shrink-0 w-20" style={{ color: 'hsl(45 50% 55%)' }}>
+                            <div key={i} className="flex items-start gap-2 px-2 py-1 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
+                              <span className="text-sm font-body font-bold shrink-0 w-20" style={{ color: 'hsl(var(--muted-foreground))' }}>
                                 {r.amount}
                               </span>
-                              <span className="text-[8px] font-mono font-bold shrink-0 w-36" style={{ color: 'hsl(0 0% 55%)' }}>
+                              <span className="text-sm font-body font-bold shrink-0 w-36" style={{ color: 'hsl(var(--muted-foreground))' }}>
                                 {r.ingredient}
                               </span>
-                              <span className="text-[7px] font-mono flex-1" style={{ color: 'hsl(0 0% 40%)' }}>
+                              <span className="text-sm font-body flex-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                                 {r.purpose}
                               </span>
                             </div>
@@ -341,8 +341,8 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
                       </div>
 
                       {/* Planting tip */}
-                      <div className="p-2 rounded" style={{ background: 'hsl(120 20% 8%)', border: '1px solid hsl(120 15% 15%)' }}>
-                        <span className="text-[8px] font-mono leading-relaxed" style={{ color: 'hsl(120 25% 50%)' }}>
+                      <div className="p-2 rounded" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                        <span className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           🌱 {layer.tips}
                         </span>
                       </div>
@@ -356,14 +356,14 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
       </div>
 
       {/* Backfill philosophy note */}
-      <div className="p-2.5 rounded-lg" style={{ background: 'hsl(30 20% 7%)', border: '1px solid hsl(30 15% 15%)' }}>
-        <span className="text-[7px] font-mono tracking-wider block mb-1" style={{ color: 'hsl(30 45% 50%)' }}>
+      <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+        <span className="text-sm font-body tracking-wider block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
           WHY BACKFILL RATIOS MATTER
         </span>
-        <p className="text-[8px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 45%)' }}>
-          Trees planted in 100% amended soil often develop "container syndrome" — roots circle within the rich pocket and never reach native ground. 
+        <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Trees planted in 100% amended soil often develop "container syndrome" — roots circle within the rich pocket and never reach native ground.
           Using 60–70% native soil forces roots outward, building long-term resilience. Amendments go in the top 6 inches where biology is most active.
-          Think of it as <span style={{ color: 'hsl(45 50% 55%)' }}>tuning the landing zone</span>, not replacing the soil.
+          Think of it as <span style={{ color: 'hsl(var(--muted-foreground))' }}>tuning the landing zone</span>, not replacing the soil.
         </p>
       </div>
     </div>

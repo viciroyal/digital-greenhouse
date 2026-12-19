@@ -1,3 +1,4 @@
+import PageLoading from '@/components/layout/PageLoading';
 import { lazy, Suspense } from "react";
 import { ClerkProvider, useAuth } from "@clerk/clerk-react";
 import { Toaster } from "@/components/ui/toaster";
@@ -54,7 +55,7 @@ const queryClient = new QueryClient();
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isLoaded, isSignedIn } = useAuth();
 
-  if (!isLoaded) return null;
+  if (!isLoaded) return <PageLoading />;
 
   if (!isSignedIn) {
     return <Navigate to="/auth" replace />;
@@ -66,19 +67,19 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={
-      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <Suspense fallback={<PageLoading />}>
         <FirstGarden />
       </Suspense>
     } />
 
     <Route path="/stage" element={
-      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <Suspense fallback={<PageLoading />}>
         <Index />
       </Suspense>
     } />
 
     <Route path="/crop-oracle" element={
-      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <Suspense fallback={<PageLoading />}>
         <CropOracle />
       </Suspense>
     } />
@@ -87,7 +88,7 @@ const AppRoutes = () => (
     <Route
       path="/auth/*"
       element={
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Suspense fallback={<PageLoading />}>
           <AuthLayout />
         </Suspense>
       }
@@ -97,7 +98,7 @@ const AppRoutes = () => (
     <Route
       path="/user-guide"
       element={
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Suspense fallback={<PageLoading />}>
           <UserGuide />
         </Suspense>
       }
@@ -106,7 +107,7 @@ const AppRoutes = () => (
     <Route
       path="/dev-guide"
       element={
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Suspense fallback={<PageLoading />}>
           <DevGuide />
         </Suspense>
       }
@@ -118,7 +119,7 @@ const AppRoutes = () => (
       path="/profile"
       element={
         <ProtectedRoute>
-          <Suspense fallback={<div className="min-h-screen bg-background" />}>
+          <Suspense fallback={<PageLoading />}>
             <Profile />
           </Suspense>
         </ProtectedRoute>
@@ -129,7 +130,7 @@ const AppRoutes = () => (
       path="/testing-docs"
       element={
         <ProtectedRoute>
-          <Suspense fallback={<div className="min-h-screen bg-background" />}>
+          <Suspense fallback={<PageLoading />}>
             <TestingSuiteDocs />
           </Suspense>
         </ProtectedRoute>
@@ -139,35 +140,35 @@ const AppRoutes = () => (
     <Route
       path="/crop-library"
       element={
-        
-          <Suspense fallback={<div className="min-h-screen bg-background" />}>
+
+          <Suspense fallback={<PageLoading />}>
             <CropLibrary />
           </Suspense>
-        
+
       }
     />
 
     <Route
       path="/weekly-tasks"
       element={
-       
-          <Suspense fallback={<div className="min-h-screen bg-background" />}>
+
+          <Suspense fallback={<PageLoading />}>
             <WeeklyTasks />
           </Suspense>
-        
+
       }
     />
 
     <Route path="/first-garden" element={<Navigate to="/" replace />} />
 
     <Route path="/studio-intake" element={
-      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <Suspense fallback={<PageLoading />}>
         <StudioIntake />
       </Suspense>
     } />
 
     <Route path="/ten-by-ten" element={
-      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <Suspense fallback={<PageLoading />}>
         <TenByTen />
       </Suspense>
     } />
@@ -175,7 +176,7 @@ const AppRoutes = () => (
     <Route
       path="*"
       element={
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Suspense fallback={<PageLoading />}>
           <NotFound />
         </Suspense>
       }
@@ -188,113 +189,31 @@ const App = () => (
     publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string}
     afterSignOutUrl="/"
     appearance={{
-      variables: {
-        colorPrimary: "#D4AF37",
-      },
-
+      variables: { colorPrimary: 'hsl(151, 43%, 28%)', colorBackground: 'hsl(45, 40%, 99%)', colorText: 'hsl(153, 28%, 17%)', colorTextSecondary: 'hsl(151, 12%, 36%)', fontFamily: 'Nunito Sans, system-ui, sans-serif', borderRadius: '1rem' },
       elements: {
-        rootBox: "shadow-none p-0 w-full",
-        card: "bg-transparent shadow-none border-none p-0 w-full",
-        socialButtonsBlockButtonContainer: `
-  flex
-  flex-col
-  gap-4
-  sm:flex-row
-`,
-        header: "",
-        headerTitle: "hidden",
-        headerSubtitle: "hidden",
-        footer: "hidden",
-        footerAction: "hidden",
-        formFieldLabel: "hidden",
-
-        formFieldRow: "w-full px-1",
-        formField: "w-full",
-
-        formFieldInput:
-          "!bg-[hsl(230,30%,12%)] !border !border-[#B8932E] !text-[#F3E7B3] font-mono rounded-xl px-4 py-4 w-full placeholder:!text-[hsl(220,25%,70%)] transition-all duration-300 focus:shadow-[0_0_25px_rgba(155,85,255,0.65)]",
-
-        formFieldInput__focus:
-          "!border-[#D4AF37] !outline-none !ring-0",
-
-          formButtonPrimary: `
-  bg-gradient-to-r from-[#F7E08A] via-[#D4AF37] to-[#8C6B1F]
-  border border-[#C9A227]
-  rounded-xl px-6 py-4
-  font-mono uppercase tracking-widest
-  text-[hsl(270,85%,30%)]
-  text-sm sm:text-base
-  transition-all duration-300
-  shadow-[0_0_18px_rgba(212,175,55,0.35)]
-
-  hover:text-[hsl(270,95%,38%)]
-  hover:shadow-[0_0_30px_rgba(155,85,255,0.75),0_0_60px_rgba(155,85,255,0.45)]
-
-  focus:outline-none focus:ring-0
-`,
-
-        
-        formButtonPrimary__focus: "outline-none ring-0",
-
-        socialButtonsBlockButton:
-         `
-         sm:w-auto
-          w-full
-          bg-[hsl(230,30%,14%)]
-          border border-[#B8932E]
-          text-[#E6D38A]
-          font-mono
-          rounded-xl py-4
-          flex items-center justify-center gap-4
-          transition-all duration-300
-          relative
-          focus:shadow-[0_0_30px_rgba(155,85,255,0.75),0_0_60px_rgba(155,85,255,0.45)]
-        `,
-
-        socialButtonsBlockButton__focus: "outline-none ring-0",
-        socialButtonsIcon:
-          "w-6 h-6 brightness-110 contrast-110 transition-all duration-300",
-
-        dividerLine: "bg-[hsl(220,20%,28%)]",
-        dividerText: "text-[hsl(220,25%,70%)] font-mono text-xs",
-        formFieldInput__oneTimeCode:
-  "!bg-[hsl(230,30%,12%)] !border !border-[#B8932E] !text-[#F3E7B3] font-mono rounded-xl px-4 py-4 text-center text-xl tracking-widest",
-
-formResendCodeLink:
-  "text-[hsl(48,90%,70%)] font-mono hover:text-[#D4AF37]",
-  formFieldSuccessText:
-  "text-white font-mono text-sm",
-
-formFieldErrorText:
-  "text-red-400 font-mono text-sm",
-  formFieldHintText:
-  "text-white font-mono text-sm opacity-80",
-
-
-identityPreview:
-  "text-[hsl(48,70%,75%)] font-mono text-sm",
-
+        rootBox: 'w-full', cardBox: 'w-full shadow-none', card: 'w-full bg-card shadow-none border-none p-0',
+        header: 'hidden', footer: 'hidden', formFieldLabel: 'text-foreground',
+        formFieldInput: 'bg-card border-border text-foreground min-h-11 rounded-xl',
+        formButtonPrimary: 'bg-primary text-primary-foreground min-h-11 rounded-xl shadow-none',
+        socialButtonsBlockButton: 'min-h-11 rounded-xl',
       },
-
-      layout: {
-        socialButtonsVariant: "blockButton",
-      },
+      layout: { socialButtonsVariant: 'blockButton' },
     }}
 
     localization={{
       signIn: {
         start: {
-          title: "THE THRESHOLD",
-          subtitle: "Enter your credentials to continue.",
-          actionText: "ENTER THE PATH",
+          title: "Welcome to your garden",
+          subtitle: "Sign in to keep your garden.",
+          actionText: "Sign in",
         },
-    
+
         password: {
           title: "Unlock the garden gate",
           subtitle: "Enter your password to proceed.",
-      
+
         },
-    
+
         emailCode: {
           title: "Verification required",
           subtitle: "Enter the code sent to your email.",
@@ -302,14 +221,14 @@ identityPreview:
           resendButton: "Resend code",
         },
       },
-    
+
       signUp: {
         start: {
-          title: "THE THRESHOLD",
-          subtitle: "Begin your journey as a Pharmer.",
-          actionText: "BEGIN INITIATION",
+          title: "Welcome to your garden",
+          subtitle: "Create an account to keep your garden.",
+          actionText: "Sign up",
         },
-    
+
         emailCode: {
           title: "Verify your identity",
           subtitle: "Enter the code sent to your email.",
@@ -317,16 +236,16 @@ identityPreview:
           resendButton: "Resend code",
         },
       },
-    
+
       formFieldLabel__emailAddress: "Email",
       formFieldLabel__password: "Password",
-    
+
       formFieldInputPlaceholder__emailAddress: "Enter your email",
       formFieldInputPlaceholder__password: "Enter your password",
     }}
-    
+
   >
-  
+
   <QueryClientProvider client={queryClient}>
     <CircadianProvider>
         <AudioBiomeProvider>

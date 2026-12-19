@@ -211,20 +211,20 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
     'Check What You Have';
 
   const vibeColor =
-    score >= 90 ? 'hsl(120 45% 50%)' :
-    score >= 65 ? 'hsl(80 50% 50%)' :
-    score >= 40 ? 'hsl(45 70% 55%)' :
-    'hsl(0 0% 45%)';
+    score >= 90 ? 'hsl(var(--foreground))' :
+    score >= 65 ? 'hsl(var(--foreground))' :
+    score >= 40 ? 'hsl(var(--foreground))' :
+    'hsl(var(--foreground))';
 
   return (
     <div>
       <div className="flex items-center gap-2 mb-2">
-        <Lightbulb className="w-3.5 h-3.5" style={{ color: 'hsl(45 70% 60%)' }} />
-        <span className="text-[9px] font-mono tracking-widest" style={{ color: 'hsl(45 60% 55%)' }}>
+        <Lightbulb className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+        <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
           READINESS CHECK — WHAT DO YOU HAVE?
         </span>
         {userId && (
-          <span className="ml-auto flex items-center gap-1 text-[7px] font-mono" style={{ color: syncing ? 'hsl(45 60% 55%)' : 'hsl(120 35% 45%)' }}>
+          <span className="ml-auto flex items-center gap-1 text-sm font-body" style={{ color: syncing ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}>
             {syncing ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <Cloud className="w-2.5 h-2.5" />}
             {syncing ? 'saving…' : 'synced'}
           </span>
@@ -232,8 +232,8 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
         {checkedItems.size > 0 && (
           <button
             onClick={resetAll}
-            className="flex items-center gap-1 text-[7px] font-mono px-1.5 py-0.5 rounded transition-colors hover:opacity-80"
-            style={{ color: 'hsl(0 50% 55%)', background: 'hsl(0 30% 12%)', border: '1px solid hsl(0 25% 20%)' }}
+            className="flex items-center gap-1 text-sm font-body px-1.5 py-0.5 rounded transition-colors hover:opacity-80"
+            style={{ color: 'hsl(var(--destructive))', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
           >
             <RotateCcw className="w-2.5 h-2.5" />
             reset
@@ -241,7 +241,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
         )}
       </div>
 
-      <p className="text-[8px] font-mono mb-3 leading-relaxed" style={{ color: 'hsl(0 0% 45%)' }}>
+      <p className="text-sm font-body mb-3 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
         This is a guide, not a law — check off what you already have and we'll suggest what might help most. You can absolutely start with less.
       </p>
 
@@ -259,19 +259,19 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
                 aria-pressed={checked}
                 className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all"
                 style={{
-                  background: checked ? `${zoneColor}10` : 'hsl(0 0% 7%)',
-                  border: `1px solid ${checked ? `${zoneColor}40` : 'hsl(0 0% 13%)'}`,
+                  background: checked ? `${zoneColor}10` : 'hsl(var(--card))',
+                  border: `1px solid ${checked ? `${zoneColor}40` : 'hsl(var(--border))'}`,
                 }}
               >
                 {checked ? (
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: zoneColor }} />
                 ) : (
-                  <Circle className="w-3.5 h-3.5 shrink-0" style={{ color: 'hsl(0 0% 25%)' }} />
+                  <Circle className="w-3.5 h-3.5 shrink-0" style={{ color: 'hsl(var(--foreground))' }} />
                 )}
                 <span className="text-sm shrink-0">{item.emoji}</span>
                 <span
-                  className="text-[9px] font-mono flex-1"
-                  style={{ color: checked ? zoneColor : 'hsl(0 0% 55%)' }}
+                  className="text-sm font-body flex-1"
+                  style={{ color: checked ? zoneColor : 'hsl(var(--muted-foreground))' }}
                 >
                   {item.label}
                 </span>
@@ -281,10 +281,10 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
                     e.stopPropagation();
                     setExpandedTip(isExpanded ? null : item.id);
                   }}
-                  className="text-[8px] font-mono shrink-0 px-1.5 py-0.5 rounded"
+                  className="text-sm font-body shrink-0 px-1.5 py-0.5 rounded"
                   style={{
-                    color: 'hsl(0 0% 40%)',
-                    background: 'hsl(0 0% 10%)',
+                    color: 'hsl(var(--muted-foreground))',
+                    background: 'hsl(var(--card))',
                   }}
                 >
                   {isExpanded ? 'less' : 'tips'}
@@ -297,12 +297,12 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   className="ml-6 mt-1 mb-1 px-2.5 py-2 rounded-lg"
-                  style={{ background: 'hsl(0 0% 6%)', border: '1px solid hsl(0 0% 12%)' }}
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
                 >
-                  <p className="text-[8px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 50%)' }}>
+                  <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {item.tip}
                   </p>
-                  <p className="text-[8px] font-mono leading-relaxed mt-1" style={{ color: 'hsl(45 50% 50%)' }}>
+                  <p className="text-sm font-body leading-relaxed mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     💡 {item.alternatives}
                   </p>
                 </motion.div>
@@ -315,17 +315,17 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
       {/* Score bar */}
       <div
         className="p-2.5 rounded-lg"
-        style={{ background: 'hsl(0 0% 6%)', border: '1px solid hsl(0 0% 13%)' }}
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
       >
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[9px] font-mono font-bold" style={{ color: vibeColor }}>
+          <span className="text-sm font-body font-bold" style={{ color: vibeColor }}>
             {vibeLabel}
           </span>
-          <span className="text-[9px] font-mono font-bold" style={{ color: vibeColor }}>
+          <span className="text-sm font-body font-bold" style={{ color: vibeColor }}>
             {score}%
           </span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'hsl(0 0% 12%)' }}>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'hsl(var(--card))' }}>
           <motion.div
             className="h-full rounded-full"
             initial={{ width: 0 }}
@@ -338,13 +338,13 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
         {/* Suggestions for missing high-impact items */}
         {topMissing.length > 0 && score < 90 && (
           <div className="mt-2 space-y-1">
-            <span className="text-[8px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>
+            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {score >= 65 ? 'Nice to have next:' : 'Would help most:'}
             </span>
             {topMissing.map(item => (
               <div key={item.id} className="flex items-center gap-1.5">
-                <span className="text-[10px]">{item.emoji}</span>
-                <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 50%)' }}>
+                <span className="text-sm">{item.emoji}</span>
+                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   {item.label}
                 </span>
               </div>
@@ -353,7 +353,7 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
         )}
 
         {score >= 90 && (
-          <p className="text-[8px] font-mono mt-2 leading-relaxed" style={{ color: 'hsl(120 40% 50%)' }}>
+          <p className="text-sm font-body mt-2 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
             🌿 You're well-equipped — time to sow some seeds!
           </p>
         )}

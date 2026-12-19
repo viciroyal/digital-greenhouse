@@ -19,12 +19,12 @@ import {
  */
 
 function getStage(progress: number): { name: string; color: string } {
-  if (progress < 15) return { name: 'Seed', color: 'hsl(30 50% 35%)' };
-  if (progress < 30) return { name: 'Germinating', color: 'hsl(60 40% 40%)' };
-  if (progress < 50) return { name: 'Sprout', color: 'hsl(100 45% 40%)' };
-  if (progress < 70) return { name: 'Sapling', color: 'hsl(130 50% 40%)' };
-  if (progress < 90) return { name: 'Growing', color: 'hsl(140 55% 38%)' };
-  return { name: 'Flourishing', color: 'hsl(140 60% 45%)' };
+  if (progress < 15) return { name: 'Seed', color: 'hsl(var(--muted-foreground))' };
+  if (progress < 30) return { name: 'Germinating', color: 'hsl(var(--muted-foreground))' };
+  if (progress < 50) return { name: 'Sprout', color: 'hsl(var(--muted-foreground))' };
+  if (progress < 70) return { name: 'Sapling', color: 'hsl(var(--muted-foreground))' };
+  if (progress < 90) return { name: 'Growing', color: 'hsl(var(--muted-foreground))' };
+  return { name: 'Flourishing', color: 'hsl(var(--muted-foreground))' };
 }
 
 const SeedGrowthIndicator = () => {
@@ -95,31 +95,31 @@ const SeedGrowthIndicator = () => {
 
       {/* Fixed indicator button */}
       <motion.button
-        className={`fixed top-[4.75rem] left-4 z-50 flex flex-col items-center gap-1 cursor-pointer group ${location.pathname === '/' ? 'max-sm:top-1 max-sm:left-[4.5rem] max-sm:scale-75 max-sm:origin-top-left' : ''}`}
+        className={`fixed top-[4.75rem] left-4 z-50 flex flex-col items-center gap-1 cursor-pointer group ${location.pathname === '/' ? 'max-sm:top-1 max-sm:left-[4.5rem] max-sm:scale-100 max-sm:origin-top-left' : ''}`}
         onClick={() => setShowPanel(!showPanel)}
         initial={{ opacity: 0, scale: 0 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.5, type: 'spring', damping: 12 }}
+        transition={{ duration: 0.15, type: 'spring', damping: 12 }}
         aria-label="Growth progress"
         style={{ outline: 'none', border: 'none', background: 'none' }}
       >
         <motion.div
-          className="relative w-14 h-14 rounded-full flex items-center justify-center"
+          className="relative w-14 h-14 max-sm:w-11 max-sm:h-11 rounded-full flex items-center justify-center"
           style={{
             background: progress >= 100
-              ? 'radial-gradient(circle, hsl(45 60% 12% / 0.95), hsl(0 0% 6% / 0.9))'
-              : 'hsl(0 0% 6% / 0.9)',
-            border: `2px solid ${progress >= 100 ? 'hsl(45 80% 55%)' : stage.color}`,
-            backdropFilter: 'blur(8px)',
+              ? 'radial-gradient(circle, hsl(var(--card)), hsl(var(--card)))'
+              : 'hsl(var(--card))',
+            border: `2px solid ${progress >= 100 ? 'hsl(var(--primary) / 0.45)' : stage.color}`,
+            backdropFilter: 'none',
           }}
           animate={progress >= 100
             ? {
                 boxShadow: [
-                  '0 0 12px hsl(45 80% 55% / 0.3), 0 0 30px hsl(45 70% 50% / 0.15), inset 0 0 12px hsl(45 80% 55% / 0.1)',
-                  '0 0 20px hsl(45 80% 55% / 0.5), 0 0 50px hsl(45 70% 50% / 0.25), inset 0 0 20px hsl(45 80% 55% / 0.15)',
-                  '0 0 12px hsl(45 80% 55% / 0.3), 0 0 30px hsl(45 70% 50% / 0.15), inset 0 0 12px hsl(45 80% 55% / 0.1)',
+                  '0 0 12px hsl(var(--foreground) / 0.06), 0 0 30px hsl(var(--foreground) / 0.06), inset 0 0 12px hsl(var(--foreground) / 0.06)',
+                  '0 0 20px hsl(var(--foreground) / 0.06), 0 0 50px hsl(var(--foreground) / 0.06), inset 0 0 20px hsl(var(--foreground) / 0.06)',
+                  '0 0 12px hsl(var(--foreground) / 0.06), 0 0 30px hsl(var(--foreground) / 0.06), inset 0 0 12px hsl(var(--foreground) / 0.06)',
                 ],
-                borderColor: ['hsl(45 80% 55%)', 'hsl(45 90% 65%)', 'hsl(45 80% 55%)'],
+                borderColor: ['hsl(var(--primary) / 0.45)', 'hsl(var(--primary) / 0.45)', 'hsl(var(--primary) / 0.45)'],
               }
             : {
                 boxShadow: [
@@ -137,7 +137,7 @@ const SeedGrowthIndicator = () => {
             <motion.div
               className="absolute inset-[-3px] rounded-full pointer-events-none"
               style={{
-                background: 'conic-gradient(from 0deg, transparent 0%, hsl(45 90% 65% / 0.4) 10%, transparent 20%, transparent 50%, hsl(45 80% 55% / 0.3) 60%, transparent 70%)',
+                background: 'conic-gradient(from 0deg, transparent 0%, hsl(var(--secondary)) 10%, transparent 20%, transparent 50%, hsl(var(--secondary)) 60%, transparent 70%)',
               }}
               animate={{ rotate: 360 }}
               transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
@@ -196,7 +196,7 @@ const SeedGrowthIndicator = () => {
             )}
           </svg>
         </motion.div>
-        <span className="text-[9px] font-mono tracking-wider" style={{ color: stage.color }}>
+        <span className="text-sm font-body tracking-wider" style={{ color: stage.color }}>
           {progress}%
         </span>
       </motion.button>
@@ -205,11 +205,11 @@ const SeedGrowthIndicator = () => {
       <AnimatePresence>
         {justDiscovered && ALL_DISCOVERIES[justDiscovered] && (
           <motion.div
-            className="fixed top-36 left-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl"
+            className="fixed bottom-24 left-4 z-50 hidden sm:flex max-w-[calc(100vw-7rem)] pointer-events-none items-center gap-2 px-4 py-2.5 rounded-xl"
             style={{
-              background: 'hsl(0 0% 8% / 0.95)',
+              background: 'hsl(var(--card))',
               border: `1px solid ${stage.color}`,
-              backdropFilter: 'blur(10px)',
+              backdropFilter: 'none',
               boxShadow: `0 0 20px ${stage.color.replace(')', ' / 0.3)')}`,
             }}
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
@@ -221,12 +221,12 @@ const SeedGrowthIndicator = () => {
               {ALL_DISCOVERIES[justDiscovered].type === 'feature' ? '☀️' : '💧'}
             </motion.span>
             <div>
-              <p className="text-[10px] font-mono" style={{ color: stage.color }}>
+              <p className="text-sm font-body" style={{ color: stage.color }}>
                 {ALL_DISCOVERIES[justDiscovered].type === 'feature'
                   ? '+SUNLIGHT — Feature unlocked!'
                   : '+WATER — Your seed grows!'}
               </p>
-              <p className="text-[10px]" style={{ color: 'hsl(0 0% 50%)' }}>
+              <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Discovered {ALL_DISCOVERIES[justDiscovered].emoji} {ALL_DISCOVERIES[justDiscovered].label}
               </p>
             </div>
@@ -238,12 +238,12 @@ const SeedGrowthIndicator = () => {
       <AnimatePresence>
         {showPanel && (
           <motion.div
-            className="fixed top-36 left-4 z-50 w-72 rounded-2xl overflow-hidden"
+            className="fixed top-36 left-4 z-50 max-w-[calc(100vw-2rem)] w-72 rounded-2xl overflow-hidden"
             style={{
-              background: 'hsl(0 0% 6% / 0.95)',
-              border: '1px solid hsl(130 40% 25% / 0.3)',
-              backdropFilter: 'blur(12px)',
-              boxShadow: '0 8px 40px hsl(0 0% 0% / 0.5)',
+              background: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--border))',
+              backdropFilter: 'none',
+              boxShadow: '0 8px 40px hsl(var(--foreground) / 0.06)',
             }}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -252,18 +252,18 @@ const SeedGrowthIndicator = () => {
           >
             <div className="p-4 pb-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono tracking-wider" style={{ color: stage.color }}>
+                <h3 className="text-xs font-body tracking-wider" style={{ color: stage.color }}>
                   🌱 GROWTH JOURNAL
                 </h3>
-                <span className="text-[10px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   {stage.name}
                 </span>
               </div>
-              <div className="mt-3 h-2 rounded-full overflow-hidden" style={{ background: 'hsl(0 0% 12%)' }}>
+              <div className="mt-3 h-2 rounded-full overflow-hidden" style={{ background: 'hsl(var(--card))' }}>
                 <motion.div
                   className="h-full rounded-full"
                   style={{
-                    background: `linear-gradient(90deg, hsl(30 50% 35%), ${stage.color})`,
+                    background: `linear-gradient(90deg, hsl(var(--secondary)), ${stage.color})`,
                     boxShadow: `0 0 8px ${stage.color.replace(')', ' / 0.4)')}`,
                   }}
                   initial={{ width: 0 }}
@@ -271,14 +271,14 @@ const SeedGrowthIndicator = () => {
                   transition={{ duration: 0.8, ease: 'easeOut' }}
                 />
               </div>
-              <p className="text-[10px] mt-1.5 font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+              <p className="text-sm mt-1.5 font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {discoveries.length}/{TOTAL_DISCOVERIES} discoveries
               </p>
             </div>
 
             {/* Pages section */}
             <div className="px-4 pb-2">
-              <p className="text-[9px] font-mono tracking-widest mb-1.5" style={{ color: 'hsl(200 50% 50%)' }}>
+              <p className="text-sm font-body tracking-widest mb-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 💧 PAGES EXPLORED
               </p>
               <div className="space-y-1">
@@ -293,7 +293,7 @@ const SeedGrowthIndicator = () => {
 
             {/* Features section */}
             <div className="px-4 pb-4 pt-2">
-              <p className="text-[9px] font-mono tracking-widest mb-1.5" style={{ color: 'hsl(45 60% 55%)' }}>
+              <p className="text-sm font-body tracking-widest mb-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 ☀️ FEATURES DISCOVERED
               </p>
               <div className="space-y-1">
@@ -309,8 +309,8 @@ const SeedGrowthIndicator = () => {
             {progress < 100 && (
               <div className="px-4 pb-3">
                 <motion.p
-                  className="text-[10px] text-center font-mono"
-                  style={{ color: 'hsl(45 50% 55% / 0.6)' }}
+                  className="text-sm text-center font-body"
+                  style={{ color: 'hsl(var(--muted-foreground))' }}
                   animate={{ opacity: [0.4, 0.8, 0.4] }}
                   transition={{ duration: 3, repeat: Infinity }}
                 >
@@ -320,7 +320,7 @@ const SeedGrowthIndicator = () => {
             )}
             {progress >= 100 && (
               <div className="px-4 pb-3">
-                <p className="text-[10px] text-center font-mono" style={{ color: 'hsl(45 70% 60%)' }}>
+                <p className="text-sm text-center font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   🌳 Your garden knowledge is flourishing!
                 </p>
               </div>
@@ -335,19 +335,19 @@ const SeedGrowthIndicator = () => {
 /** Small row component used in the panel */
 const DiscoveryRow = ({ found, emoji, label }: { found: boolean; emoji: string; label: string }) => (
   <motion.div
-    className="flex items-center gap-2 text-[11px] px-2.5 py-1.5 rounded-lg"
+    className="flex items-center gap-2 text-sm px-2.5 py-1.5 rounded-lg"
     style={{
-      background: found ? 'hsl(130 30% 10%)' : 'hsl(0 0% 8%)',
-      border: `1px solid ${found ? 'hsl(130 40% 25% / 0.3)' : 'hsl(0 0% 12%)'}`,
-      color: found ? 'hsl(130 50% 65%)' : 'hsl(0 0% 25%)',
+      background: found ? 'hsl(var(--card))' : 'hsl(var(--card))',
+      border: `1px solid ${found ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
+      color: found ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))',
     }}
     initial={false}
     animate={found ? { opacity: 1 } : { opacity: 0.5 }}
   >
     <span>{found ? emoji : '🔒'}</span>
-    <span className="font-mono">{label}</span>
+    <span className="font-body">{label}</span>
     {found && (
-      <motion.span className="ml-auto text-[9px]" style={{ color: 'hsl(130 50% 50%)' }}
+      <motion.span className="ml-auto text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}
         initial={{ scale: 0 }} animate={{ scale: 1 }}>✓</motion.span>
     )}
   </motion.div>

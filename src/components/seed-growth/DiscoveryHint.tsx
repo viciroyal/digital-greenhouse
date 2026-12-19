@@ -67,7 +67,7 @@ const DiscoveryHint = () => {
       {activeHint && (
         <motion.div
           key={activeHint.key}
-          className="fixed bottom-28 left-4 z-[55] max-w-xs w-[calc(100%-2rem)]"
+          className="fixed bottom-28 left-4 z-[55] hidden sm:block max-w-xs w-[calc(100%-2rem)]"
           initial={{ opacity: 0, y: 30, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -77,10 +77,10 @@ const DiscoveryHint = () => {
             className="flex items-start gap-3 px-4 py-3 rounded-2xl cursor-pointer"
             onClick={handleTap}
             style={{
-              background: 'hsl(0 0% 8% / 0.92)',
-              border: '1px solid hsl(45 50% 40% / 0.25)',
-              backdropFilter: 'blur(14px)',
-              boxShadow: '0 8px 32px hsl(0 0% 0% / 0.5), 0 0 16px hsl(45 60% 50% / 0.08)',
+              background: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--primary) / 0.45)',
+              backdropFilter: 'none',
+              boxShadow: '0 8px 32px hsl(var(--foreground) / 0.06), 0 0 16px hsl(var(--foreground) / 0.06)',
             }}
           >
             <motion.div
@@ -88,20 +88,20 @@ const DiscoveryHint = () => {
               animate={{ rotate: [0, 15, -15, 0] }}
               transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
             >
-              <Compass className="w-4 h-4" style={{ color: 'hsl(45 70% 55%)' }} />
+              <Compass className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
             </motion.div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-mono tracking-widest mb-0.5" style={{ color: 'hsl(45 60% 55%)' }}>
+              <p className="text-sm font-body tracking-widest mb-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {activeHint.emoji} NEXT DISCOVERY
               </p>
-              <p className="text-[11px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 60%)' }}>
+              <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {activeHint.hint}
               </p>
               {isNavigable && (
                 <div className="flex items-center gap-1 mt-1.5">
                   <motion.span
-                    className="text-[9px] font-mono tracking-wider"
-                    style={{ color: 'hsl(45 70% 55%)' }}
+                    className="text-sm font-body tracking-wider"
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                     animate={{ opacity: [0.5, 1, 0.5] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
@@ -111,17 +111,17 @@ const DiscoveryHint = () => {
                     animate={{ x: [0, 4, 0] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                   >
-                    <ArrowRight className="w-3 h-3" style={{ color: 'hsl(45 70% 55%)' }} />
+                    <ArrowRight className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
                   </motion.div>
                 </div>
               )}
             </div>
             <button
-              className="text-[9px] font-mono flex-shrink-0 mt-1 px-2 py-0.5 rounded-md"
+              className="text-sm font-body flex-shrink-0 mt-1 px-2 py-0.5 rounded-md"
               style={{
-                color: 'hsl(0 0% 35%)',
-                background: 'hsl(0 0% 12%)',
-                border: '1px solid hsl(0 0% 15%)',
+                color: 'hsl(var(--muted-foreground))',
+                background: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--border))',
               }}
               onClick={(e) => {
                 e.stopPropagation();

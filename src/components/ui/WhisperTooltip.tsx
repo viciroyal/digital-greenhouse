@@ -11,15 +11,15 @@ interface WhisperTooltipProps {
 
 /**
  * THE WHISPER ENGINE
- * 
+ *
  * Custom glassmorphism tooltip with fade-in/slide-up animation.
  * Used for cultural context and ancestral wisdom throughout the portal.
- * 
+ *
  * Style: Glass effect, white 12px text, 0.2s ease-out animation
  */
-const WhisperTooltip = ({ 
-  children, 
-  whisper, 
+const WhisperTooltip = ({
+  children,
+  whisper,
   position = 'top',
   display = 'inline'
 }: WhisperTooltipProps) => {
@@ -42,7 +42,7 @@ const WhisperTooltip = ({
   const displayClass = display === 'block' ? 'relative block w-full' : 'relative inline-flex';
 
   return (
-    <div 
+    <div
       className={displayClass}
       onMouseEnter={() => setIsVisible(true)}
       onMouseLeave={() => setIsVisible(false)}
@@ -58,20 +58,20 @@ const WhisperTooltip = ({
             className={`absolute ${positionClasses[position]} z-[100] pointer-events-none`}
           >
             {/* Glassmorphism Container */}
-            <div 
+            <div
               className="px-3 py-2 rounded-lg whitespace-nowrap"
               style={{
-                background: 'rgba(0, 0, 0, 0.7)',
-                backdropFilter: 'blur(10px)',
-                WebkitBackdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+                background: 'hsl(var(--popover))',
+                backdropFilter: 'none',
+                WebkitBackdropFilter: 'none',
+                border: '1px solid hsl(var(--border))',
+                boxShadow: 'var(--shadow-soft)',
               }}
             >
-              <p 
+              <p
                 className="text-xs font-body tracking-wide"
-                style={{ 
-                  color: 'hsl(0 0% 100%)',
+                style={{
+                  color: 'hsl(var(--foreground))',
                   fontSize: '12px',
                   fontWeight: 400,
                 }}

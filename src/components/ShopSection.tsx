@@ -5,15 +5,15 @@ const EVENT_URL = 'https://partiful.com/e/2sCcLMfPWq8nRTYiNbs5?c=4q_yLdPt';
 
 const ShopSection = () => {
   return (
-    <section id="shop" className="relative py-24 px-4 cosmic-swirl">
+    <section id="shop" className="relative py-4 px-1">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-muted/20 to-transparent" />
 
       <div className="relative z-10 max-w-4xl mx-auto">
         {/* Section header */}
         <motion.div
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: 30 }}
+          className="text-center mb-5"
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
@@ -21,7 +21,7 @@ const ShopSection = () => {
           <p className="text-gem-ruby/80 font-body text-sm tracking-[0.3em] uppercase mb-3">
             Live Event
           </p>
-          <h2 className="text-4xl md:text-6xl root-text font-bubble mb-4" data-text="ThEarlyShow">
+          <h2 className="text-2xl md:text-3xl root-text font-bubble mb-4" data-text="ThEarlyShow">
             ThEarlyShow 11 Year Anniversary
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto font-body">
@@ -31,7 +31,7 @@ const ShopSection = () => {
 
         {/* Event Card */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.2 }}
@@ -52,7 +52,7 @@ const ShopSection = () => {
               </div>
 
               {/* Event Details */}
-              <div className="p-8 md:p-10 space-y-5">
+              <div className="p-4 md:p-6 space-y-5">
               {/* Date & Location */}
               <div className="flex flex-wrap gap-4 text-sm font-body">
                 <span className="px-4 py-1.5 rounded-full bg-gem-ruby/20 text-gem-ruby">
@@ -68,8 +68,8 @@ const ShopSection = () => {
 
               {/* Description */}
               <p className="text-muted-foreground font-body leading-relaxed">
-                Join us for the 11th Anniversary of ThEarlyShow <span className="text-gem-topaz">#tesatl</span> featuring 
-                the split 7" vinyl release from <span className="text-foreground">@gas_hound</span> & <span className="text-foreground">@officialpharmboi</span>. 
+                Join us for the 11th Anniversary of ThEarlyShow <span className="text-gem-topaz">#tesatl</span> featuring
+                the split 7" vinyl release from <span className="text-foreground">@gas_hound</span> & <span className="text-foreground">@officialpharmboi</span>.
                 Special guest frequencies provided by <span className="text-foreground">@sistah.moon</span> and <span className="text-foreground">@saraethereal</span>.
               </p>
               <p className="text-muted-foreground font-body leading-relaxed">
@@ -87,7 +87,7 @@ const ShopSection = () => {
                   href={EVENT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block gem-button px-10 py-4 font-body text-cream hover:text-gem-topaz transition-colors text-center rounded-organic"
+                  className="inline-block gem-button px-10 py-4 font-body text-primary-foreground hover:text-primary-foreground transition-colors text-center rounded-organic"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >

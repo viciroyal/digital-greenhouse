@@ -5,25 +5,25 @@ import { plainGrowthHabit } from './gardenPlainWords';
  */
 
 const HABIT_META: Record<string, { emoji: string; label: string; color: string }> = {
-  tree:          { emoji: '🌳', label: 'Tree',          color: 'hsl(120 40% 45%)' },
-  shrub:         { emoji: '🫐', label: 'Shrub',         color: 'hsl(160 40% 45%)' },
-  bush:          { emoji: '🌿', label: 'Bush',          color: 'hsl(140 45% 45%)' },
-  vine:          { emoji: '🧗', label: 'Vine',          color: 'hsl(160 45% 50%)' },
-  herb:          { emoji: '🌱', label: 'Herb',          color: 'hsl(100 45% 50%)' },
-  grass:         { emoji: '🌾', label: 'Grass',         color: 'hsl(80 40% 50%)'  },
-  'ground cover':{ emoji: '🍀', label: 'Ground Cover',  color: 'hsl(130 45% 45%)' },
-  underground:   { emoji: '⬇️', label: 'Underground',   color: 'hsl(25 50% 50%)'  },
-  bulb:          { emoji: '🧄', label: 'Bulb',          color: 'hsl(30 45% 50%)'  },
-  root:          { emoji: '🥕', label: 'Root',          color: 'hsl(20 55% 50%)'  },
-  tuber:         { emoji: '🥔', label: 'Tuber',         color: 'hsl(35 45% 50%)'  },
-  rhizome:       { emoji: '🫚', label: 'Rhizome',       color: 'hsl(40 50% 50%)'  },
-  aquatic:       { emoji: '💧', label: 'Aquatic',       color: 'hsl(200 50% 55%)' },
-  succulent:     { emoji: '🪴', label: 'Succulent',     color: 'hsl(110 35% 50%)' },
-  fungus:        { emoji: '🍄', label: 'Fungus',        color: 'hsl(270 35% 50%)' },
-  epiphyte:      { emoji: '🌺', label: 'Epiphyte',      color: 'hsl(300 40% 55%)' },
+  tree:          { emoji: '🌳', label: 'Tree',          color: 'hsl(var(--muted-foreground))' },
+  shrub:         { emoji: '🫐', label: 'Shrub',         color: 'hsl(var(--muted-foreground))' },
+  bush:          { emoji: '🌿', label: 'Bush',          color: 'hsl(var(--muted-foreground))' },
+  vine:          { emoji: '🧗', label: 'Vine',          color: 'hsl(var(--muted-foreground))' },
+  herb:          { emoji: '🌱', label: 'Herb',          color: 'hsl(var(--muted-foreground))' },
+  grass:         { emoji: '🌾', label: 'Grass',         color: 'hsl(var(--muted-foreground))'  },
+  'ground cover':{ emoji: '🍀', label: 'Ground Cover',  color: 'hsl(var(--muted-foreground))' },
+  underground:   { emoji: '⬇️', label: 'Underground',   color: 'hsl(var(--muted-foreground))'  },
+  bulb:          { emoji: '🧄', label: 'Bulb',          color: 'hsl(var(--muted-foreground))'  },
+  root:          { emoji: '🥕', label: 'Root',          color: 'hsl(var(--muted-foreground))'  },
+  tuber:         { emoji: '🥔', label: 'Tuber',         color: 'hsl(var(--muted-foreground))'  },
+  rhizome:       { emoji: '🫚', label: 'Rhizome',       color: 'hsl(var(--muted-foreground))'  },
+  aquatic:       { emoji: '💧', label: 'Aquatic',       color: 'hsl(var(--muted-foreground))' },
+  succulent:     { emoji: '🪴', label: 'Succulent',     color: 'hsl(var(--muted-foreground))' },
+  fungus:        { emoji: '🍄', label: 'Fungus',        color: 'hsl(var(--muted-foreground))' },
+  epiphyte:      { emoji: '🌺', label: 'Epiphyte',      color: 'hsl(var(--muted-foreground))' },
 };
 
-const FALLBACK = { emoji: '🌿', label: '', color: 'hsl(0 0% 45%)' };
+const FALLBACK = { emoji: '🌿', label: '', color: 'hsl(var(--muted-foreground))' };
 
 interface GrowthHabitBadgeProps {
   habit: string | null | undefined;
@@ -36,11 +36,11 @@ const GrowthHabitBadge = ({ habit, size = 'sm', plainWords = false }: GrowthHabi
   if (!habit) return null;
   const key = habit.toLowerCase().trim();
   const meta = HABIT_META[key] || { ...FALLBACK, label: habit };
-  const fontSize = plainWords ? 'text-sm' : size === 'sm' ? 'text-[7px]' : 'text-[8px]';
+  const fontSize = plainWords ? 'text-sm' : size === 'sm' ? 'text-sm' : 'text-sm';
 
   return (
     <span
-      className={`${fontSize} font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1`}
+      className={`${fontSize} font-body px-1.5 py-0.5 rounded inline-flex items-center gap-1`}
       style={{
         background: `${meta.color}15`,
         color: meta.color,

@@ -54,3 +54,12 @@ export function finishedSteps(s: JourneyState): JourneyStepId[] {
 
 export const isJourneyStep = (value: string | null): value is JourneyStepId =>
   JOURNEY_STEPS.some(step => step.id === value);
+
+/** Keep just two distinct shortcuts; all other tasks remain in More tools. */
+export function gardenShortcuts<T extends { label: string }>(actions: T[], helpers: T[]): T[] {
+  const seen = new Set<string>();
+  return [...actions, ...helpers].filter(item => {
+    if (seen.has(item.label)) return false;
+    seen.add(item.label); return true;
+  }).slice(0, 2);
+}

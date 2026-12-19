@@ -65,17 +65,17 @@ const SkyQuadrant = ({ track }: SkyQuadrantProps) => {
         >
           {/* Sign Name */}
           <div>
-            <p 
+            <p
               className="font-display text-xl tracking-wider"
-              style={{ 
-                color: 'hsl(40 50% 92%)',
+              style={{
+                color: 'hsl(var(--foreground))',
                 textShadow: `0 0 20px hsl(${track.colorHsl} / 0.5)`,
               }}
             >
               {track.zodiacSign}
             </p>
-            <p 
-              className="font-body text-[10px] tracking-[0.2em] uppercase mt-1"
+            <p
+              className="font-body text-sm tracking-[0.2em] uppercase mt-1"
               style={{ color: `hsl(${track.colorHsl})` }}
             >
               {track.zodiacName}
@@ -83,43 +83,43 @@ const SkyQuadrant = ({ track }: SkyQuadrantProps) => {
           </div>
 
           {/* Planetary Ruler */}
-          <div 
+          <div
             className="pt-3 border-t"
             style={{ borderColor: `hsl(${track.colorHsl} / 0.2)` }}
           >
-            <p 
-              className="font-body text-[10px] uppercase tracking-[0.15em] mb-1"
+            <p
+              className="font-body text-sm uppercase tracking-[0.15em] mb-1"
               style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
             >
               ◇ Celestial Ruler
             </p>
-            <p className="font-body text-sm" style={{ color: 'hsl(40 50% 85%)' }}>
+            <p className="font-body text-sm" style={{ color: 'hsl(var(--foreground))' }}>
               {track.planetaryRuler}
             </p>
           </div>
 
           {/* Moon Phase */}
           <div>
-            <p 
-              className="font-body text-[10px] uppercase tracking-[0.15em] mb-1"
+            <p
+              className="font-body text-sm uppercase tracking-[0.15em] mb-1"
               style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
             >
               ◇ Moon Cycle
             </p>
-            <p className="font-body text-sm" style={{ color: 'hsl(40 50% 85%)' }}>
+            <p className="font-body text-sm" style={{ color: 'hsl(var(--foreground))' }}>
               {track.moonPhase}
             </p>
-            <p className="font-body text-xs italic mt-1" style={{ color: 'hsl(40 30% 60%)' }}>
+            <p className="font-body text-xs italic mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
               "{track.moonDescription}"
             </p>
           </div>
 
           {/* Zodiac Logic */}
-          <div 
+          <div
             className="pt-3 max-w-xs mx-auto"
             style={{ borderTop: `1px dashed hsl(${track.colorHsl} / 0.15)` }}
           >
-            <p className="font-body text-xs leading-relaxed italic" style={{ color: 'hsl(40 30% 55%)' }}>
+            <p className="font-body text-xs leading-relaxed italic" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {track.zodiacLogic}
             </p>
           </div>
@@ -133,12 +133,12 @@ const SkyQuadrant = ({ track }: SkyQuadrantProps) => {
                 style={{
                   background: showLegend
                     ? `hsl(${track.colorHsl} / 0.15)`
-                    : 'hsl(0 0% 100% / 0.05)',
+                    : 'hsl(var(--card) / 0.05)',
                   border: `1px solid hsl(${track.colorHsl} / ${showLegend ? 0.4 : 0.15})`,
                 }}
               >
                 <span
-                  className="text-[9px] font-mono uppercase tracking-[0.15em]"
+                  className="text-sm font-body uppercase tracking-[0.15em]"
                   style={{ color: `hsl(${track.colorHsl} / 0.8)` }}
                 >
                   {showLegend ? '▾' : '▸'} Why {track.zodiacSign}?
@@ -159,20 +159,20 @@ const SkyQuadrant = ({ track }: SkyQuadrantProps) => {
                     transition={{ duration: 0.25 }}
                   >
                     <p
-                      className="font-body text-[10px] font-semibold tracking-wider mb-1.5"
+                      className="font-body text-sm font-semibold tracking-wider mb-1.5"
                       style={{ color: `hsl(${track.colorHsl})` }}
                     >
                       {pairing.pair}
                     </p>
                     <p
-                      className="font-body text-[11px] leading-relaxed"
-                      style={{ color: 'hsl(40 30% 65%)' }}
+                      className="font-body text-sm leading-relaxed"
+                      style={{ color: 'hsl(var(--foreground))' }}
                     >
                       {pairing.reason}
                     </p>
                     <p
-                      className="font-body text-[9px] mt-2 italic"
-                      style={{ color: 'hsl(40 20% 45%)' }}
+                      className="font-body text-sm mt-2 italic"
+                      style={{ color: 'hsl(var(--muted-foreground))' }}
                     >
                       Each frequency zone pairs signs by shared planetary rulers — creating a musical bridge across the chakra journey.
                     </p>

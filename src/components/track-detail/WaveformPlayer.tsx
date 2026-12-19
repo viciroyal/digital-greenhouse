@@ -20,9 +20,9 @@ const formatTime = (time: number) => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
-const WaveformPlayer = ({ 
-  track, 
-  isPlaying = false, 
+const WaveformPlayer = ({
+  track,
+  isPlaying = false,
   onTogglePlay,
   currentTime = 0,
   duration = 0,
@@ -55,9 +55,9 @@ const WaveformPlayer = ({
     <motion.div
       className="rounded-2xl p-5 h-full"
       style={{
-        background: 'hsl(20 25% 10% / 0.95)',
+        background: 'hsl(var(--card))',
         border: `1px solid hsl(${track.colorHsl} / 0.3)`,
-        boxShadow: `0 0 30px hsl(${track.colorHsl} / 0.1), inset 0 1px 0 hsl(40 50% 90% / 0.03)`,
+        boxShadow: `0 0 30px hsl(${track.colorHsl} / 0.1), inset 0 1px 0 hsl(var(--foreground) / 0.06)`,
       }}
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -65,50 +65,50 @@ const WaveformPlayer = ({
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div 
+          <div
             className="w-2 h-2 rounded-full"
-            style={{ 
-              background: hasAudio ? `hsl(${track.colorHsl})` : 'hsl(40 30% 40%)',
+            style={{
+              background: hasAudio ? `hsl(${track.colorHsl})` : 'hsl(var(--secondary))',
               boxShadow: hasAudio && isPlaying ? `0 0 8px hsl(${track.colorHsl})` : 'none',
             }}
           />
-          <span 
-            className="font-body text-[10px] tracking-widest uppercase"
+          <span
+            className="font-body text-sm tracking-widest uppercase"
             style={{ color: `hsl(${track.colorHsl})` }}
           >
             {isPlaying ? 'NOW PLAYING' : hasAudio ? 'VIBRATIONAL PLAYER' : 'NO AUDIO'}
           </span>
         </div>
-        <span className="font-body text-[10px]" style={{ color: 'hsl(40 30% 55%)' }}>
+        <span className="font-body text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
           {track.frequency}
         </span>
       </div>
 
       {/* Track Info */}
       <div className="mb-4">
-        <h4 
+        <h4
           className="font-display text-lg mb-0.5"
-          style={{ 
-            color: 'hsl(40 50% 92%)',
+          style={{
+            color: 'hsl(var(--foreground))',
             textShadow: isPlaying ? `0 0 15px hsl(${track.colorHsl} / 0.4)` : 'none',
           }}
         >
           {track.track}
         </h4>
-        <p className="font-body text-xs" style={{ color: 'hsl(40 40% 60%)' }}>
+        <p className="font-body text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
           {track.featuring ? `ft. ${track.featuring}` : 'Vici Royàl'}
         </p>
       </div>
 
       {/* Waveform Visualizer */}
-      <div 
+      <div
         className="relative h-16 rounded-lg overflow-hidden mb-4"
-        style={{ background: 'hsl(0 0% 0% / 0.3)' }}
+        style={{ background: 'hsl(var(--card))' }}
       >
         {/* Progress overlay */}
         <motion.div
           className="absolute inset-y-0 left-0"
-          style={{ 
+          style={{
             width: `${progressPercent}%`,
             background: `linear-gradient(90deg, hsl(${track.colorHsl} / 0.4), hsl(${track.colorHsl} / 0.2))`,
           }}
@@ -142,10 +142,10 @@ const WaveformPlayer = ({
 
         {/* Time display */}
         <div className="absolute bottom-1 left-2 right-2 flex justify-between">
-          <span className="text-[9px] font-body" style={{ color: 'hsl(40 30% 50%)' }}>
+          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {formatTime(currentTime)}
           </span>
-          <span className="text-[9px] font-body" style={{ color: 'hsl(40 30% 50%)' }}>
+          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {formatTime(duration)}
           </span>
         </div>
@@ -168,12 +168,12 @@ const WaveformPlayer = ({
       <div className="flex items-center justify-center gap-3">
         <motion.button
           className="w-12 h-12 rounded-full flex items-center justify-center"
-          style={{ 
-            background: hasAudio 
-              ? isPlaying 
+          style={{
+            background: hasAudio
+              ? isPlaying
                 ? `linear-gradient(135deg, hsl(${track.colorHsl}), hsl(${track.colorHsl} / 0.7))`
-                : 'hsl(20 30% 18%)'
-              : 'hsl(20 30% 15%)',
+                : 'hsl(var(--card))'
+              : 'hsl(var(--card))',
             boxShadow: hasAudio && isPlaying ? `0 0 20px hsl(${track.colorHsl} / 0.4)` : 'none',
             opacity: hasAudio ? 1 : 0.5,
             cursor: hasAudio ? 'pointer' : 'not-allowed',
@@ -184,9 +184,9 @@ const WaveformPlayer = ({
           disabled={!hasAudio}
         >
           {isPlaying ? (
-            <Pause className="w-5 h-5" style={{ color: 'hsl(20 25% 10%)' }} />
+            <Pause className="w-5 h-5" style={{ color: 'hsl(var(--foreground))' }} />
           ) : (
-            <Play className="w-5 h-5 ml-0.5" style={{ color: hasAudio ? `hsl(${track.colorHsl})` : 'hsl(40 30% 40%)' }} />
+            <Play className="w-5 h-5 ml-0.5" style={{ color: hasAudio ? `hsl(${track.colorHsl})` : 'hsl(var(--muted-foreground))' }} />
           )}
         </motion.button>
       </div>
@@ -204,7 +204,7 @@ const WaveformPlayer = ({
             animate={{ scale: [1, 1.5, 1] }}
             transition={{ duration: 0.8, repeat: Infinity }}
           />
-          <span className="text-[9px] font-body tracking-widest uppercase" style={{ color: 'hsl(40 30% 50%)' }}>
+          <span className="text-sm font-body tracking-widest uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
             RESONATING
           </span>
           <motion.div

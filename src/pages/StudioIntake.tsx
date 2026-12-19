@@ -92,34 +92,20 @@ const StudioIntake = () => {
   }, [stateSearch]);
 
   return (
-    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(260 20% 5%)' }}>
+    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(var(--background))' }}>
       <PageHeader
         title="Garden Planner"
-        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(45 80% 55%)' }} aria-hidden="true" />}
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(var(--muted-foreground))' }} aria-hidden="true" />}
         onBack={handleBack}
       />
 
       <div className="page-shell mt-3"><GardenJourneyBar selected="plan" done={[]} /></div>
-      <p className="page-lede page-shell mt-4 mb-4">
+      <p className="page-lede page-shell mt-2 mb-2">
         More choices for bigger gardens.
       </p>
-      <p className="page-step mb-2" style={{ color: 'hsl(45 80% 65%)' }}>
+      <p className="page-step mb-2" style={{ color: 'hsl(var(--foreground))' }}>
         Step {step + 1} of 4
       </p>
-
-      {/* Progress dots */}
-      <div className="flex justify-center gap-2 mb-3">
-        {[0, 1, 2, 3].map(i => (
-          <div
-            key={i}
-            className="w-2.5 h-2.5 rounded-full transition-all duration-300"
-            style={{
-              background: i <= step ? 'hsl(45 80% 55%)' : 'hsl(0 0% 15%)',
-              boxShadow: i === step ? '0 0 8px hsl(45 80% 55% / 0.5)' : 'none',
-            }}
-          />
-        ))}
-      </div>
 
       <div className="page-shell pb-6">
         <AnimatePresence mode="wait">
@@ -127,20 +113,20 @@ const StudioIntake = () => {
           {step === 0 && (
             <motion.div
               key="step-0"
-              initial={{ opacity: 0, x: 40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                 {stepTitles[0]}
               </h2>
               <motion.p
-                className="text-center text-base mb-6"
-                style={{ color: 'hsl(45 80% 65%)' }}
-                initial={{ opacity: 0, y: 5 }}
+                className="text-center text-base mb-3"
+                style={{ color: 'hsl(var(--foreground))' }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+                transition={{ duration: 0.15 }}
               >
                 Tap one.
               </motion.p>
@@ -154,34 +140,34 @@ const StudioIntake = () => {
                       onClick={() => setSpace(opt.id)}
                       className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
-                        background: isSelected ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
-                        border: `2px solid ${isSelected ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
-                        boxShadow: isSelected ? '0 0 20px hsl(45 80% 45% / 0.25)' : 'none',
+                        background: isSelected ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                        border: `2px solid ${isSelected ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
+                        boxShadow: isSelected ? '0 0 20px hsl(var(--foreground) / 0.06)' : 'none',
                       }}
                     >
                       <div
                         className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
-                          background: isSelected ? 'hsl(45 80% 45% / 0.15)' : 'hsl(0 0% 10%)',
-                          color: isSelected ? 'hsl(45 80% 60%)' : 'hsl(45 40% 55%)',
+                          background: isSelected ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--card))',
+                          color: isSelected ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))',
                         }}
                       >
                         {opt.icon}
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xl" style={{ color: isSelected ? 'hsl(45 80% 72%)' : 'hsl(0 0% 90%)' }}>
+                          <span className="font-bold text-xl" style={{ color: isSelected ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))' }}>
                             {opt.label}
                           </span>
                           {opt.pro && (
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: 'hsl(280 60% 40% / 0.25)', color: 'hsl(280 60% 78%)' }}>
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: 'hsl(var(--secondary) / 0.25)', color: 'hsl(var(--foreground))' }}>
                               Bigger garden
                             </span>
                           )}
                         </div>
-                        <div className="text-base mt-0.5" style={{ color: 'hsl(0 0% 65%)' }}>{opt.desc}</div>
+                        <div className="text-base mt-0.5" style={{ color: 'hsl(var(--foreground))' }}>{opt.desc}</div>
                       </div>
-                      {isSelected && <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(45 80% 55%)' }} />}
+                      {isSelected && <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />}
                     </button>
                   );
                 })}
@@ -193,20 +179,20 @@ const StudioIntake = () => {
           {step === 1 && (
             <motion.div
               key="step-1"
-              initial={{ opacity: 0, x: 40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                 {stepTitles[1]}
               </h2>
               <motion.p
-                className="text-center text-base mb-6"
-                style={{ color: 'hsl(45 80% 65%)' }}
-                initial={{ opacity: 0, y: 5 }}
+                className="text-center text-base mb-3"
+                style={{ color: 'hsl(var(--foreground))' }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+                transition={{ duration: 0.15 }}
               >
                 Tap one.
               </motion.p>
@@ -220,27 +206,27 @@ const StudioIntake = () => {
                       onClick={() => setSun(opt.id)}
                       className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
-                        background: isSelected ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
-                        border: `2px solid ${isSelected ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
-                        boxShadow: isSelected ? '0 0 20px hsl(45 80% 45% / 0.25)' : 'none',
+                        background: isSelected ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                        border: `2px solid ${isSelected ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
+                        boxShadow: isSelected ? '0 0 20px hsl(var(--foreground) / 0.06)' : 'none',
                       }}
                     >
                       <div
                         className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
-                          background: isSelected ? 'hsl(45 80% 45% / 0.15)' : 'hsl(0 0% 10%)',
-                          color: isSelected ? 'hsl(45 80% 60%)' : 'hsl(45 40% 55%)',
+                          background: isSelected ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--card))',
+                          color: isSelected ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))',
                         }}
                       >
                         {opt.icon}
                       </div>
                       <div className="flex-1">
-                        <span className="font-bold text-xl" style={{ color: isSelected ? 'hsl(45 80% 72%)' : 'hsl(0 0% 90%)' }}>
+                        <span className="font-bold text-xl" style={{ color: isSelected ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))' }}>
                           {opt.label}
                         </span>
-                        <div className="text-base mt-0.5" style={{ color: 'hsl(0 0% 65%)' }}>{opt.desc}</div>
+                        <div className="text-base mt-0.5" style={{ color: 'hsl(var(--foreground))' }}>{opt.desc}</div>
                       </div>
-                      {isSelected && <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(45 80% 55%)' }} />}
+                      {isSelected && <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />}
                     </button>
                   );
                 })}
@@ -252,28 +238,28 @@ const StudioIntake = () => {
           {step === 2 && (
             <motion.div
               key="step-2"
-              initial={{ opacity: 0, x: 40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                 {stepTitles[2]}
               </h2>
-              <div className="flex items-center justify-center gap-2 mb-6">
+              <div className="flex items-center justify-center gap-2 mb-3">
                 <motion.p
                   className="text-base"
-                  style={{ color: 'hsl(45 80% 65%)' }}
-                  initial={{ opacity: 0, y: 5 }}
+                  style={{ color: 'hsl(var(--foreground))' }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
+                  transition={{ duration: 0.15 }}
                 >
                   Pick as many as you like.
                 </motion.p>
                 {goals.length > 0 && (
                   <span
                     className="text-sm font-semibold px-3 py-1 rounded-full"
-                    style={{ background: 'hsl(45 80% 55% / 0.15)', color: 'hsl(45 80% 65%)' }}
+                    style={{ background: 'hsl(var(--secondary) / 0.15)', color: 'hsl(var(--foreground))' }}
                   >
                     {goals.length} picked
                   </span>
@@ -295,27 +281,27 @@ const StudioIntake = () => {
                       }}
                       className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
-                        background: isSelected ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
-                        border: `2px solid ${isSelected ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
-                        boxShadow: isSelected ? '0 0 15px hsl(45 80% 45% / 0.2)' : 'none',
+                        background: isSelected ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                        border: `2px solid ${isSelected ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
+                        boxShadow: isSelected ? '0 0 15px hsl(var(--foreground) / 0.06)' : 'none',
                       }}
                     >
                       <div
                         className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
-                          background: isSelected ? 'hsl(45 80% 45% / 0.15)' : 'hsl(0 0% 10%)',
-                          color: isSelected ? 'hsl(45 80% 60%)' : 'hsl(45 40% 55%)',
+                          background: isSelected ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--card))',
+                          color: isSelected ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))',
                         }}
                       >
                         {opt.icon}
                       </div>
                       <div className="flex-1">
-                        <span className="font-bold text-xl" style={{ color: isSelected ? 'hsl(45 80% 72%)' : 'hsl(0 0% 90%)' }}>
+                        <span className="font-bold text-xl" style={{ color: isSelected ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))' }}>
                           {opt.label}
                         </span>
-                        <div className="text-base mt-0.5" style={{ color: 'hsl(0 0% 65%)' }}>{opt.desc}</div>
+                        <div className="text-base mt-0.5" style={{ color: 'hsl(var(--foreground))' }}>{opt.desc}</div>
                       </div>
-                      {isSelected && <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(45 80% 55%)' }} />}
+                      {isSelected && <Check className="w-8 h-8 flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />}
                     </button>
                   );
                 })}
@@ -327,20 +313,20 @@ const StudioIntake = () => {
           {step === 3 && (
             <motion.div
               key="step-3"
-              initial={{ opacity: 0, x: 40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.25 }}
             >
-              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(0 0% 92%)' }}>
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
                 {stepTitles[3]}
               </h2>
               <motion.p
-                className="text-center text-base mb-6"
-                style={{ color: 'hsl(45 80% 65%)' }}
-                initial={{ opacity: 0, y: 5 }}
+                className="text-center text-base mb-3"
+                style={{ color: 'hsl(var(--foreground))' }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+                transition={{ duration: 0.15 }}
               >
                 Ask a grown-up to help. You can skip this.
               </motion.p>
@@ -351,18 +337,18 @@ const StudioIntake = () => {
                   onClick={() => setShowStateDropdown(!showStateDropdown)}
                   className="w-full flex items-center justify-between p-4 rounded-xl transition-all"
                   style={{
-                    background: selectedState ? 'hsl(45 30% 12%)' : 'hsl(0 0% 7%)',
-                    border: `2px solid ${selectedState ? 'hsl(45 80% 45%)' : 'hsl(0 0% 12%)'}`,
+                    background: selectedState ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                    border: `2px solid ${selectedState ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
                   }}
                 >
                   <div className="flex items-center gap-3">
-                    <MapPin className="w-5 h-5" style={{ color: selectedState ? 'hsl(45 80% 55%)' : 'hsl(0 0% 40%)' }} />
-                    <span className="text-lg" style={{ color: selectedState ? 'hsl(45 80% 70%)' : 'hsl(0 0% 80%)' }}>
+                    <MapPin className="w-5 h-5" style={{ color: selectedState ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }} />
+                    <span className="text-lg" style={{ color: selectedState ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))' }}>
                       {selectedState || 'Tap to pick your state'}
                     </span>
                   </div>
                   {selectedState && hardinessZone && (
-                    <span className="text-xs font-mono px-2 py-1 rounded" style={{ background: 'hsl(45 80% 55% / 0.15)', color: 'hsl(45 80% 55%)' }}>
+                    <span className="text-xs font-body px-2 py-1 rounded" style={{ background: 'hsl(var(--secondary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>
                       Zone {hardinessZone}{hardinessSubZone || ''}
                     </span>
                   )}
@@ -372,12 +358,12 @@ const StudioIntake = () => {
                   <div
                     className="absolute z-20 w-full mt-2 rounded-xl overflow-hidden"
                     style={{
-                      background: 'hsl(0 0% 8%)',
-                      border: '1px solid hsl(0 0% 15%)',
+                      background: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
                       maxHeight: '240px',
                     }}
                   >
-                    <div className="sticky top-0 p-2" style={{ background: 'hsl(0 0% 8%)' }}>
+                    <div className="sticky top-0 p-2" style={{ background: 'hsl(var(--card))' }}>
                       <div className="flex items-center gap-2">
                         <input
                           value={stateSearch}
@@ -387,9 +373,9 @@ const StudioIntake = () => {
                           autoFocus
                           className="flex-1 px-3 py-3 rounded-lg text-base"
                           style={{
-                            background: 'hsl(0 0% 5%)',
-                            border: '1px solid hsl(0 0% 15%)',
-                            color: 'hsl(0 0% 80%)',
+                            background: 'hsl(var(--card))',
+                            border: '1px solid hsl(var(--border))',
+                            color: 'hsl(var(--foreground))',
                             outline: 'none',
                           }}
                         />
@@ -397,7 +383,7 @@ const StudioIntake = () => {
                           onClick={() => { setShowStateDropdown(false); setStateSearch(''); }}
                           aria-label="Close"
                           className="p-3 rounded"
-                          style={{ color: 'hsl(0 0% 65%)' }}
+                          style={{ color: 'hsl(var(--foreground))' }}
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -420,13 +406,13 @@ const StudioIntake = () => {
                             }}
                             className="w-full flex items-center justify-between px-4 py-3 min-h-11 text-left text-base transition-colors"
                             style={{
-                              color: 'hsl(0 0% 85%)',
-                              borderBottom: '1px solid hsl(0 0% 10%)',
+                              color: 'hsl(var(--foreground))',
+                              borderBottom: '1px solid hsl(var(--border))',
                             }}
                           >
                             <span>{state}</span>
                             {zoneData && (
-                              <span className="text-xs" style={{ color: 'hsl(0 0% 60%)' }}>
+                              <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                                 Zone {zoneData.zone}{zoneData.subZone || ''}
                               </span>
                             )}
@@ -439,7 +425,7 @@ const StudioIntake = () => {
               </div>
 
               {/* Skip note */}
-              <p className="text-center text-base mt-4" style={{ color: 'hsl(0 0% 65%)' }}>
+              <p className="text-center text-base mt-4" style={{ color: 'hsl(var(--foreground))' }}>
                 Ready? Tap "Make My Plan".
               </p>
             </motion.div>
@@ -452,8 +438,8 @@ const StudioIntake = () => {
           {step > 0 && (
             <button
               onClick={handleBack}
-              className="flex items-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg min-h-16"
-              style={{ background: 'hsl(0 0% 12%)', color: 'hsl(0 0% 80%)', border: '2px solid hsl(0 0% 22%)' }}
+              className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-base min-h-11"
+              style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '2px solid hsl(var(--border))' }}
             >
               <ArrowLeft className="w-5 h-5" />
               Back
@@ -462,20 +448,20 @@ const StudioIntake = () => {
           <motion.button
             onClick={handleNext}
             disabled={!canAdvance}
-            className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-4 min-h-16 rounded-xl font-bold text-xl transition-all duration-300"
+            className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-3 min-h-11 rounded-xl font-bold text-lg transition-all duration-300"
             style={{
               background: canAdvance
-                ? 'linear-gradient(135deg, hsl(45 80% 50%) 0%, hsl(35 80% 40%) 100%)'
-                : 'hsl(0 0% 12%)',
-              color: canAdvance ? 'hsl(0 0% 5%)' : 'hsl(0 0% 30%)',
-              boxShadow: canAdvance ? '0 4px 25px hsl(45 80% 50% / 0.4)' : 'none',
+                ? 'hsl(var(--primary))'
+                : 'hsl(var(--card))',
+              color: canAdvance ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+              boxShadow: canAdvance ? '0 4px 25px hsl(var(--foreground) / 0.06)' : 'none',
               cursor: canAdvance ? 'pointer' : 'not-allowed',
             }}
             animate={canAdvance ? {
               boxShadow: [
-                '0 4px 20px hsl(45 80% 50% / 0.3)',
-                '0 4px 35px hsl(45 80% 50% / 0.55)',
-                '0 4px 20px hsl(45 80% 50% / 0.3)',
+                '0 4px 20px hsl(var(--foreground) / 0.06)',
+                '0 4px 35px hsl(var(--foreground) / 0.06)',
+                '0 4px 20px hsl(var(--foreground) / 0.06)',
               ],
             } : {}}
             transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
@@ -491,7 +477,7 @@ const StudioIntake = () => {
           </div>
 
           {!canAdvance && (
-            <p className="text-base" style={{ color: 'hsl(0 0% 65%)' }}>
+            <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>
               {step === 2 ? 'Pick at least one to keep going.' : 'Pick one to keep going.'}
             </p>
           )}
@@ -500,7 +486,7 @@ const StudioIntake = () => {
           <button
             onClick={() => navigate('/crop-oracle')}
             className="text-base underline underline-offset-4 py-3 mt-2"
-            style={{ color: 'hsl(0 0% 65%)' }}
+            style={{ color: 'hsl(var(--foreground))' }}
           >
             Skip the questions →
           </button>

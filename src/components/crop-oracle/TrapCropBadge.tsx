@@ -18,7 +18,7 @@ export const isTrapOrPestCrop = (
 ): { isTrap: boolean; pests: string[] } => {
   const desc = (description || '').toLowerCase();
   const role = (guildRole || '').toLowerCase();
-  
+
   const isTrap = TRAP_KEYWORDS.some(k => desc.includes(k)) || role === 'sentinel';
   if (!isTrap) return { isTrap: false, pests: [] };
 
@@ -44,16 +44,16 @@ const TrapCropBadge = ({ description, guildRole, size = 'sm' }: TrapCropBadgePro
   const { isTrap, pests } = isTrapOrPestCrop(description, guildRole);
   if (!isTrap) return null;
 
-  const fontSize = size === 'sm' ? 'text-[7px]' : 'text-[8px]';
+  const fontSize = size === 'sm' ? 'text-sm' : 'text-sm';
   const pestText = pests.length > 0 ? pests.slice(0, 2).join(', ') : 'Pests';
 
   return (
     <span
-      className={`${fontSize} font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1`}
+      className={`${fontSize} font-body px-1.5 py-0.5 rounded inline-flex items-center gap-1`}
       style={{
-        background: 'hsl(0 60% 50% / 0.12)',
-        color: 'hsl(0 60% 55%)',
-        border: '1px solid hsl(0 60% 50% / 0.2)',
+        background: 'hsl(var(--secondary) / 0.12)',
+        color: 'hsl(var(--destructive))',
+        border: '1px solid hsl(var(--primary) / 0.45)',
       }}
       title={pests.length > 0 ? `Trap/deterrent for: ${pests.join(', ')}` : 'Pest trap/deterrent crop'}
     >

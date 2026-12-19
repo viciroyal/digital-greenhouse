@@ -76,9 +76,9 @@ const ModalReference = () => {
     <div
       className="mx-4 mb-4 rounded-xl overflow-hidden"
       style={{
-        background: 'linear-gradient(180deg, hsl(0 0% 6%), hsl(0 0% 3%))',
-        border: '1px solid hsl(0 0% 12%)',
-        boxShadow: 'inset 0 1px 0 hsl(0 0% 10%), 0 4px 16px rgba(0,0,0,0.5)',
+        background: 'linear-gradient(180deg, hsl(var(--card)), hsl(var(--card)))',
+        border: '1px solid hsl(var(--border))',
+        boxShadow: 'inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 4px 16px rgba(0,0,0,0.5)',
       }}
     >
       {/* Header — clickable toggle */}
@@ -86,20 +86,20 @@ const ModalReference = () => {
         onClick={() => setOpen(!open)}
         className="w-full px-4 py-3 flex items-center gap-2 text-left"
       >
-        <Music className="w-4 h-4" style={{ color: 'hsl(45 80% 55%)' }} />
+        <Music className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
         <span
-          className="text-[10px] font-bold tracking-[0.2em]"
-          style={{ fontFamily: "'Staatliches', sans-serif", color: 'hsl(45 80% 55%)' }}
+          className="text-sm font-bold tracking-[0.2em]"
+          style={{ fontFamily: "'Staatliches', sans-serif", color: 'hsl(var(--muted-foreground))' }}
         >
           Music & garden learning
         </span>
-        <span className="text-[8px] font-mono ml-auto mr-1" style={{ color: 'hsl(0 0% 30%)' }}>
+        <span className="text-sm font-body ml-auto mr-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
           7 MODES • 7 ZONES
         </span>
         <ChevronDown
           className="w-3 h-3 transition-transform"
           style={{
-            color: 'hsl(0 0% 35%)',
+            color: 'hsl(var(--muted-foreground))',
             transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
           }}
         />
@@ -117,7 +117,7 @@ const ModalReference = () => {
           >
 
       {/* Mode Cards */}
-      <div className="divide-y" style={{ borderColor: 'hsl(0 0% 8%)' }}>
+      <div className="divide-y" style={{ borderColor: 'hsl(var(--border))' }}>
         {MODES.map((m, i) => {
           const zone = HARMONIC_ZONES[i];
           return (
@@ -134,10 +134,10 @@ const ModalReference = () => {
               {/* Top row: Note + Mode + Mood */}
               <div className="flex items-center gap-2 mb-1.5">
                 <span
-                  className="w-7 h-7 rounded-md flex items-center justify-center text-sm font-bold font-mono"
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-sm font-bold font-body"
                   style={{
                     background: `${zone.colorHex}18`,
-                    color: zone.colorHex,
+                    color: 'hsl(var(--foreground))',
                     border: `1px solid ${zone.colorHex}40`,
                     textShadow: `0 0 8px ${zone.colorHex}50`,
                   }}
@@ -147,17 +147,17 @@ const ModalReference = () => {
                 <div className="flex flex-col">
                   <span
                     className="text-xs tracking-wider leading-none"
-                    style={{ fontFamily: "'Staatliches', sans-serif", color: zone.colorHex }}
+                    style={{ fontFamily: "'Staatliches', sans-serif", color: 'hsl(var(--foreground))' }}
                   >
                     {m.mode} {m.symbol}
                   </span>
-                  <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 45%)' }}>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {zone.frequencyHz}Hz · {zone.agroIdentity}
                   </span>
                 </div>
                 <span
-                  className="ml-auto text-[8px] font-mono italic"
-                  style={{ color: `${zone.colorHex}aa` }}
+                  className="ml-auto text-sm font-body italic"
+                  style={{ color: 'hsl(var(--foreground))' }}
                 >
                   {m.mood}
                 </span>
@@ -170,11 +170,11 @@ const ModalReference = () => {
                   return (
                     <span
                       key={di}
-                      className="text-[9px] font-mono px-1.5 py-0.5 rounded"
+                      className="text-sm font-body px-1.5 py-0.5 rounded"
                       style={{
-                        background: isAltered ? `${zone.colorHex}15` : 'hsl(0 0% 8%)',
-                        color: isAltered ? zone.colorHex : 'hsl(0 0% 40%)',
-                        border: isAltered ? `1px solid ${zone.colorHex}30` : '1px solid hsl(0 0% 12%)',
+                        background: isAltered ? `${zone.colorHex}15` : 'hsl(var(--card))',
+                        color: isAltered ? zone.colorHex : 'hsl(var(--muted-foreground))',
+                        border: isAltered ? `1px solid ${zone.colorHex}30` : '1px solid hsl(var(--border))',
                       }}
                     >
                       {degree}
@@ -184,40 +184,40 @@ const ModalReference = () => {
               </div>
 
               {/* Character + Agricultural parallel */}
-              <p className="text-[9px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 50%)' }}>
-                <span style={{ color: 'hsl(0 0% 60%)' }}>{m.character}</span>
+              <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span style={{ color: 'hsl(var(--muted-foreground))' }}>{m.character}</span>
                 {' · '}
-                <span style={{ color: `${zone.colorHex}90` }}>{m.agricultural}</span>
+                <span style={{ color: 'hsl(var(--foreground))' }}>{m.agricultural}</span>
               </p>
 
               {/* Characteristic interval tag */}
               <div className="mt-1.5 flex items-center gap-2">
                 <span
-                  className="text-[7px] font-mono px-1.5 py-0.5 rounded"
+                  className="text-sm font-body px-1.5 py-0.5 rounded"
                   style={{
                     background: `${zone.colorHex}10`,
-                    color: `${zone.colorHex}90`,
+                    color: 'hsl(var(--foreground))',
                     border: `1px solid ${zone.colorHex}20`,
                   }}
                 >
                   CHARACTERISTIC: {m.interval}
                 </span>
                 <span
-                  className="text-[7px] font-mono px-1.5 py-0.5 rounded"
+                  className="text-sm font-body px-1.5 py-0.5 rounded"
                   style={{
-                    background: 'hsl(0 0% 7%)',
-                    color: 'hsl(0 0% 35%)',
-                    border: '1px solid hsl(0 0% 12%)',
+                    background: 'hsl(var(--card))',
+                    color: 'hsl(var(--muted-foreground))',
+                    border: '1px solid hsl(var(--border))',
                   }}
                 >
                   {zone.dominantMineral} ({zone.mineralSymbol})
                 </span>
                 <span
-                  className="text-[7px] font-mono px-1.5 py-0.5 rounded"
+                  className="text-sm font-body px-1.5 py-0.5 rounded"
                   style={{
-                    background: 'hsl(0 0% 7%)',
-                    color: 'hsl(0 0% 35%)',
-                    border: '1px solid hsl(0 0% 12%)',
+                    background: 'hsl(var(--card))',
+                    color: 'hsl(var(--muted-foreground))',
+                    border: '1px solid hsl(var(--border))',
                   }}
                 >
                   {zone.element}

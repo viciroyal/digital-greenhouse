@@ -34,10 +34,10 @@ const FREQ_TO_ZONE: Record<number, number> = {
 };
 
 const INTERVAL_META: Record<string, { icon: React.ReactNode; shortLabel: string; color: string }> = {
-  'Root (Lead)':      { icon: <Leaf className="w-3 h-3" />,     shortLabel: '1st',  color: 'hsl(120 50% 50%)' },
-  '3rd (Triad)':      { icon: <Sparkles className="w-3 h-3" />, shortLabel: '3rd',  color: 'hsl(45 80% 55%)' },
-  '5th (Stabilizer)': { icon: <Pickaxe className="w-3 h-3" />,  shortLabel: '5th',  color: 'hsl(35 70% 55%)' },
-  '7th (Signal)':     { icon: <Zap className="w-3 h-3" />,      shortLabel: '7th',  color: 'hsl(270 50% 60%)' },
+  'Root (Lead)':      { icon: <Leaf className="w-3 h-3" />,     shortLabel: '1st',  color: 'hsl(var(--muted-foreground))' },
+  '3rd (Triad)':      { icon: <Sparkles className="w-3 h-3" />, shortLabel: '3rd',  color: 'hsl(var(--muted-foreground))' },
+  '5th (Stabilizer)': { icon: <Pickaxe className="w-3 h-3" />,  shortLabel: '5th',  color: 'hsl(var(--muted-foreground))' },
+  '7th (Signal)':     { icon: <Zap className="w-3 h-3" />,      shortLabel: '7th',  color: 'hsl(var(--muted-foreground))' },
 };
 
 /** Map chord recipe interval labels to ChordInterval keys */
@@ -209,7 +209,7 @@ const ChordComposer = ({
             fitsInBed(c)
           ))
           .filter(Boolean) as MasterCrop[];
-        
+
         // Sort by season compatibility
         companionMatches.sort((a, b) => seasonScore(b) - seasonScore(a));
         found = companionMatches[0];
@@ -380,24 +380,24 @@ const ChordComposer = ({
         side="right"
         className="w-[340px] sm:w-[380px] p-0 overflow-y-auto"
         style={{
-          background: 'hsl(0 0% 4%)',
+          background: 'hsl(var(--card))',
           borderLeft: `2px solid ${zoneColor}40`,
         }}
       >
         <SheetHeader className="p-4 pb-2" style={{ borderBottom: `1px solid ${zoneColor}20` }}>
           <div className="flex items-center gap-2">
             <Music className="w-5 h-5" style={{ color: zoneColor }} />
-            <SheetTitle className="text-sm font-mono font-bold tracking-wider" style={{ color: zoneColor }}>
+            <SheetTitle className="text-sm font-body font-bold tracking-wider" style={{ color: zoneColor }}>
               CHORD COMPOSER
             </SheetTitle>
             {!isAdmin && (
-              <span className="ml-auto flex items-center gap-1 text-[8px] font-mono px-1.5 py-0.5 rounded"
-                style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 45%)', border: '1px solid hsl(0 0% 15%)' }}>
+              <span className="ml-auto flex items-center gap-1 text-sm font-body px-1.5 py-0.5 rounded"
+                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                 <Lock className="w-2.5 h-2.5" /> VIEW ONLY
               </span>
             )}
           </div>
-          <SheetDescription className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+          <SheetDescription className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {isAdmin
               ? `Build a chord for ${note}/${activeFrequency}Hz beds`
               : `Viewing chord status for ${note}/${activeFrequency}Hz beds`
@@ -408,7 +408,7 @@ const ChordComposer = ({
         <div className="p-4 space-y-4">
           {/* ─── Bed Picker ─── */}
           <div>
-            <span className="text-[8px] font-mono tracking-wider block mb-1.5" style={{ color: 'hsl(0 0% 35%)' }}>
+            <span className="text-sm font-body tracking-wider block mb-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
               SELECT BED
             </span>
             <button
@@ -421,16 +421,16 @@ const ChordComposer = ({
             >
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-sm" style={{ background: zoneColor, boxShadow: `0 0 6px ${zoneColor}60` }} />
-                <span className="text-xs font-mono font-bold" style={{ color: 'hsl(0 0% 80%)' }}>
+                <span className="text-xs font-body font-bold" style={{ color: 'hsl(var(--foreground))' }}>
                 {selectedBed ? `Bed ${selectedBed.bed_number}` : 'No beds in zone'}
                 </span>
                 {selectedBed && (
-                  <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {selectedBed.zone_name} • {selectedBed.bed_length_ft || 60}×{selectedBed.bed_width_ft || 2.5}ft
                   </span>
                 )}
               </div>
-              <ChevronDown className="w-3.5 h-3.5" style={{ color: 'hsl(0 0% 40%)', transform: showBedPicker ? 'rotate(180deg)' : '' }} />
+              <ChevronDown className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))', transform: showBedPicker ? 'rotate(180deg)' : '' }} />
             </button>
             <AnimatePresence>
               {showBedPicker && (
@@ -440,7 +440,7 @@ const ChordComposer = ({
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-1 rounded-lg overflow-hidden" style={{ border: '1px solid hsl(0 0% 12%)', background: 'hsl(0 0% 5%)' }}>
+                  <div className="mt-1 rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border))', background: 'hsl(var(--card))' }}>
                     {zoneBeds.map(bed => {
                       const plantCount = allPlantingsMap?.[bed.id]?.length || 0;
                       const isSelected = selectedBed?.id === bed.id;
@@ -451,14 +451,14 @@ const ChordComposer = ({
                           className="w-full flex items-center gap-2 px-3 py-2 text-left"
                           style={{
                             background: isSelected ? `${zoneColor}15` : 'transparent',
-                            borderBottom: '1px solid hsl(0 0% 8%)',
+                            borderBottom: '1px solid hsl(var(--border))',
                           }}
                         >
                           <div className="w-2 h-2 rounded-full" style={{ background: zoneColor }} />
-                          <span className="text-xs font-mono flex-1" style={{ color: isSelected ? 'hsl(0 0% 85%)' : 'hsl(0 0% 60%)' }}>
+                          <span className="text-xs font-body flex-1" style={{ color: isSelected ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>
                             Bed {bed.bed_number}
                           </span>
-                          <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>
+                          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                             {plantCount}/4 slots
                           </span>
                           {isSelected && <Check className="w-3 h-3" style={{ color: zoneColor }} />}
@@ -467,7 +467,7 @@ const ChordComposer = ({
                     })}
                     {zoneBeds.length === 0 && (
                       <div className="px-3 py-4 text-center">
-                        <span className="text-[10px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
+                        <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           No beds in this frequency zone
                         </span>
                       </div>
@@ -480,26 +480,26 @@ const ChordComposer = ({
 
           {/* ─── Complexity Score ─── */}
           {selectedBed && (
-            <div className="rounded-xl p-3" style={{ background: 'hsl(0 0% 6%)', border: '1px solid hsl(0 0% 12%)' }}>
+            <div className="rounded-xl p-3" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] font-mono tracking-wider" style={{ color: 'hsl(0 0% 40%)' }}>
+                <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   VOICING COMPLEXITY
                 </span>
                 <div className="flex items-center gap-1.5">
                   {complexityScore.isMasterConductor && (
-                    <Crown className="w-3.5 h-3.5" style={{ color: 'hsl(45 90% 55%)' }} />
+                    <Crown className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
                   )}
-                  <span className="text-xs font-mono font-bold" style={{
-                    color: complexityScore.percentage >= 80 ? 'hsl(45 90% 55%)'
-                      : complexityScore.percentage >= 60 ? 'hsl(120 50% 50%)'
-                      : 'hsl(0 0% 50%)',
+                  <span className="text-xs font-body font-bold" style={{
+                    color: complexityScore.percentage >= 80 ? 'hsl(var(--muted-foreground))'
+                      : complexityScore.percentage >= 60 ? 'hsl(var(--muted-foreground))'
+                      : 'hsl(var(--muted-foreground))',
                   }}>
                     {complexityScore.percentage}% — {complexityScore.label}
                   </span>
                 </div>
               </div>
               {/* Progress bar */}
-              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'hsl(0 0% 10%)' }}>
+              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'hsl(var(--card))' }}>
                 <motion.div
                   className="h-full rounded-full"
                   initial={{ width: 0 }}
@@ -507,7 +507,7 @@ const ChordComposer = ({
                   transition={{ duration: 0.6, ease: 'easeOut' }}
                   style={{
                     background: complexityScore.percentage === 100
-                      ? `linear-gradient(90deg, ${zoneColor}, hsl(45 90% 55%))`
+                      ? `linear-gradient(90deg, ${zoneColor}, hsl(var(--secondary)))`
                       : zoneColor,
                     boxShadow: `0 0 8px ${zoneColor}60`,
                   }}
@@ -524,20 +524,20 @@ const ChordComposer = ({
               className="rounded-xl overflow-hidden"
               style={{
                 background: isInSeason
-                  ? (currentPhase ? currentPhase.gradient : 'hsl(0 0% 6%)')
-                  : 'hsl(0 0% 6%)',
-                border: `1px solid ${isInSeason ? (currentPhase?.borderColor || 'hsl(0 0% 12%)') : 'hsl(0 0% 12%)'}`,
+                  ? (currentPhase ? currentPhase.gradient : 'hsl(var(--card))')
+                  : 'hsl(var(--card))',
+                border: `1px solid ${isInSeason ? (currentPhase?.borderColor || 'hsl(var(--border))') : 'hsl(var(--border))'}`,
               }}
             >
               <div className="p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <CalendarDays className="w-4 h-4" style={{ color: isInSeason ? (currentPhase?.borderColor || zoneColor) : 'hsl(45 80% 55%)' }} />
-                  <span className="text-[9px] font-mono font-bold tracking-wider" style={{ color: isInSeason ? (currentPhase?.borderColor || zoneColor) : 'hsl(45 80% 55%)' }}>
+                  <CalendarDays className="w-4 h-4" style={{ color: isInSeason ? (currentPhase?.borderColor || zoneColor) : 'hsl(var(--muted-foreground))' }} />
+                  <span className="text-sm font-body font-bold tracking-wider" style={{ color: isInSeason ? (currentPhase?.borderColor || zoneColor) : 'hsl(var(--muted-foreground))' }}>
                     SEASONAL PICKS
                   </span>
                   {isInSeason && currentPhase && (
                     <motion.span
-                      className="text-[7px] font-mono px-1.5 py-0.5 rounded-full ml-auto"
+                      className="text-sm font-body px-1.5 py-0.5 rounded-full ml-auto"
                       style={{
                         background: `${currentPhase.borderColor}20`,
                         border: `1px solid ${currentPhase.borderColor}`,
@@ -550,8 +550,8 @@ const ChordComposer = ({
                     </motion.span>
                   )}
                   {!isInSeason && (
-                    <span className="text-[7px] font-mono px-1.5 py-0.5 rounded-full ml-auto"
-                      style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 40%)', border: '1px solid hsl(0 0% 15%)' }}>
+                    <span className="text-sm font-body px-1.5 py-0.5 rounded-full ml-auto"
+                      style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                       OFF SEASON
                     </span>
                   )}
@@ -588,10 +588,10 @@ const ChordComposer = ({
                         <div className="flex items-center gap-2">
                           <span style={{ color: meta.color }}>{meta.icon}</span>
                           <div className="flex-1 min-w-0">
-                            <span className="text-[10px] font-mono font-bold block truncate" style={{ color: 'hsl(0 0% 75%)' }}>
+                            <span className="text-sm font-body font-bold block truncate" style={{ color: 'hsl(var(--foreground))' }}>
                               {suggestion.crop.common_name || suggestion.crop.name}
                             </span>
-                            <span className="text-[8px] font-mono flex items-center gap-1" style={{ color: 'hsl(0 0% 40%)' }}>
+                            <span className="text-sm font-body flex items-center gap-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                               {suggestion.source === 'companion' ? <Users className="w-2.5 h-2.5 inline" /> : '🎵'}
                               {' '}{suggestion.label}
                             </span>
@@ -610,7 +610,7 @@ const ChordComposer = ({
                               <Plus className="w-3 h-3" style={{ color: meta.color }} />
                             </button>
                           ) : (
-                            <span className="text-[8px] font-mono" style={{ color: meta.color }}>
+                            <span className="text-sm font-body" style={{ color: meta.color }}>
                               {meta.shortLabel}
                             </span>
                           )}
@@ -619,36 +619,36 @@ const ChordComposer = ({
                         {rootCrop && (
                           <div className="flex items-center gap-1 flex-wrap ml-5">
                             {hasSeasonData && hasOverlap && (
-                              <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
-                                style={{ background: 'hsl(140 30% 12%)', color: 'hsl(140 50% 55%)', border: '1px solid hsl(140 30% 22%)' }}>
+                              <span className="text-sm font-body px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
+                                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                                 ✓ {sharedSeasons.join(', ')}
                               </span>
                             )}
                             {hasSeasonData && !hasOverlap && (
-                              <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
-                                style={{ background: 'hsl(0 40% 12%)', color: 'hsl(0 55% 60%)', border: '1px solid hsl(0 35% 25%)' }}>
+                              <span className="text-sm font-body px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
+                                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--border))' }}>
                                 ⚠ No shared season
                               </span>
                             )}
                             {!hasSeasonData && (
-                              <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
-                                style={{ background: 'hsl(30 40% 12%)', color: 'hsl(30 50% 55%)', border: '1px solid hsl(30 30% 22%)' }}>
+                              <span className="text-sm font-body px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
+                                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                                 ⚠ No season data
                               </span>
                             )}
                             {harvestDiff !== null && (
-                              <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
+                              <span className="text-sm font-body px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
                                 style={{
-                                  background: Math.abs(harvestDiff) <= 15 ? 'hsl(140 30% 12%)' : Math.abs(harvestDiff) <= 30 ? 'hsl(45 30% 12%)' : 'hsl(0 0% 8%)',
-                                  color: Math.abs(harvestDiff) <= 15 ? 'hsl(140 50% 55%)' : Math.abs(harvestDiff) <= 30 ? 'hsl(45 50% 55%)' : 'hsl(0 0% 45%)',
-                                  border: `1px solid ${Math.abs(harvestDiff) <= 15 ? 'hsl(140 30% 22%)' : Math.abs(harvestDiff) <= 30 ? 'hsl(45 30% 22%)' : 'hsl(0 0% 15%)'}`,
+                                  background: Math.abs(harvestDiff) <= 15 ? 'hsl(var(--card))' : Math.abs(harvestDiff) <= 30 ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                                  color: Math.abs(harvestDiff) <= 15 ? 'hsl(var(--muted-foreground))' : Math.abs(harvestDiff) <= 30 ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))',
+                                  border: `1px solid ${Math.abs(harvestDiff) <= 15 ? 'hsl(var(--border))' : Math.abs(harvestDiff) <= 30 ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
                                 }}>
                                 🌾 {harvestDiff > 0 ? '+' : ''}{harvestDiff}d vs root
                               </span>
                             )}
                             {sugHarvest === null && rootHarvest !== null && (
-                              <span className="text-[7px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
-                                style={{ background: 'hsl(0 0% 8%)', color: 'hsl(0 0% 40%)', border: '1px solid hsl(0 0% 15%)' }}>
+                              <span className="text-sm font-body px-1.5 py-0.5 rounded inline-flex items-center gap-0.5"
+                                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
                                 🌾 No harvest data
                               </span>
                             )}
@@ -663,7 +663,7 @@ const ChordComposer = ({
                   <motion.button
                     onClick={() => setShowAutoConfirm(true)}
                     disabled={autoComposing || addPlanting.isPending}
-                    className="w-full mt-2.5 flex items-center justify-center gap-2 py-2 rounded-lg font-mono text-[10px] font-bold tracking-wider"
+                    className="w-full mt-2.5 flex items-center justify-center gap-2 py-2 rounded-lg font-body text-sm font-bold tracking-wider"
                     style={{
                       background: `linear-gradient(135deg, ${zoneColor}25, ${zoneColor}15)`,
                       border: `1px solid ${zoneColor}50`,
@@ -687,7 +687,7 @@ const ChordComposer = ({
           {/* ─── Chord Slots (Ground Layer) ─── */}
           {selectedBed && (
             <div>
-              <span className="text-[8px] font-mono tracking-wider block mb-2" style={{ color: 'hsl(0 0% 35%)' }}>
+              <span className="text-sm font-body tracking-wider block mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 GROUND INTERVALS
               </span>
               <div className="space-y-1.5">
@@ -702,20 +702,20 @@ const ChordComposer = ({
                       key={interval}
                       className="flex items-center gap-2 px-3 py-2 rounded-lg"
                       style={{
-                        background: isEmpty ? 'hsl(0 0% 5%)' : `${meta.color}12`,
-                        border: `1px solid ${isEmpty ? 'hsl(0 0% 10%)' : `${meta.color}35`}`,
+                        background: isEmpty ? 'hsl(var(--card))' : `${meta.color}12`,
+                        border: `1px solid ${isEmpty ? 'hsl(var(--border))' : `${meta.color}35`}`,
                       }}
                     >
                       <span style={{ color: meta.color }}>{meta.icon}</span>
-                      <span className="text-[9px] font-mono font-bold w-8" style={{ color: meta.color }}>
+                      <span className="text-sm font-body font-bold w-8" style={{ color: meta.color }}>
                         {meta.shortLabel}
                       </span>
                       {crop ? (
-                        <span className="text-[10px] font-mono flex-1 truncate" style={{ color: 'hsl(0 0% 70%)' }}>
+                        <span className="text-sm font-body flex-1 truncate" style={{ color: 'hsl(var(--foreground))' }}>
                           {crop.common_name || crop.name}
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono flex-1 italic" style={{ color: 'hsl(0 0% 25%)' }}>
+                        <span className="text-sm font-body flex-1 italic" style={{ color: 'hsl(var(--foreground))' }}>
                           Empty
                         </span>
                       )}
@@ -723,13 +723,13 @@ const ChordComposer = ({
                         <button
                           onClick={() => handleRemove(planting)}
                           className="w-5 h-5 rounded flex items-center justify-center shrink-0"
-                          style={{ background: 'hsl(0 30% 15%)', border: '1px solid hsl(0 30% 25%)' }}
+                          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
                         >
-                          <X className="w-3 h-3" style={{ color: 'hsl(0 50% 55%)' }} />
+                          <X className="w-3 h-3" style={{ color: 'hsl(var(--destructive))' }} />
                         </button>
                       )}
                       {isEmpty && !isAdmin && (
-                        <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 20%)' }}>—</span>
+                        <span className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>—</span>
                       )}
                     </div>
                   );
@@ -741,7 +741,7 @@ const ChordComposer = ({
           {/* ─── Overlay Intervals (11th / 13th) ─── */}
           {selectedBed && (
             <div>
-              <span className="text-[8px] font-mono tracking-wider block mb-2" style={{ color: 'hsl(0 0% 35%)' }}>
+              <span className="text-sm font-body tracking-wider block mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 BIOLOGICAL OVERLAYS
               </span>
               <div className="space-y-1.5">
@@ -749,46 +749,46 @@ const ChordComposer = ({
                 <div
                   className="flex items-center gap-2 px-3 py-2 rounded-lg"
                   style={{
-                    background: has11th ? 'hsl(180 15% 7%)' : 'hsl(0 0% 5%)',
-                    border: `1px solid ${has11th ? 'hsl(180 30% 25%)' : 'hsl(0 0% 10%)'}`,
+                    background: has11th ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                    border: `1px solid ${has11th ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
                   }}
                 >
                   <span className="text-sm">🍄</span>
-                  <span className="text-[9px] font-mono font-bold w-8" style={{ color: 'hsl(180 40% 50%)' }}>11th</span>
+                  <span className="text-sm font-body font-bold w-8" style={{ color: 'hsl(var(--muted-foreground))' }}>11th</span>
                   {has11th ? (
-                    <span className="text-[10px] font-mono flex-1 truncate" style={{ color: 'hsl(0 0% 70%)' }}>
+                    <span className="text-sm font-body flex-1 truncate" style={{ color: 'hsl(var(--foreground))' }}>
                       {selectedBed.inoculant_type}
                     </span>
                   ) : (
-                    <span className="text-[10px] font-mono flex-1 italic" style={{ color: 'hsl(0 0% 25%)' }}>
+                    <span className="text-sm font-body flex-1 italic" style={{ color: 'hsl(var(--foreground))' }}>
                       No inoculant
                     </span>
                   )}
-                  {has11th && <Check className="w-3 h-3" style={{ color: 'hsl(180 40% 50%)' }} />}
+                  {has11th && <Check className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />}
                 </div>
                 {/* 13th - Aerial */}
                 <div
                   className="flex items-center gap-2 px-3 py-2 rounded-lg"
                   style={{
-                    background: has13th ? 'hsl(300 15% 7%)' : 'hsl(0 0% 5%)',
-                    border: `1px solid ${has13th ? 'hsl(300 30% 25%)' : 'hsl(0 0% 10%)'}`,
+                    background: has13th ? 'hsl(var(--card))' : 'hsl(var(--card))',
+                    border: `1px solid ${has13th ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
                   }}
                 >
                   <span className="text-sm">🌿</span>
-                  <span className="text-[9px] font-mono font-bold w-8" style={{ color: 'hsl(300 40% 55%)' }}>13th</span>
+                  <span className="text-sm font-body font-bold w-8" style={{ color: 'hsl(var(--muted-foreground))' }}>13th</span>
                   {has13th ? (
-                    <span className="text-[10px] font-mono flex-1 truncate" style={{ color: 'hsl(0 0% 70%)' }}>
+                    <span className="text-sm font-body flex-1 truncate" style={{ color: 'hsl(var(--foreground))' }}>
                       {(selectedBed as any).aerial_crop?.common_name || (selectedBed as any).aerial_crop?.name || 'Assigned'}
                     </span>
                   ) : (
-                    <span className="text-[10px] font-mono flex-1 italic" style={{ color: 'hsl(0 0% 25%)' }}>
+                    <span className="text-sm font-body flex-1 italic" style={{ color: 'hsl(var(--foreground))' }}>
                       No aerial crop
                     </span>
                   )}
-                  {has13th && <Check className="w-3 h-3" style={{ color: 'hsl(300 40% 55%)' }} />}
+                  {has13th && <Check className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />}
                 </div>
               </div>
-              <p className="text-[8px] font-mono mt-1.5" style={{ color: 'hsl(0 0% 25%)' }}>
+              <p className="text-sm font-body mt-1.5" style={{ color: 'hsl(var(--foreground))' }}>
                 11th &amp; 13th are set from the Conductor bed detail panel.
               </p>
             </div>
@@ -808,22 +808,22 @@ const ChordComposer = ({
                   boxShadow: `0 0 20px ${zoneColor}15`,
                 }}
               >
-                <span className="text-[8px] font-mono tracking-wider block mb-2" style={{ color: zoneColor }}>
+                <span className="text-sm font-body tracking-wider block mb-2" style={{ color: zoneColor }}>
                   ASSIGN TO BED {selectedBed.bed_number}
                 </span>
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: ZONE_COLORS[pendingCrop.frequency_hz] || '#888' }} />
-                  <span className="text-xs font-mono font-bold" style={{ color: 'hsl(0 0% 85%)' }}>
+                  <span className="text-xs font-body font-bold" style={{ color: 'hsl(var(--foreground))' }}>
                     {pendingCrop.common_name || pendingCrop.name}
                   </span>
-                  <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 45%)' }}>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     → {pendingCrop.chord_interval || 'No interval'}
                   </span>
                 </div>
                 {pendingCrop.frequency_hz !== activeFrequency && (
                   <div className="rounded-lg px-2 py-1.5 mb-2 flex items-center gap-1.5"
-                    style={{ background: 'hsl(45 30% 10%)', border: '1px solid hsl(45 40% 25%)' }}>
-                    <span className="text-[9px] font-mono" style={{ color: 'hsl(45 70% 55%)' }}>
+                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                    <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       ⚠ Cross-zone: {pendingCrop.frequency_hz}Hz → {activeFrequency}Hz bed
                     </span>
                   </div>
@@ -832,10 +832,10 @@ const ChordComposer = ({
                   <button
                     onClick={handleAssign}
                     disabled={addPlanting.isPending}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-mono font-bold"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-body font-bold"
                     style={{
                       background: zoneColor,
-                      color: 'hsl(0 0% 3%)',
+                      color: 'hsl(var(--foreground))',
                       opacity: addPlanting.isPending ? 0.6 : 1,
                     }}
                   >
@@ -844,8 +844,8 @@ const ChordComposer = ({
                   </button>
                   <button
                     onClick={onClearPending}
-                    className="px-3 py-2 rounded-lg text-xs font-mono"
-                    style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 50%)', border: '1px solid hsl(0 0% 15%)' }}
+                    className="px-3 py-2 rounded-lg text-xs font-body"
+                    style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
                   >
                     CANCEL
                   </button>
@@ -857,8 +857,8 @@ const ChordComposer = ({
           {/* ─── No Bed Selected ─── */}
           {!selectedBed && activeFrequency && (
             <div className="text-center py-8">
-              <Music className="w-8 h-8 mx-auto mb-2" style={{ color: 'hsl(0 0% 15%)' }} />
-              <p className="text-[10px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
+              <Music className="w-8 h-8 mx-auto mb-2" style={{ color: 'hsl(var(--foreground))' }} />
+              <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 No beds found in {note}/{activeFrequency}Hz zone.
               </p>
             </div>
@@ -872,7 +872,7 @@ const ChordComposer = ({
       <AlertDialogContent
         className="max-w-sm rounded-2xl border-0 p-0 overflow-hidden"
         style={{
-          background: 'hsl(0 0% 5%)',
+          background: 'hsl(var(--card))',
           border: `2px solid ${zoneColor}40`,
           boxShadow: `0 0 40px ${zoneColor}15`,
         }}
@@ -880,11 +880,11 @@ const ChordComposer = ({
         <AlertDialogHeader className="p-4 pb-2" style={{ borderBottom: `1px solid ${zoneColor}15` }}>
           <div className="flex items-center gap-2">
             <Wand2 className="w-5 h-5" style={{ color: zoneColor }} />
-            <AlertDialogTitle className="text-sm font-mono font-bold tracking-wider" style={{ color: zoneColor }}>
+            <AlertDialogTitle className="text-sm font-body font-bold tracking-wider" style={{ color: zoneColor }}>
               AUTO-COMPOSE ALL
             </AlertDialogTitle>
           </div>
-          <AlertDialogDescription className="text-[9px] font-mono mt-1" style={{ color: 'hsl(0 0% 45%)' }}>
+          <AlertDialogDescription className="text-sm font-body mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
             The following crops will be planted into Bed {selectedBed?.bed_number}
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -899,13 +899,13 @@ const ChordComposer = ({
                 style={{ background: `${meta.color}10`, border: `1px solid ${meta.color}20` }}
               >
                 <span style={{ color: meta.color }}>{meta.icon}</span>
-                <span className="text-[9px] font-mono font-bold w-8" style={{ color: meta.color }}>
+                <span className="text-sm font-body font-bold w-8" style={{ color: meta.color }}>
                   {meta.shortLabel}
                 </span>
-                <span className="text-[10px] font-mono flex-1 truncate" style={{ color: 'hsl(0 0% 75%)' }}>
+                <span className="text-sm font-body flex-1 truncate" style={{ color: 'hsl(var(--foreground))' }}>
                   {item.crop.common_name || item.crop.name}
                 </span>
-                <span className="text-[9px] font-mono font-bold" style={{ color: 'hsl(140 50% 55%)' }}>
+                <span className="text-sm font-body font-bold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   ×{item.plantCount}
                 </span>
               </div>
@@ -913,10 +913,10 @@ const ChordComposer = ({
           })}
           {selectedBed && (
             <div className="pt-2 flex items-center justify-between">
-              <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 35%)' }}>
+              <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Bed: {selectedBed.bed_length_ft || 60}ft × {selectedBed.bed_width_ft || 2.5}ft
               </span>
-              <span className="text-[8px] font-mono font-bold" style={{ color: 'hsl(0 0% 45%)' }}>
+              <span className="text-sm font-body font-bold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Total: {suggestionPlantCounts.reduce((s, i) => s + i.plantCount, 0)} plants
               </span>
             </div>
@@ -925,15 +925,15 @@ const ChordComposer = ({
 
         <AlertDialogFooter className="p-4 pt-0 flex gap-2">
           <AlertDialogCancel
-            className="flex-1 rounded-lg font-mono text-[10px] font-bold tracking-wider"
-            style={{ background: 'hsl(0 0% 10%)', color: 'hsl(0 0% 50%)', border: '1px solid hsl(0 0% 18%)' }}
+            className="flex-1 rounded-lg font-body text-sm font-bold tracking-wider"
+            style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
           >
             CANCEL
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={handleAutoComposeAll}
-            className="flex-1 rounded-lg font-mono text-[10px] font-bold tracking-wider flex items-center justify-center gap-1.5"
-            style={{ background: zoneColor, color: 'hsl(0 0% 3%)' }}
+            className="flex-1 rounded-lg font-body text-sm font-bold tracking-wider flex items-center justify-center gap-1.5"
+            style={{ background: zoneColor, color: 'hsl(var(--foreground))' }}
           >
             <Wand2 className="w-3.5 h-3.5" />
             COMPOSE {suggestionPlantCounts.length} SLOTS

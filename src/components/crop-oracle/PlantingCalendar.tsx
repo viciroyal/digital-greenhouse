@@ -77,22 +77,22 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
     <div
       className="rounded-xl overflow-hidden"
       style={{
-        background: 'hsl(0 0% 5%)',
-        border: '1px solid hsl(0 0% 12%)',
+        background: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--border))',
       }}
     >
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open} className="w-full min-h-14 px-4 py-3 flex items-center gap-2 text-left"
       >
-        <Calendar className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
-        <span className="text-base font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
+        <Calendar className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
+        <span className="text-base font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
           When to plant
         </span>
         {hardinessZone && (
-          <span className="text-sm font-mono px-1.5 py-0.5 rounded" style={{
-            background: 'hsl(0 0% 8%)',
-            color: 'hsl(0 0% 35%)',
+          <span className="text-sm font-body px-1.5 py-0.5 rounded" style={{
+            background: 'hsl(var(--card))',
+            color: 'hsl(var(--muted-foreground))',
           }}>
             ZONE {hardinessZone}
           </span>
@@ -100,7 +100,7 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
         <ChevronDown
           className="w-3 h-3 ml-auto transition-transform"
           style={{
-            color: 'hsl(0 0% 35%)',
+            color: 'hsl(var(--muted-foreground))',
             transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
           }}
         />
@@ -115,7 +115,7 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="px-3 pb-3" style={{ borderTop: '1px solid hsl(0 0% 10%)' }}>
+            <div className="px-3 pb-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
               <p className="text-base py-3 text-foreground">These are estimates, not a promise that it is safe to plant today. Ask a grown-up to check the seed packet and local weather. Plants may be ready sooner or later.</p>
               <div className="space-y-3">
                 {rows.map(row => (
@@ -133,13 +133,13 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
                 <div className="overflow-x-auto"><div className="min-w-[900px]">
               {/* Month header row */}
               <div className="grid gap-px pt-2 pb-1" style={{ gridTemplateColumns: '180px repeat(12, minmax(54px, 1fr))' }}>
-                <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 30%)' }}>Plant</span>
+                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Plant</span>
                 {MONTHS.map((m, i) => (
                   <span
                     key={m}
-                    className="text-sm font-mono text-center"
+                    className="text-sm font-body text-center"
                     style={{
-                      color: i === currentMonth ? zoneColor : 'hsl(0 0% 30%)',
+                      color: i === currentMonth ? zoneColor : 'hsl(var(--muted-foreground))',
                       fontWeight: i === currentMonth ? 'bold' : 'normal',
                     }}
                   >
@@ -156,20 +156,20 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
                   style={{ gridTemplateColumns: '180px repeat(12, minmax(54px, 1fr))' }}
                 >
                   <div className="flex flex-col pr-1">
-                    <span className="text-sm font-mono truncate" style={{ color: 'hsl(0 0% 55%)' }}>
+                    <span className="text-sm font-body truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       {row.name}
                     </span>
                     <div className="flex items-center gap-1">
-                      <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
+                      <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         {row.harvestDays ? harvestDuration(row.harvestDays) : 'Timing not listed'}
                       </span>
-                      <span className="text-sm font-mono px-1 rounded" style={{
-                        background: row.propagation === 'direct_sow' ? 'hsl(90 40% 25% / 0.4)'
-                          : row.propagation === 'transplant' ? 'hsl(200 40% 25% / 0.4)'
-                          : 'hsl(45 40% 25% / 0.4)',
-                        color: row.propagation === 'direct_sow' ? 'hsl(90 50% 55%)'
-                          : row.propagation === 'transplant' ? 'hsl(200 50% 60%)'
-                          : 'hsl(45 50% 55%)',
+                      <span className="text-sm font-body px-1 rounded" style={{
+                        background: row.propagation === 'direct_sow' ? 'hsl(var(--card))'
+                          : row.propagation === 'transplant' ? 'hsl(var(--card))'
+                          : 'hsl(var(--card))',
+                        color: row.propagation === 'direct_sow' ? 'hsl(var(--muted-foreground))'
+                          : row.propagation === 'transplant' ? 'hsl(var(--muted-foreground))'
+                          : 'hsl(var(--muted-foreground))',
                       }}>
                         {row.propagation === 'direct_sow' ? 'Seeds outside' : row.propagation === 'transplant' ? 'Small plants outside' : 'Check seed packet'}
                       </span>
@@ -186,13 +186,13 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
                         className="flex items-center justify-center min-h-11 rounded-sm"
                         style={{
                           background: isHarvest
-                            ? 'hsl(45 80% 40% / 0.2)'
+                            ? 'hsl(var(--secondary) / 0.2)'
                             : isSeedStart
-                              ? 'hsl(270 50% 40% / 0.15)'
+                              ? 'hsl(var(--secondary) / 0.15)'
                               : isPlant
                                 ? `${zoneColor}15`
                                 : isCurrent
-                                  ? 'hsl(0 0% 8%)'
+                                  ? 'hsl(var(--card))'
                                   : 'transparent',
                           border: isCurrent ? `1px solid ${zoneColor}30` : '1px solid transparent',
                         }}
@@ -211,26 +211,26 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
               ))}
 
               {/* Legend */}
-              <div className="flex items-center gap-3 mt-2 pt-2 flex-wrap" style={{ borderTop: '1px solid hsl(0 0% 8%)' }}>
+              <div className="flex items-center gap-3 mt-2 pt-2 flex-wrap" style={{ borderTop: '1px solid hsl(var(--border))' }}>
                 <div className="flex items-center gap-1">
                   <span className="text-sm">🏠</span>
-                  <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 35%)' }}>Start seeds indoors</span>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Start seeds indoors</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="text-sm">🌰</span>
-                  <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 35%)' }}>Plant seeds outside</span>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Plant seeds outside</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="text-sm">🌱</span>
-                  <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 35%)' }}>Move small plants outside</span>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Move small plants outside</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="text-sm">🌾</span>
-                  <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 35%)' }}>May be ready to pick</span>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>May be ready to pick</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 rounded-sm" style={{ border: `1px solid ${zoneColor}30`, background: 'hsl(0 0% 8%)' }} />
-                  <span className="text-sm font-mono" style={{ color: 'hsl(0 0% 35%)' }}>This month</span>
+                  <div className="w-2 h-2 rounded-sm" style={{ border: `1px solid ${zoneColor}30`, background: 'hsl(var(--card))' }} />
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>This month</span>
                 </div>
               </div>
                 </div></div>

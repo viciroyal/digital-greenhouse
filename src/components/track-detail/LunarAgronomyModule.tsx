@@ -26,9 +26,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'A',
     task: 'Sow seeds that grow above ground. Set intentions.',
     plants: 'Leafy Greens, Basil, Spinach, Lettuce',
-    glowColor: 'hsl(140 60% 45%)',
-    backgroundColor: 'hsl(140 40% 12% / 0.6)',
-    borderColor: 'hsl(140 60% 35% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--border))',
   },
   'Cancer': {
     phase: 'WAXING CRESCENT',
@@ -36,9 +36,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'A',
     task: 'Sow seeds that grow above ground. Set intentions.',
     plants: 'Leafy Greens, Basil, Spinach, Lettuce',
-    glowColor: 'hsl(140 60% 45%)',
-    backgroundColor: 'hsl(140 40% 12% / 0.6)',
-    borderColor: 'hsl(140 60% 35% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--border))',
   },
   'Leo': {
     phase: 'WAXING CRESCENT',
@@ -46,9 +46,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'A',
     task: 'Sow seeds that grow above ground. Set intentions.',
     plants: 'Leafy Greens, Basil, Spinach, Lettuce',
-    glowColor: 'hsl(140 60% 45%)',
-    backgroundColor: 'hsl(140 40% 12% / 0.6)',
-    borderColor: 'hsl(140 60% 35% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--border))',
   },
 
   // GROUP B: THE FIRST QUARTER (Structure & Fruit)
@@ -59,9 +59,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'B',
     task: 'Focus on structure. Trellising, pruning, and cloning.',
     plants: 'Beans, Peas, Peppers, Tomatoes (Inside-seed crops)',
-    glowColor: 'hsl(210 70% 55%)',
-    backgroundColor: 'hsl(210 40% 12% / 0.6)',
-    borderColor: 'hsl(210 70% 40% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--primary) / 0.45)',
   },
   'Virgo': {
     phase: 'WAXING GIBBOUS',
@@ -69,9 +69,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'B',
     task: 'Focus on structure. Trellising, pruning, and cloning.',
     plants: 'Beans, Peas, Peppers, Tomatoes (Inside-seed crops)',
-    glowColor: 'hsl(210 70% 55%)',
-    backgroundColor: 'hsl(210 40% 12% / 0.6)',
-    borderColor: 'hsl(210 70% 40% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--primary) / 0.45)',
   },
   'Capricorn': {
     phase: 'WAXING GIBBOUS',
@@ -79,9 +79,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'B',
     task: 'Focus on structure. Trellising, pruning, and cloning.',
     plants: 'Beans, Peas, Peppers, Tomatoes (Inside-seed crops)',
-    glowColor: 'hsl(210 70% 55%)',
-    backgroundColor: 'hsl(210 40% 12% / 0.6)',
-    borderColor: 'hsl(210 70% 40% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--primary) / 0.45)',
   },
 
   // GROUP C: THE FULL MOON (Energy & Harvest)
@@ -92,9 +92,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'C',
     task: 'Harvest now for highest moisture & Brix. Grafting.',
     plants: 'Melons, Squash, Cucumbers (High water crops)',
-    glowColor: 'hsl(45 90% 70%)',
-    backgroundColor: 'hsl(45 30% 12% / 0.6)',
-    borderColor: 'hsl(45 80% 50% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--primary) / 0.45)',
   },
   'Libra': {
     phase: 'FULL MOON',
@@ -102,9 +102,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'C',
     task: 'Harvest now for highest moisture & Brix. Grafting.',
     plants: 'Melons, Squash, Cucumbers (High water crops)',
-    glowColor: 'hsl(45 90% 70%)',
-    backgroundColor: 'hsl(45 30% 12% / 0.6)',
-    borderColor: 'hsl(45 80% 50% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--primary) / 0.45)',
   },
   'Sagittarius': {
     phase: 'FULL MOON',
@@ -112,9 +112,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'C',
     task: 'Harvest now for highest moisture & Brix. Grafting.',
     plants: 'Melons, Squash, Cucumbers (High water crops)',
-    glowColor: 'hsl(45 90% 70%)',
-    backgroundColor: 'hsl(45 30% 12% / 0.6)',
-    borderColor: 'hsl(45 80% 50% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--primary) / 0.45)',
   },
 
   // GROUP D: THE LAST QUARTER (Root & Soil)
@@ -125,9 +125,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'D',
     task: 'Focus on soil health. Weeding, composting, soil resets.',
     plants: 'Carrots, Beets, Onions, Garlic, Potatoes',
-    glowColor: 'hsl(15 60% 45%)',
-    backgroundColor: 'hsl(15 30% 12% / 0.6)',
-    borderColor: 'hsl(15 50% 35% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--border))',
   },
   'Aquarius': {
     phase: 'WANING MOON',
@@ -135,9 +135,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'D',
     task: 'Focus on soil health. Weeding, composting, soil resets.',
     plants: 'Carrots, Beets, Onions, Garlic, Potatoes',
-    glowColor: 'hsl(15 60% 45%)',
-    backgroundColor: 'hsl(15 30% 12% / 0.6)',
-    borderColor: 'hsl(15 50% 35% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--border))',
   },
   'Pisces': {
     phase: 'WANING MOON',
@@ -145,9 +145,9 @@ const ZODIAC_TO_LUNAR: Record<string, LunarPhaseData> = {
     group: 'D',
     task: 'Focus on soil health. Weeding, composting, soil resets.',
     plants: 'Carrots, Beets, Onions, Garlic, Potatoes',
-    glowColor: 'hsl(15 60% 45%)',
-    backgroundColor: 'hsl(15 30% 12% / 0.6)',
-    borderColor: 'hsl(15 50% 35% / 0.5)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    backgroundColor: 'hsl(var(--card))',
+    borderColor: 'hsl(var(--border))',
   },
 };
 
@@ -220,7 +220,7 @@ const MoonPhaseIcon = ({ group, color }: { group: 'A' | 'B' | 'C' | 'D'; color: 
       viewBox="0 0 60 60"
       className="w-20 h-20"
       initial={{ rotate: 0, opacity: 0 }}
-      animate={{ 
+      animate={{
         rotate: group === 'C' ? [0, 5, -5, 0] : [0, 360],
         opacity: 1,
       }}
@@ -248,7 +248,7 @@ const MoonPhaseIcon = ({ group, color }: { group: 'A' | 'B' | 'C' | 'D'; color: 
 
 const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
   const lunarData = ZODIAC_TO_LUNAR[track.zodiacSign];
-  
+
   if (!lunarData) return null;
 
   return (
@@ -259,13 +259,13 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
       transition={{ delay: 0.2 }}
       style={{
         background: lunarData.backgroundColor,
-        backdropFilter: 'blur(12px)',
+        backdropFilter: 'none',
         border: `1px solid ${lunarData.borderColor}`,
         boxShadow: `0 0 40px ${lunarData.glowColor}20, inset 0 1px 0 rgba(255,255,255,0.05)`,
       }}
     >
       {/* Moon dust texture */}
-      <div 
+      <div
         className="absolute inset-0 opacity-[0.08] pointer-events-none"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
@@ -273,7 +273,7 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
       />
 
       {/* Silver glow border effect */}
-      <div 
+      <div
         className="absolute inset-0 rounded-2xl pointer-events-none"
         style={{
           boxShadow: `inset 0 0 30px ${lunarData.glowColor}15`,
@@ -284,7 +284,7 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
         {/* Header */}
         <div className="flex items-start gap-4 mb-6">
           {/* Moon Phase Icon */}
-          <div 
+          <div
             className="flex-shrink-0"
             style={{ filter: `drop-shadow(0 0 10px ${lunarData.glowColor}60)` }}
           >
@@ -292,24 +292,24 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
           </div>
 
           <div className="flex-1">
-            <p 
-              className="font-body text-[10px] tracking-[0.2em] uppercase mb-1"
-              style={{ color: 'hsl(220 20% 60%)' }}
+            <p
+              className="font-body text-sm tracking-[0.2em] uppercase mb-1"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               LUNAR OPERATIONAL PROTOCOL
             </p>
-            <h3 
+            <h3
               className="font-bubble text-xl mb-1"
-              style={{ 
+              style={{
                 color: lunarData.glowColor,
                 textShadow: `0 0 20px ${lunarData.glowColor}60`,
               }}
             >
               {lunarData.phase}
             </h3>
-            <p 
+            <p
               className="font-body text-xs italic"
-              style={{ color: 'hsl(40 50% 80%)' }}
+              style={{ color: 'hsl(var(--foreground))' }}
             >
               "{lunarData.phaseName}"
             </p>
@@ -317,18 +317,18 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
         </div>
 
         {/* Divider */}
-        <div 
+        <div
           className="h-px mb-5"
-          style={{ 
+          style={{
             background: `linear-gradient(90deg, transparent, ${lunarData.glowColor}40, transparent)`,
           }}
         />
 
         {/* Section A: THE HANDS */}
-        <motion.div 
+        <motion.div
           className="mb-5 p-4 rounded-xl"
           style={{
-            background: 'hsl(220 20% 8% / 0.6)',
+            background: 'hsl(var(--card))',
             border: `1px solid ${lunarData.glowColor}20`,
           }}
           initial={{ opacity: 0, y: 10 }}
@@ -343,26 +343,26 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
               <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
               <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8V9a2 2 0 1 1 4 0" />
             </svg>
-            <p 
-              className="font-body text-[10px] tracking-[0.15em] uppercase"
+            <p
+              className="font-body text-sm tracking-[0.15em] uppercase"
               style={{ color: lunarData.glowColor }}
             >
               [MANUAL_OVERRIDE] — THE HANDS
             </p>
           </div>
-          <p 
+          <p
               className="font-body text-sm leading-relaxed"
-            style={{ color: 'hsl(40 50% 85%)' }}
+            style={{ color: 'hsl(var(--foreground))' }}
           >
             {lunarData.task}
           </p>
         </motion.div>
 
         {/* Section B: THE SEEDS */}
-        <motion.div 
+        <motion.div
           className="p-4 rounded-xl"
           style={{
-            background: 'hsl(220 20% 8% / 0.6)',
+            background: 'hsl(var(--card))',
             border: `1px solid ${lunarData.glowColor}20`,
           }}
           initial={{ opacity: 0, y: 10 }}
@@ -378,36 +378,36 @@ const LunarAgronomyModule = ({ track }: LunarAgronomyModuleProps) => {
               <path d="M12 12c2 0 4-1.5 4-4" />
               <path d="M9 22h6" />
             </svg>
-            <p 
-              className="font-body text-[10px] tracking-[0.15em] uppercase"
+            <p
+              className="font-body text-sm tracking-[0.15em] uppercase"
               style={{ color: lunarData.glowColor }}
             >
               [GERMINATION_TARGET] — THE SEEDS
             </p>
           </div>
-          <p 
+          <p
             className="font-body text-sm leading-relaxed"
-            style={{ color: 'hsl(40 50% 85%)' }}
+            style={{ color: 'hsl(var(--foreground))' }}
           >
             {lunarData.plants}
           </p>
         </motion.div>
 
         {/* Zodiac + Phase connection footer */}
-        <motion.div 
+        <motion.div
           className="mt-5 flex items-center justify-center gap-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
         >
-          <span 
+          <span
             className="font-body text-xs"
             style={{ color: `hsl(${track.colorHsl})` }}
           >
             {track.zodiacGlyph} {track.zodiacSign}
           </span>
-          <span style={{ color: 'hsl(220 20% 40%)' }}>→</span>
-          <span 
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>→</span>
+          <span
             className="font-body text-xs"
             style={{ color: lunarData.glowColor }}
           >

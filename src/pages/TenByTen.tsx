@@ -57,32 +57,32 @@ const SUN_OPTIONS: SunOption[] = [
 /* ─── SUB-COMPONENTS ─── */
 
 const MaterialCard = ({ mat }: { mat: typeof SOIL_MATERIALS[0] }) => (
-  <div className="rounded-xl p-4 flex items-start gap-4" style={{ background: 'hsl(0 0% 7%)', border: '1px solid hsl(0 0% 15%)' }}>
-    <div className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg" style={{ background: 'hsl(130 50% 45% / 0.12)', color: 'hsl(130 50% 55%)' }}>
+  <div className="rounded-xl p-4 flex items-start gap-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+    <div className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg" style={{ background: 'hsl(var(--secondary) / 0.12)', color: 'hsl(var(--muted-foreground))' }}>
       ×{mat.qty}
     </div>
     <div className="flex-1 min-w-0">
       <div className="flex items-baseline gap-2 flex-wrap">
-        <span className="font-semibold text-sm" style={{ color: 'hsl(0 0% 85%)' }}>{mat.name}</span>
-        <span className="text-xs font-mono" style={{ color: 'hsl(45 60% 55%)' }}>{mat.brand}</span>
+        <span className="font-semibold text-sm" style={{ color: 'hsl(var(--foreground))' }}>{mat.name}</span>
+        <span className="text-xs font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>{mat.brand}</span>
       </div>
-      <p className="text-xs mt-1" style={{ color: 'hsl(0 0% 45%)' }}>{mat.desc}</p>
-      <p className="text-sm font-mono mt-2" style={{ color: 'hsl(130 50% 60%)' }}>${mat.price.toFixed(2)} each</p>
+      <p className="text-xs mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{mat.desc}</p>
+      <p className="text-sm font-body mt-2" style={{ color: 'hsl(var(--muted-foreground))' }}>${mat.price.toFixed(2)} each</p>
     </div>
   </div>
 );
 
 const PlantingTable = ({ plans }: { plans: PlantingPlan[] }) => (
-  <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(0 0% 15%)' }}>
+  <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
     {plans.map((p, i) => (
-      <div key={i} className="flex items-center gap-3 px-4 py-3" style={{ background: i % 2 === 0 ? 'hsl(0 0% 6%)' : 'hsl(0 0% 8%)', borderBottom: i < plans.length - 1 ? '1px solid hsl(0 0% 13%)' : 'none' }}>
+      <div key={i} className="flex items-center gap-3 px-4 py-3" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--card))', borderBottom: i < plans.length - 1 ? '1px solid hsl(var(--border))' : 'none' }}>
         <div className="w-28 flex-shrink-0">
-          <span className="text-sm font-semibold" style={{ color: 'hsl(0 0% 85%)' }}>{p.crop}</span>
+          <span className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{p.crop}</span>
         </div>
         <div className="flex-1">
-          <span className="text-sm font-mono" style={{ color: 'hsl(45 60% 65%)' }}>{p.spacing} apart</span>
-          <span className="text-xs ml-2" style={{ color: 'hsl(0 0% 50%)' }}>· {p.plants}</span>
-          {p.note && <p className="text-[10px] mt-0.5 italic" style={{ color: 'hsl(130 50% 55% / 0.6)' }}>{p.note}</p>}
+          <span className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>{p.spacing} apart</span>
+          <span className="text-xs ml-2" style={{ color: 'hsl(var(--muted-foreground))' }}>· {p.plants}</span>
+          {p.note && <p className="text-sm mt-0.5 italic" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.note}</p>}
         </div>
       </div>
     ))}
@@ -102,10 +102,10 @@ const TenByTen = () => {
   const activeSun = SUN_OPTIONS.find(s => s.id === selectedSun);
 
   return (
-    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(140 15% 5%)' }}>
+    <div className="min-h-screen overflow-x-clip" style={{ background: 'hsl(var(--background))' }}>
       <PageHeader
         title="10 × 10"
-        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(130 50% 55%)' }} aria-hidden="true" />}
+        icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(var(--muted-foreground))' }} aria-hidden="true" />}
         onBack={() => navigate(-1)}
       />
 
@@ -126,13 +126,13 @@ const TenByTen = () => {
         <TaskDialog open={!!task} title={{sun:'How much sunshine?',plants:'What to plant',supplies:'What to buy',zone:'Growing zone'}[task || ''] || '10 × 10'} onClose={() => setTask(null)}>
         <div hidden={task !== 'sun'}>
         {/* ═══ SUN SELECTION ═══ */}
-        <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-8">
+        <motion.section initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-8">
           <div className="flex items-center gap-2 mb-2">
-            <Leaf className="w-4 h-4" style={{ color: 'hsl(130 50% 55%)' }} />
-            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>How much sunshine?</h2>
+            <Leaf className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
+            <h2 className="text-lg font-bold" style={{ color: 'hsl(var(--foreground))' }}>How much sunshine?</h2>
           </div>
           {selectedState && (
-            <p className="text-[11px] font-mono mb-4" style={{ color: 'hsl(200 50% 55%)' }}>
+            <p className="text-sm font-body mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
               ✦ Your zone: {STATE_HARDINESS_ZONES[selectedState]?.label}
             </p>
           )}
@@ -140,9 +140,9 @@ const TenByTen = () => {
             {SUN_OPTIONS.map(opt => {
               const isActive = selectedSun === opt.id;
               return (
-                <button key={opt.id} onClick={() => setSelectedSun(opt.id)} className="flex flex-col items-center gap-2 p-5 min-h-24 rounded-2xl transition-all duration-300" style={{ background: isActive ? 'hsl(130 30% 12%)' : 'hsl(0 0% 7%)', border: `2px solid ${isActive ? 'hsl(130 50% 45%)' : 'hsl(0 0% 12%)'}`, boxShadow: isActive ? '0 0 20px hsl(130 50% 45% / 0.25)' : 'none', color: isActive ? 'hsl(130 50% 55%)' : 'hsl(0 0% 45%)' }}>
+                <button key={opt.id} onClick={() => setSelectedSun(opt.id)} className="flex flex-col items-center gap-2 p-5 min-h-24 rounded-2xl transition-all duration-300" style={{ background: isActive ? 'hsl(var(--card))' : 'hsl(var(--card))', border: `2px solid ${isActive ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`, boxShadow: isActive ? '0 0 20px hsl(var(--foreground) / 0.06)' : 'none', color: isActive ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}>
                   {opt.icon}
-                  <span className="text-lg font-bold" style={{ color: isActive ? 'hsl(130 50% 72%)' : 'hsl(0 0% 88%)' }}>{opt.label}</span>
+                  <span className="text-lg font-bold" style={{ color: isActive ? 'hsl(var(--foreground))' : 'hsl(var(--foreground))' }}>{opt.label}</span>
                 </button>
               );
             })}
@@ -153,12 +153,12 @@ const TenByTen = () => {
         {/* ═══ PLANTING OPTIONS ═══ */}
         <AnimatePresence mode="wait">
           {activeSun && (
-            <motion.section key={activeSun.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
+            <motion.section key={activeSun.id} initial={false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
               <div className="flex gap-2 mb-4">{activeSun.options.map((opt,index) => <button key={opt.season} className="scene-button" aria-pressed={seasonOption === index} onClick={() => setSeasonOption(index)}>{opt.season}</button>)}</div>
               {activeSun.options.map((opt, idx) => (
                 <div key={idx} hidden={seasonOption !== idx} className="mb-8">
-                  <h3 className="text-base font-bold mb-3 flex items-center gap-2" style={{ color: 'hsl(45 60% 70%)' }}>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full" style={{ background: 'hsl(45 60% 50% / 0.15)', color: 'hsl(45 60% 65%)' }}>
+                  <h3 className="text-base font-bold mb-3 flex items-center gap-2" style={{ color: 'hsl(var(--foreground))' }}>
+                    <span className="text-sm font-body px-2 py-0.5 rounded-full" style={{ background: 'hsl(var(--secondary) / 0.15)', color: 'hsl(var(--foreground))' }}>
                       Option {selectedSun === 'full' ? 1 : 2}-{idx === 0 ? 'a' : 'b'}
                     </span>
                     {opt.season}
@@ -172,24 +172,24 @@ const TenByTen = () => {
 
         {/* Prompt if nothing selected */}
         {!selectedSun && (
-          <p className="text-center text-base mt-4" style={{ color: 'hsl(0 0% 70%)' }}>
+          <p className="text-center text-base mt-4" style={{ color: 'hsl(var(--foreground))' }}>
             Tap one to see what to plant.
           </p>
         )}
 
         </div><div hidden={task !== 'supplies'}>
         {/* ═══ SOIL MATERIALS ═══ */}
-        <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-10">
+        <motion.section initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-10">
           <div className="flex items-center gap-2 mb-4">
-            <ShoppingCart className="w-4 h-4" style={{ color: 'hsl(45 60% 55%)' }} />
-            <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>What to buy (for grown-ups)</h2>
+            <ShoppingCart className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
+            <h2 className="text-lg font-bold" style={{ color: 'hsl(var(--foreground))' }}>What to buy (for grown-ups)</h2>
           </div>
           <div className="grid gap-3">
             {SOIL_MATERIALS.map((mat, i) => <MaterialCard key={i} mat={mat} />)}
           </div>
-          <div className="mt-4 rounded-xl px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(130 30% 8%)', border: '1px solid hsl(130 50% 45% / 0.2)' }}>
-            <span className="text-xs font-mono uppercase tracking-wider" style={{ color: 'hsl(0 0% 50%)' }}>Estimated Total</span>
-            <span className="text-lg font-bold font-mono" style={{ color: 'hsl(130 50% 60%)' }}>${totalCost.toFixed(2)}</span>
+          <div className="mt-4 rounded-xl px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.45)' }}>
+            <span className="text-xs font-body uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Estimated Total</span>
+            <span className="text-lg font-bold font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>${totalCost.toFixed(2)}</span>
           </div>
         </motion.section>
 

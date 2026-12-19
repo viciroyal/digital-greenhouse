@@ -60,9 +60,9 @@ const EarthQuadrant = ({ track }: EarthQuadrantProps) => {
           <motion.div
             className="relative w-32 h-32 md:w-36 md:h-36 overflow-hidden rounded-2xl transition-all duration-300"
             style={{
-              boxShadow: isHovered 
+              boxShadow: isHovered
                 ? `0 0 30px hsl(${track.colorHsl} / 0.7), 0 8px 32px hsl(${track.colorHsl} / 0.4)`
-                : `0 8px 32px hsl(0 0% 0% / 0.4), 0 0 0 1px hsl(${track.colorHsl} / 0.2)`,
+                : `0 8px 32px hsl(var(--foreground) / 0.06), 0 0 0 1px hsl(${track.colorHsl} / 0.2)`,
             }}
             animate={{ scale: isHovered ? 1.05 : 1 }}
             transition={{ duration: 0.3 }}
@@ -73,7 +73,7 @@ const EarthQuadrant = ({ track }: EarthQuadrantProps) => {
               className="w-full h-full object-cover transition-all duration-300"
               style={{ filter: isHovered ? 'brightness(1.3) saturate(1.2)' : 'brightness(1)' }}
             />
-            
+
             {/* Shimmer effect on hover */}
             <motion.div
               className="absolute inset-0 pointer-events-none"
@@ -93,10 +93,10 @@ const EarthQuadrant = ({ track }: EarthQuadrantProps) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <p className="font-display text-lg tracking-wide" style={{ color: 'hsl(40 50% 92%)' }}>
+          <p className="font-display text-lg tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
             {track.mineral}
           </p>
-          <p 
+          <p
             className="font-body text-xs tracking-[0.2em] uppercase mt-1"
             style={{ color: `hsl(${track.colorHsl} / 0.6)` }}
           >

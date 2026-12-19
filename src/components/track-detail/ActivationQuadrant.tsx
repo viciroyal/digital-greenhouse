@@ -8,9 +8,9 @@ interface ActivationQuadrantProps {
 
 // Yoga pose SVG components - clean white line art
 const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
-  const strokeColor = "hsl(112 64% 96%)";
+  const strokeColor = "hsl(var(--foreground))";
   const strokeWidth = "1.5";
-  
+
   const getPosePath = () => {
     switch (pose) {
       case 'Malasana': // Yogi Squat
@@ -31,7 +31,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M60 90 L70 90" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Marjaryasana-Bitilasana': // Cat-Cow
         return (
           <g>
@@ -49,7 +49,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M30 70 L80 70" stroke={strokeColor} strokeWidth={strokeWidth} strokeDasharray="2 4" fill="none" opacity="0.3" />
           </g>
         );
-      
+
       case 'Navasana': // Boat Pose
         return (
           <g>
@@ -67,7 +67,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <ellipse cx="45" cy="58" rx="5" ry="3" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} opacity="0.5" />
           </g>
         );
-      
+
       case 'Virabhadrasana II': // Warrior II
         return (
           <g>
@@ -87,7 +87,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M75 80 L85 80" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Ustrasana': // Camel Pose
         return (
           <g>
@@ -108,7 +108,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M55 85 L60 85" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Vrksasana': // Tree Pose
         return (
           <g>
@@ -127,7 +127,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M45 90 L55 90" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Matsyasana': // Fish Pose
         return (
           <g>
@@ -147,7 +147,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M20 58 L90 58" stroke={strokeColor} strokeWidth={strokeWidth} strokeDasharray="3 5" fill="none" opacity="0.3" />
           </g>
         );
-      
+
       case 'Tadasana': // Mountain Pose
         return (
           <g>
@@ -172,7 +172,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M48 85 L58 85" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Balasana': // Child's Pose
         return (
           <g>
@@ -192,7 +192,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M65 63 L60 75 L65 75" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Garudasana': // Eagle Pose
         return (
           <g>
@@ -211,7 +211,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M45 80 L55 80" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" />
           </g>
         );
-      
+
       case 'Padmasana': // Lotus
         return (
           <g>
@@ -233,7 +233,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M45 8 L50 5 L55 8" stroke={strokeColor} strokeWidth={strokeWidth} fill="none" opacity="0.5" />
           </g>
         );
-      
+
       case 'Savasana': // Corpse Pose
         return (
           <g>
@@ -257,7 +257,7 @@ const YogaPoseSvg = ({ pose, color }: { pose: string; color: string }) => {
             <path d="M15 65 L95 65" stroke={strokeColor} strokeWidth={strokeWidth} strokeDasharray="4 6" fill="none" opacity="0.2" />
           </g>
         );
-      
+
       default:
         return (
           <g>
@@ -310,29 +310,29 @@ const ActivationQuadrant = forwardRef<HTMLDivElement, ActivationQuadrantProps>(
         delay={0.5}
       >
         {/* Instruction header */}
-        <p className="font-body text-xs italic mb-6 text-center" style={{ color: 'hsl(40 30% 60%)' }}>
+        <p className="font-body text-xs italic mb-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
           "To maximize absorption of this frequency, assume this posture."
         </p>
 
         <div className="grid md:grid-cols-3 gap-6">
           {/* Yoga Pose SVG */}
           <div className="flex flex-col items-center">
-            <div 
+            <div
               className="w-32 h-32 rounded-2xl p-4 flex items-center justify-center mb-3"
-              style={{ 
+              style={{
                 background: `linear-gradient(135deg, hsl(${track.colorHsl} / 0.1) 0%, transparent 100%)`,
                 border: `1px solid hsl(${track.colorHsl} / 0.2)`
               }}
             >
               <YogaPoseSvg pose={track.yogaPoseSanskrit} color={track.colorHsl} />
             </div>
-            <p 
+            <p
               className="font-display text-lg text-center"
               style={{ color: `hsl(${track.colorHsl})` }}
             >
               {track.yogaPose}
             </p>
-            <p className="font-body text-xs italic text-center" style={{ color: 'hsl(40 30% 55%)' }}>
+            <p className="font-body text-xs italic text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
               ({track.yogaPoseSanskrit})
             </p>
           </div>
@@ -341,32 +341,32 @@ const ActivationQuadrant = forwardRef<HTMLDivElement, ActivationQuadrantProps>(
           <div className="md:col-span-2 space-y-4">
             {/* Why this pose */}
             <div>
-              <p 
-                className="font-body text-[10px] uppercase tracking-wider mb-2"
+              <p
+                className="font-body text-sm uppercase tracking-wider mb-2"
                 style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
               >
                 Why This Pose
               </p>
-              <p className="font-body text-sm leading-relaxed" style={{ color: 'hsl(40 50% 88%)' }}>
+              <p className="font-body text-sm leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
                 {track.yogaWhy}
               </p>
             </div>
 
             {/* The Action */}
-            <div 
+            <div
               className="p-4 rounded-xl"
-              style={{ 
+              style={{
                 border: `1px solid hsl(${track.colorHsl} / 0.2)`,
                 background: `linear-gradient(135deg, hsl(${track.colorHsl} / 0.08) 0%, transparent 100%)`
               }}
             >
-              <p 
-                className="font-body text-[10px] uppercase tracking-wider mb-2"
+              <p
+                className="font-body text-sm uppercase tracking-wider mb-2"
                 style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
               >
                 The Action
               </p>
-              <p 
+              <p
                 className="font-body text-base font-medium leading-relaxed"
                 style={{ color: `hsl(${track.colorHsl})` }}
               >
@@ -376,14 +376,14 @@ const ActivationQuadrant = forwardRef<HTMLDivElement, ActivationQuadrantProps>(
 
             {/* Connection to frequency */}
             <div className="flex items-center gap-2 pt-2">
-              <div 
+              <div
                 className="h-px flex-1"
                 style={{ background: `linear-gradient(90deg, hsl(${track.colorHsl} / 0.3), transparent)` }}
               />
-              <p className="font-body text-[10px]" style={{ color: 'hsl(40 30% 55%)' }}>
+              <p className="font-body text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {track.yogaPose} × {track.frequency} × {track.chakra}
               </p>
-              <div 
+              <div
                 className="h-px flex-1"
                 style={{ background: `linear-gradient(90deg, transparent, hsl(${track.colorHsl} / 0.3))` }}
               />

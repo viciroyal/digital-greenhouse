@@ -14,31 +14,31 @@ const FunctionSeal = ({ track }: FunctionSealProps) => {
       transition={{ delay: 0.15 }}
     >
       {/* Function Seal Container */}
-      <div 
+      <div
         className="relative inline-block"
       >
         {/* Outer stamp border */}
-        <div 
+        <div
           className="relative px-6 py-4 rounded-lg border-2 border-dashed"
-          style={{ 
+          style={{
             borderColor: `hsl(${track.colorHsl} / 0.6)`,
             background: `linear-gradient(135deg, hsl(${track.colorHsl} / 0.08) 0%, hsl(${track.colorHsl} / 0.02) 100%)`
           }}
         >
           {/* Corner stamps */}
-          <div 
+          <div
             className="absolute -top-1 -left-1 w-3 h-3 rounded-full"
             style={{ backgroundColor: `hsl(${track.colorHsl})` }}
           />
-          <div 
+          <div
             className="absolute -top-1 -right-1 w-3 h-3 rounded-full"
             style={{ backgroundColor: `hsl(${track.colorHsl})` }}
           />
-          <div 
+          <div
             className="absolute -bottom-1 -left-1 w-3 h-3 rounded-full"
             style={{ backgroundColor: `hsl(${track.colorHsl})` }}
           />
-          <div 
+          <div
             className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full"
             style={{ backgroundColor: `hsl(${track.colorHsl})` }}
           />
@@ -48,7 +48,7 @@ const FunctionSeal = ({ track }: FunctionSealProps) => {
             {/* Function and Input */}
             <div className="font-body text-sm tracking-wider">
               <span className="text-muted-foreground/60">FUNC:</span>
-              <span 
+              <span
                 className="ml-2 font-bold tracking-widest"
                 style={{ color: `hsl(${track.colorHsl})` }}
               >
@@ -62,7 +62,7 @@ const FunctionSeal = ({ track }: FunctionSealProps) => {
             </div>
 
             {/* Divider */}
-            <div 
+            <div
               className="hidden md:block w-px h-8"
               style={{ backgroundColor: `hsl(${track.colorHsl} / 0.3)` }}
             />
@@ -75,8 +75,8 @@ const FunctionSeal = ({ track }: FunctionSealProps) => {
 
           {/* AgroMajic Protocol stamp */}
           <div className="absolute -bottom-2 right-4 px-2 py-0.5 bg-background">
-            <span 
-              className="font-body text-[10px] tracking-[0.2em] uppercase"
+            <span
+              className="font-body text-sm tracking-[0.2em] uppercase"
               style={{ color: `hsl(${track.colorHsl} / 0.5)` }}
             >
               AGROMAJIC PROTOCOL

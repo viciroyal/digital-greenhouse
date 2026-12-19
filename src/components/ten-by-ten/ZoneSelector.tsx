@@ -21,8 +21,8 @@ const ZoneSelector = ({ selectedState, onStateChange }: ZoneSelectorProps) => {
       className="mb-10"
     >
       <div className="flex items-center gap-2 mb-4">
-        <MapPin className="w-4 h-4" style={{ color: 'hsl(200 60% 55%)' }} />
-        <h2 className="text-lg font-bold" style={{ color: 'hsl(0 0% 85%)' }}>
+        <MapPin className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
+        <h2 className="text-lg font-bold" style={{ color: 'hsl(var(--foreground))' }}>
           Your Growing Zone
         </h2>
       </div>
@@ -30,11 +30,11 @@ const ZoneSelector = ({ selectedState, onStateChange }: ZoneSelectorProps) => {
       <select
         value={selectedState ?? ''}
         onChange={(e) => onStateChange(e.target.value || null)}
-        className="w-full text-sm font-mono px-4 py-3 rounded-xl appearance-none cursor-pointer"
+        className="w-full text-sm font-body px-4 py-3 rounded-xl appearance-none cursor-pointer"
         style={{
-          background: 'hsl(0 0% 7%)',
-          border: '1px solid hsl(0 0% 15%)',
-          color: selectedState ? 'hsl(0 0% 85%)' : 'hsl(0 0% 45%)',
+          background: 'hsl(var(--card))',
+          border: '1px solid hsl(var(--border))',
+          color: selectedState ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
         }}
       >
         <option value="">Select your state…</option>
@@ -54,34 +54,34 @@ const ZoneSelector = ({ selectedState, onStateChange }: ZoneSelectorProps) => {
           animate={{ opacity: 1, height: 'auto' }}
           className="mt-3 rounded-xl px-4 py-3 grid grid-cols-3 gap-2"
           style={{
-            background: 'hsl(200 20% 8%)',
-            border: '1px solid hsl(200 40% 30% / 0.3)',
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
           }}
         >
           <div className="text-center">
-            <span className="text-[10px] font-mono uppercase tracking-wider block" style={{ color: 'hsl(0 0% 45%)' }}>
+            <span className="text-sm font-body uppercase tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Zone
             </span>
-            <span className="text-lg font-bold font-mono" style={{ color: 'hsl(200 60% 65%)' }}>
+            <span className="text-lg font-bold font-body" style={{ color: 'hsl(var(--foreground))' }}>
               {zoneInfo.subZone}
             </span>
           </div>
           {lastFrost && (
             <div className="text-center">
-              <span className="text-[10px] font-mono uppercase tracking-wider block" style={{ color: 'hsl(0 0% 45%)' }}>
+              <span className="text-sm font-body uppercase tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Last Frost
               </span>
-              <span className="text-sm font-mono font-semibold" style={{ color: 'hsl(130 50% 60%)' }}>
+              <span className="text-sm font-body font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {lastFrost.label}
               </span>
             </div>
           )}
           {firstFrost && (
             <div className="text-center">
-              <span className="text-[10px] font-mono uppercase tracking-wider block" style={{ color: 'hsl(0 0% 45%)' }}>
+              <span className="text-sm font-body uppercase tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 First Frost
               </span>
-              <span className="text-sm font-mono font-semibold" style={{ color: 'hsl(45 60% 60%)' }}>
+              <span className="text-sm font-body font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {firstFrost.label}
               </span>
             </div>

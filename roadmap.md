@@ -1,33 +1,8 @@
 # Current work
-- [x] One garden journey (Plan, Get ready, Plant, Care): step row, one next action and per-step helpers on the garden plan; step row on My First Garden and Garden Planner; This week's jobs from the saved zone and planted spots; Help grouped by step; Continue my garden on Music. Tests and phone/desktop walkthroughs passed with simulated saving.
-- [ ] Check Continue my garden on the signed-in Profile page (waits on the owner signing in with Clerk; the test browser cannot).
-- [x] Carry My First Garden picks into the studio, sort them into beds/pots by listed neighbors, and save several garden places; 241 tests and phone/desktop walkthroughs passed with simulated saving.
-- [ ] Confirm a several-place garden saves to the real account (waits on the owner tapping Save bed settings; checks used simulated saving to leave the real garden unchanged).
-- [x] Reviewed and answered: account verification, personalized weekly tasks, privacy/account controls, and a connected Plan → Plant → Care → Harvest journey.
-- [x] Add a private planted-spots pop-up from saved marks with ticks, photos, notes, and separate Save spot persistence.
-- [x] 230 tests passed; phone/desktop checks exercised ticks, notes, photo upload/removal, failed save/retry, drafts and reload with simulated storage. Live access rejected missing/forged tokens, forged owners and unsaved spots; real garden records were not changed.
-- [x] Mark planting spots (one at a time or a whole plant strip), build “My garden layout” from them with numbered circles and feet-and-inches distances, and save marks with Save bed settings; 224 tests and desktop/phone checks passed with simulated saves.
-- [x] Add measured rulers, row/column guides, and spot lookup in feet and inches (nearest ⅛ inch); 219 tests and desktop/phone checks passed with simulated saves, leaving the real garden unchanged.
-- [x] Add inches to presets and custom entry; verify unit switching, saved physical dimensions, and matching plant counts.
-- [x] Replace the long plan page with a screen-fit garden scene and single task pop-ups; preserve edits, job ticks, explicit saving, and full-plan print.
-- [x] Apply compact tasks to First Garden, Studio Intake, 10 × 10, Help, Profile, and Music; signed-in Profile remains blocked on a Clerk session below.
-- [x] Verify all eight tools, direct plant search, seed-to-bed return, failed saves/retry/reload with simulated storage, keyboard focus/Escape, phone/desktop/landscape/large text, music detail/back, and 215 tests.
-- [x] Show a saved-bed diagram with matching equal-strip planting spots, simple placement directions, and zoom controls.
-- [x] Test saved diagram geometry (209 tests passed) and phone/desktop save, reload, failed-save, and zoom behavior using simulated storage responses to leave the owner’s saved settings unchanged.
-- [x] Save private bed settings and current plan in Lovable Cloud; restore both calculator views after reload.
-- [x] Verify Cloud-session ownership, missing/forged token rejection, saving errors, and phone/desktop reload counts; update Help and run 205 garden checks.
-- [ ] Verify bed saving with the existing Clerk sign-in (waits on the owner signing in; the test browser has a Cloud session, not a Clerk session).
-- [x] Add shared bed-size picker, equal-strip plant estimates, and seed-shopping quantities.
-- [x] Test estimate rules and shared state (200 checks passed); walk through phone and desktop; update Help.
-- [x] Explain how bed spacing, planting spots, and seed-packet directions determine seed quantities.
-- [x] Give seed and tree tools visible child-friendly shopping checklists and practical child jobs.
-- [x] Check ticking, completion, reset, and phone/desktop layouts; run garden tests (181 passed).
-- [x] Add a five-job, child-friendly before-planting checklist to the garden plan.
-- [x] Check ticking, unticking, completion, and reset on phone and desktop; run garden tests.
-- [x] Rewrite Choose plant neighbors and When to plant with simple steps and practical cards.
-- [x] Simplify the garden plan labels and Help descriptions without changing garden rules.
-- [x] Run garden tests and phone/desktop walkthroughs, including unknown details, growing zones, and read-only signed-in saved-plan labels.
-- [x] Shared top row, reading width and text styles on Home, Garden Planner, garden plan, 10 × 10, Help and Profile.
-- [x] Music player, growth seed, hints and logos only on Home and the music page.
-- [x] Garden plan reordered into five sections with a Jump to row.
-- [ ] Check the signed-in Profile page with the shared top row (waits on the owner signing in; the test browser cannot sign in to this app).
+- [x] Whole-site fresh/light presentation: shared theme, navigation, public and protected page presentation, tools and pop-ups.
+- [x] Compact garden actions: one next action, up to two shortcuts, grouped More tools, and Edit places; explicit saving unchanged.
+- [x] Lighter initial loading: optional tool/music panels deferred, blank loading states replaced, unnecessary opening delay removed. Preview initial source transfer reduced about 26% on the garden screen and 22% on Music; these are not published-site speed guarantees.
+- [x] Public pages checked at 1280×1800, 777×818, and 390×844; no sideways page scrolling. Garden preparation → planting → care and all eight tools checked with simulated saving. First Garden multiple picks → places → simulated save → reload passed on phone and desktop.
+- [x] Semantic contrast, dialog Escape/focus return, event artwork/link, growth journal access, and print-media fit checked; 258 tests passed.
+- [ ] Verify Profile and testing documentation inside a signed-in Clerk session (available Cloud session is redirected to sign-in; their presentation was updated but protected contents cannot be exercised).
+- [ ] Confirm several-place saving with the owner's usual Clerk sign-in and real garden (walkthroughs use simulated saves to leave real records untouched).

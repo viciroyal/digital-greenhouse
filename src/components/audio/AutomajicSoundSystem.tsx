@@ -11,13 +11,13 @@ import TrackDetailView from '@/components/TrackDetailView';
 import { Slider } from '@/components/ui/slider';
 /**
  * THE AUTOMAJIC SOUND SYSTEM
- * 
+ *
  * Organizes the PHARMBOI album into 4 frequency crates:
  * - THE ROOT (396Hz) - Tracks 1-3 - Bogolan/Mud Cloth texture
  * - THE FLOW (528Hz) - Tracks 4-6 - Inca Stone Wall texture
  * - THE SIGNAL (741Hz) - Tracks 7-9 - Star Chart/Dogon texture
  * - THE CROWN (963Hz) - Tracks 10-12 - Flower of Life texture
- * 
+ *
  * PRESERVATION MODE: All track titles and colors remain unchanged.
  * CULTURAL WATERMARKS: Ancestral textures overlaid at subliminal opacity.
  */
@@ -83,13 +83,13 @@ const TrackItem = ({ track, crateColor, isPlaying, onPlay, onOpenDetail }: Track
     <motion.div
       className="relative px-4 py-3 rounded-xl cursor-pointer transition-all duration-300"
       style={{
-        background: isHovered 
+        background: isHovered
           ? `linear-gradient(135deg, hsl(${trackColor} / 0.3), hsl(${trackColor} / 0.15))`
-          : 'hsl(20 30% 12% / 0.5)',
-        border: isHovered 
+          : 'hsl(var(--card))',
+        border: isHovered
           ? `1px solid hsl(${trackColor} / 0.5)`
-          : '1px solid hsl(20 30% 25% / 0.3)',
-        boxShadow: isHovered 
+          : '1px solid hsl(var(--border))',
+        boxShadow: isHovered
           ? `0 0 20px hsl(${trackColor} / 0.3), inset 0 0 15px hsl(${trackColor} / 0.1)`
           : 'none',
       }}
@@ -106,26 +106,26 @@ const TrackItem = ({ track, crateColor, isPlaying, onPlay, onOpenDetail }: Track
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           {/* Track Number - Uses individual track color */}
-          <span 
-            className="font-mono text-sm w-6 text-center"
-            style={{ color: `hsl(${trackColor})` }}
+          <span
+            className="font-body text-sm w-6 text-center"
+            style={{ color: 'hsl(var(--foreground))' }}
           >
             {String(track.row).padStart(2, '0')}
           </span>
 
           {/* Track Info */}
           <div className="flex-1 min-w-0">
-            <p 
+            <p
               className="font-display text-base truncate"
-              style={{ 
-                color: isHovered ? `hsl(${trackColor})` : 'hsl(40 50% 90%)',
+              style={{
+                color: 'hsl(var(--foreground))',
                 textShadow: isHovered ? `0 0 10px hsl(${trackColor} / 0.5)` : 'none',
               }}
             >
               {track.track}
             </p>
             {track.featuring && (
-              <p className="font-mono text-xs text-cream-muted/60 truncate">
+              <p className="font-body text-xs text-muted-foreground truncate">
                 ft. {track.featuring}
               </p>
             )}
@@ -134,11 +134,11 @@ const TrackItem = ({ track, crateColor, isPlaying, onPlay, onOpenDetail }: Track
 
         {/* Play Button - Uses individual track color */}
         <motion.button
-          className="w-8 h-8 rounded-full flex items-center justify-center"
+          aria-label={`${isPlaying ? 'Pause' : 'Play'} ${track.track}`} className="w-11 h-11 rounded-full flex items-center justify-center"
           style={{
-            background: isPlaying 
+            background: isPlaying
               ? `linear-gradient(135deg, hsl(${trackColor}), hsl(${trackColor} / 0.7))`
-              : 'hsl(20 30% 18%)',
+              : 'hsl(var(--card))',
           }}
           animate={isPlaying ? { scale: [1, 1.1, 1] } : {}}
           transition={{ duration: 0.5, repeat: isPlaying ? Infinity : 0 }}
@@ -150,30 +150,30 @@ const TrackItem = ({ track, crateColor, isPlaying, onPlay, onOpenDetail }: Track
           {isPlaying ? (
             <Pause className="w-4 h-4 text-background" />
           ) : (
-            <Play className="w-4 h-4 text-cream/60 ml-0.5" />
+            <Play className="w-4 h-4 text-muted-foreground ml-0.5" />
           )}
         </motion.button>
 
         {/* Detail Arrow - Uses individual track color */}
         <motion.div
           className="w-6 h-6 rounded-full flex items-center justify-center"
-          style={{ 
+          style={{
             background: `hsl(${trackColor} / 0.2)`,
             opacity: isHovered ? 1 : 0,
           }}
           initial={false}
           animate={{ opacity: isHovered ? 1 : 0 }}
         >
-          <ChevronRight className="w-4 h-4" style={{ color: `hsl(${trackColor})` }} />
+          <ChevronRight className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
         </motion.div>
       </div>
 
       {/* Frequency Badge - Uses individual track color */}
-      <div 
-        className="absolute -top-1 -right-1 px-2 py-0.5 rounded-full font-mono text-[10px]"
+      <div
+        className="absolute -top-1 -right-1 px-2 py-0.5 rounded-full font-body text-sm"
         style={{
           background: `hsl(${trackColor} / 0.2)`,
-          color: `hsl(${trackColor})`,
+          color: 'hsl(var(--foreground))',
           opacity: isHovered ? 1 : 0,
           transition: 'opacity 0.3s',
         }}
@@ -194,7 +194,7 @@ interface CrateProps {
 
 const Crate = ({ config, tracks, currentTrack, onPlayTrack, onOpenDetail }: CrateProps) => {
   const texture = getCrateTexture(config.id);
-  
+
   return (
     <WhisperTooltip whisper={config.whisper} position="top" display="block">
       <motion.div
@@ -204,13 +204,13 @@ const Crate = ({ config, tracks, currentTrack, onPlayTrack, onOpenDetail }: Crat
           border: `2px solid hsl(${config.colorHsl} / 0.3)`,
           boxShadow: `0 4px 20px hsl(${config.colorHsl} / 0.1), inset 0 1px 0 hsl(${config.colorHsl} / 0.1)`,
         }}
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         whileHover={{ scale: 1.01 }}
       >
       {/* Cultural Texture Overlay - THE VISUAL CONSTITUTION */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: texture.pattern,
@@ -219,12 +219,12 @@ const Crate = ({ config, tracks, currentTrack, onPlayTrack, onOpenDetail }: Crat
           mixBlendMode: 'overlay',
         }}
       />
-      
+
       {/* Darkroom Overlay for legibility */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'hsl(0 0% 0% / 0.15)',
+          background: 'hsl(var(--card) / 0.15)',
           mixBlendMode: 'multiply',
         }}
       />
@@ -232,35 +232,35 @@ const Crate = ({ config, tracks, currentTrack, onPlayTrack, onOpenDetail }: Crat
       {/* Crate Header */}
       <div className="relative flex items-center justify-between mb-4 pb-3 border-b" style={{ borderColor: `hsl(${config.colorHsl} / 0.2)` }}>
         <div>
-          <h3 
+          <h3
             className="font-display text-lg"
-            style={{ 
-              color: `hsl(${config.colorHsl})`,
-              textShadow: `0 0 15px hsl(${config.colorHsl} / 0.5)`,
+            style={{
+              color: 'hsl(var(--foreground))',
+              textShadow: 'none',
             }}
           >
             {config.name}
           </h3>
-          <p className="font-mono text-xs text-cream-muted/50">
+          <p className="font-body text-xs text-muted-foreground">
             {config.frequency} · TRACKS {config.tracks[0]}-{config.tracks[config.tracks.length - 1]}
           </p>
           {/* Cultural concept tooltip on hover */}
-          <p className="font-mono text-[9px] text-cream-muted/30 italic mt-1">
+          <p className="font-body text-sm text-muted-foreground italic mt-1">
             "{texture.concept}"
           </p>
         </div>
 
         {/* Frequency Icon */}
-        <div 
+        <div
           className="w-10 h-10 rounded-full flex items-center justify-center"
           style={{
             background: `radial-gradient(circle, hsl(${config.colorHsl} / 0.3), transparent)`,
             boxShadow: `0 0 20px hsl(${config.colorHsl} / 0.3)`,
           }}
         >
-          <Radio 
-            className="w-5 h-5" 
-            style={{ color: `hsl(${config.colorHsl})` }} 
+          <Radio
+            className="w-5 h-5"
+            style={{ color: 'hsl(var(--foreground))' }}
           />
         </div>
       </div>
@@ -280,7 +280,7 @@ const Crate = ({ config, tracks, currentTrack, onPlayTrack, onOpenDetail }: Crat
       </div>
 
       {/* Ambient Glow */}
-      <div 
+      <div
         className="absolute -bottom-20 -right-20 w-40 h-40 rounded-full blur-3xl pointer-events-none"
         style={{ background: `hsl(${config.colorHsl} / 0.15)` }}
       />
@@ -312,10 +312,10 @@ const formatTime = (time: number) => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
-const NowPlaying = ({ 
-  track, 
-  isPlaying, 
-  onTogglePlay, 
+const NowPlaying = ({
+  track,
+  isPlaying,
+  onTogglePlay,
   audioRef,
   currentTime,
   duration,
@@ -340,17 +340,17 @@ const NowPlaying = ({
           transition={{ type: 'spring', damping: 25 }}
         >
           {/* Backdrop */}
-          <div 
+          <div
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(to top, hsl(20 30% 8% / 0.98), hsl(20 25% 10% / 0.95))`,
-              backdropFilter: 'blur(20px)',
+              background: `linear-gradient(to top, hsl(var(--card)), hsl(var(--card)))`,
+              backdropFilter: 'none',
               borderTop: `1px solid hsl(${track.colorHsl} / 0.3)`,
             }}
           />
-          
+
           {/* Speaker Mesh Overlay - Sound System aesthetic */}
-          <div 
+          <div
             className="absolute inset-0 pointer-events-none"
             style={{
               backgroundImage: SpeakerMeshPattern,
@@ -359,11 +359,11 @@ const NowPlaying = ({
               mixBlendMode: 'overlay',
             }}
           />
-          
+
           {/* Sankofa Bird Watermark - "Go back and fetch it" */}
-          <div 
+          <div
             className="absolute right-4 top-1/2 -translate-y-1/2 w-24 h-24 pointer-events-none"
-            style={{ 
+            style={{
               color: `hsl(${track.colorHsl} / 0.15)`,
             }}
           >
@@ -373,7 +373,7 @@ const NowPlaying = ({
           <div className={`relative px-4 py-3 max-w-6xl mx-auto ${isMobile ? 'flex-col' : 'flex items-center justify-between'} flex gap-4`}>
             {/* Album Art + Track Info */}
             <div className="flex items-center gap-3 flex-shrink-0">
-              <motion.div 
+              <motion.div
                 className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0"
                 style={{
                   boxShadow: `0 0 20px hsl(${track.colorHsl} / 0.4)`,
@@ -382,24 +382,24 @@ const NowPlaying = ({
                 animate={isPlaying ? { rotate: [0, 360] } : {}}
                 transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
               >
-                <img 
-                  src={pharmbotArtwork} 
+                <img
+                  src={pharmbotArtwork}
                   alt="PHARMBOI Album Art"
                   className="w-full h-full object-cover"
                 />
               </motion.div>
-              
+
               <div className="min-w-0">
-                <p 
+                <p
                   className="font-display text-base truncate"
-                  style={{ color: `hsl(${track.colorHsl})` }}
+                  style={{ color: 'hsl(var(--foreground))' }}
                 >
                   {track.track}
                 </p>
-                <p className="font-mono text-xs text-cream-muted/60 truncate">
+                <p className="font-body text-xs text-muted-foreground truncate">
                   {track.featuring ? `ft. ${track.featuring}` : 'Vici Royàl'}
                 </p>
-                <p className="font-mono text-[10px] text-cream-muted/40">
+                <p className="font-body text-sm text-muted-foreground">
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </p>
               </div>
@@ -448,7 +448,7 @@ const NowPlaying = ({
                 <div className="flex items-center gap-2 mr-2">
                   <motion.button
                     className="p-1.5 rounded-full"
-                    style={{ color: isMuted ? 'hsl(40 30% 45%)' : `hsl(${track.colorHsl})` }}
+                    style={{ color: isMuted ? 'hsl(var(--muted-foreground))' : `hsl(${track.colorHsl})` }}
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={onToggleMute}
@@ -468,7 +468,7 @@ const NowPlaying = ({
               {/* Skip Back */}
               <motion.button
                 className="p-2 rounded-full"
-                style={{ background: 'hsl(20 30% 18%)', color: 'hsl(40 50% 70%)' }}
+                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))' }}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onPrevTrack}
@@ -480,9 +480,9 @@ const NowPlaying = ({
               <motion.button
                 className="p-3 rounded-full"
                 style={{
-                  background: isPlaying 
+                  background: isPlaying
                     ? `linear-gradient(135deg, hsl(${track.colorHsl}), hsl(${track.colorHsl} / 0.7))`
-                    : 'hsl(20 30% 18%)',
+                    : 'hsl(var(--card))',
                   boxShadow: `0 0 20px hsl(${track.colorHsl} / 0.3)`,
                 }}
                 whileHover={{ scale: 1.1 }}
@@ -499,7 +499,7 @@ const NowPlaying = ({
               {/* Skip Forward */}
               <motion.button
                 className="p-2 rounded-full"
-                style={{ background: 'hsl(20 30% 18%)', color: 'hsl(40 50% 70%)' }}
+                style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))' }}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onNextTrack}
@@ -567,22 +567,22 @@ const AutomajicSoundSystem = ({ embedded = false }: { embedded?: boolean }) => {
       {/* Header */}
       <motion.div
         className="text-center mb-8"
-        initial={{ opacity: 0, y: -20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
       >
         <h2 className="font-display text-3xl md:text-4xl text-gem-topaz mb-2">
           THE AUTOMAJIC SOUND SYSTEM
         </h2>
-        <p className="font-mono text-sm text-cream-muted/60">
+        <p className="font-body text-sm text-muted-foreground">
           PHARMBOI · 12 TRACKS · 4 FREQUENCY CRATES
         </p>
-        <p className="font-mono text-[10px] text-cream-muted/40 mt-1 italic">
+        <p className="font-body text-sm text-muted-foreground mt-1 italic">
           "The Sound System of the Ancestors: Go back and fetch it."
         </p>
       </motion.div>
 
       {/* Speaker Mesh Background Overlay */}
-      <div 
+      <div
         className="fixed inset-0 pointer-events-none z-0"
         style={{
           backgroundImage: SpeakerMeshPattern,
@@ -597,7 +597,7 @@ const AutomajicSoundSystem = ({ embedded = false }: { embedded?: boolean }) => {
         {CRATES.map((crate, index) => (
           <motion.div
             key={crate.id}
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >

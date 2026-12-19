@@ -326,17 +326,17 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
       <div
         ref={cardRef}
         className="rounded-xl w-full max-w-md max-h-[85vh] overflow-y-auto"
-        style={{ background: 'hsl(0 0% 6%)', border: `1px solid ${protocol.color}30` }}
+        style={{ background: 'hsl(var(--card))', border: `1px solid ${protocol.color}30` }}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(0 0% 6%)', borderBottom: `1px solid ${protocol.color}20` }}>
+        <div className="sticky top-0 z-10 px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(var(--card))', borderBottom: `1px solid ${protocol.color}20` }}>
           <div className="flex items-center gap-2">
             <span className="text-lg">{protocol.emoji}</span>
             <div>
-              <span className="text-[11px] font-mono font-bold block" style={{ color: protocol.color }}>
+              <span className="text-sm font-body font-bold block" style={{ color: protocol.color }}>
                 {protocol.id} BREW CARD
               </span>
-              <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 45%)' }}>
+              <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {protocol.koreanName} · {today}
               </span>
             </div>
@@ -344,7 +344,7 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
           <div className="flex gap-1.5">
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[8px] font-mono tracking-wider"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-body tracking-wider"
               style={{ background: `${protocol.color}15`, border: `1px solid ${protocol.color}30`, color: protocol.color }}
             >
               <Printer className="w-3 h-3" /> PRINT
@@ -352,9 +352,9 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg"
-              style={{ background: 'hsl(0 0% 10%)', border: '1px solid hsl(0 0% 15%)' }}
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
             >
-              <X className="w-3.5 h-3.5" style={{ color: 'hsl(0 0% 45%)' }} />
+              <X className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
             </button>
           </div>
         </div>
@@ -363,7 +363,7 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
           {/* Variant Selector (if multiple variants) */}
           {protocol.variants.length > 1 && (
             <div>
-              <span className="text-[7px] font-mono tracking-wider block mb-1" style={{ color: protocol.color }}>SELECT VARIANT</span>
+              <span className="text-sm font-body tracking-wider block mb-1" style={{ color: protocol.color }}>SELECT VARIANT</span>
               <div className="space-y-1">
                 {protocol.variants.map((v, i) => (
                   <button
@@ -371,22 +371,22 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
                     onClick={() => setVariantIndex(i)}
                     className="w-full text-left rounded-lg px-2.5 py-2 flex items-center gap-2 transition-all"
                     style={{
-                      background: i === variantIndex ? `${protocol.color}12` : 'hsl(0 0% 4%)',
-                      border: `1px solid ${i === variantIndex ? `${protocol.color}40` : 'hsl(0 0% 10%)'}`,
+                      background: i === variantIndex ? `${protocol.color}12` : 'hsl(var(--card))',
+                      border: `1px solid ${i === variantIndex ? `${protocol.color}40` : 'hsl(var(--border))'}`,
                     }}
                   >
                     <ChevronDown
                       className="w-3 h-3 transition-transform"
                       style={{
-                        color: i === variantIndex ? protocol.color : 'hsl(0 0% 30%)',
+                        color: i === variantIndex ? protocol.color : 'hsl(var(--muted-foreground))',
                         transform: i === variantIndex ? 'rotate(0deg)' : 'rotate(-90deg)',
                       }}
                     />
                     <div className="flex-1 min-w-0">
-                      <span className="text-[9px] font-mono font-bold block" style={{ color: i === variantIndex ? protocol.color : 'hsl(0 0% 50%)' }}>
+                      <span className="text-sm font-body font-bold block" style={{ color: i === variantIndex ? protocol.color : 'hsl(var(--muted-foreground))' }}>
                         {v.name}
                       </span>
-                      <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 35%)' }}>
+                      <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         {v.primaryFunction}
                       </span>
                     </div>
@@ -400,11 +400,11 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
           <div
             className="rounded-lg px-2.5 py-1.5 text-center"
             style={{
-              background: isPot ? 'hsl(120 30% 12%)' : 'hsl(200 30% 12%)',
-              border: `1px solid ${isPot ? 'hsl(120 30% 25%)' : 'hsl(200 30% 25%)'}`,
+              background: isPot ? 'hsl(var(--card))' : 'hsl(var(--card))',
+              border: `1px solid ${isPot ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
             }}
           >
-            <span className="text-[9px] font-mono font-bold tracking-wider" style={{ color: isPot ? 'hsl(120 45% 55%)' : 'hsl(200 45% 55%)' }}>
+            <span className="text-sm font-body font-bold tracking-wider" style={{ color: isPot ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}>
               {isPot ? '🪴 SCALED FOR 1-GAL CONTAINER' : '🌱 FULL BATCH (30-GAL)'}
             </span>
           </div>
@@ -416,26 +416,26 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
               { label: 'ZODIAC', value: `${lunar.zodiacSymbol} ${lunar.zodiacSign}` },
               { label: 'ZONE', value: `${frequencyHz}Hz ${zoneName}` },
             ].map(m => (
-              <div key={m.label} className="rounded-lg p-2 text-center" style={{ background: 'hsl(0 0% 4%)', border: '1px solid hsl(0 0% 10%)' }}>
-                <span className="text-[6px] font-mono tracking-wider block" style={{ color: 'hsl(0 0% 30%)' }}>{m.label}</span>
-                <span className="text-[9px] font-mono font-bold block mt-0.5" style={{ color: zoneColor }}>{m.value}</span>
+              <div key={m.label} className="rounded-lg p-2 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>{m.label}</span>
+                <span className="text-sm font-body font-bold block mt-0.5" style={{ color: zoneColor }}>{m.value}</span>
               </div>
             ))}
           </div>
 
           {/* Ingredients */}
           <div>
-            <span className="text-[7px] font-mono tracking-wider block mb-1" style={{ color: protocol.color }}>
+            <span className="text-sm font-body tracking-wider block mb-1" style={{ color: protocol.color }}>
               INGREDIENTS{isPot ? ' (SCALED 1/30)' : ''}
             </span>
             {variant.ingredients.map((ing, i) => (
               <div key={i}>
-                <div className="flex items-center gap-2 py-1.5 px-2 rounded" style={{ background: i % 2 === 0 ? 'hsl(0 0% 4%)' : 'transparent' }}>
-                  <span className="text-[10px] font-mono flex-1" style={{ color: 'hsl(0 0% 60%)' }}>{ing.name}</span>
-                  <span className="text-[10px] font-mono font-bold" style={{ color: protocol.color }}>{scaleQuantity(ing.quantity, isPot)}</span>
+                <div className="flex items-center gap-2 py-1.5 px-2 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
+                  <span className="text-sm font-body flex-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{ing.name}</span>
+                  <span className="text-sm font-body font-bold" style={{ color: protocol.color }}>{scaleQuantity(ing.quantity, isPot)}</span>
                 </div>
                 {ing.note && (
-                  <p className="text-[8px] font-mono italic px-2 pb-1" style={{ color: 'hsl(0 0% 35%)' }}>↳ {ing.note}</p>
+                  <p className="text-sm font-body italic px-2 pb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>↳ {ing.note}</p>
                 )}
               </div>
             ))}
@@ -443,19 +443,19 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-1.5">
-            <div className="rounded-lg p-2 text-center" style={{ background: 'hsl(0 0% 4%)', border: '1px solid hsl(0 0% 10%)' }}>
-              <span className="text-[6px] font-mono tracking-wider block" style={{ color: 'hsl(0 0% 30%)' }}>RATIO</span>
-              <span className="text-[9px] font-mono font-bold block mt-0.5" style={{ color: protocol.color }}>{variant.ratio}</span>
+            <div className="rounded-lg p-2 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+              <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>RATIO</span>
+              <span className="text-sm font-body font-bold block mt-0.5" style={{ color: protocol.color }}>{variant.ratio}</span>
             </div>
-            <div className="rounded-lg p-2 text-center" style={{ background: 'hsl(0 0% 4%)', border: '1px solid hsl(0 0% 10%)' }}>
-              <span className="text-[6px] font-mono tracking-wider block" style={{ color: 'hsl(0 0% 30%)' }}>{isInstant ? 'PREP' : 'FERMENT'}</span>
-              <span className="text-[9px] font-mono font-bold block mt-0.5" style={{ color: protocol.color }}>
+            <div className="rounded-lg p-2 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+              <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>{isInstant ? 'PREP' : 'FERMENT'}</span>
+              <span className="text-sm font-body font-bold block mt-0.5" style={{ color: protocol.color }}>
                 {isInstant ? 'Immediate' : `${fermentRange[0]}–${fermentRange[1]}d`}
               </span>
             </div>
             <div className="rounded-lg p-2 text-center" style={{ background: `${protocol.color}08`, border: `1px solid ${protocol.color}20` }}>
-              <span className="text-[6px] font-mono tracking-wider block" style={{ color: 'hsl(0 0% 30%)' }}>READY BY</span>
-              <span className="text-[9px] font-mono font-bold block mt-0.5" style={{ color: protocol.color }}>
+              <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>READY BY</span>
+              <span className="text-sm font-body font-bold block mt-0.5" style={{ color: protocol.color }}>
                 {isInstant ? 'Now' : readyStr}
               </span>
             </div>
@@ -463,13 +463,13 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
 
           {/* Brew Steps */}
           <div>
-            <span className="text-[7px] font-mono tracking-wider block mb-1.5" style={{ color: protocol.color }}>
+            <span className="text-sm font-body tracking-wider block mb-1.5" style={{ color: protocol.color }}>
               {isInstant ? 'PREPARATION STEPS' : 'BREW STEPS'}
             </span>
             {steps.map((step, i) => (
-              <div key={i} className="flex gap-2 py-1 px-2 rounded" style={{ background: i % 2 === 0 ? 'hsl(0 0% 4%)' : 'transparent' }}>
-                <span className="text-[9px] font-mono font-bold" style={{ color: protocol.color }}>{i + 1}.</span>
-                <span className="text-[9px] font-mono" style={{ color: 'hsl(0 0% 55%)' }}>{step}</span>
+              <div key={i} className="flex gap-2 py-1 px-2 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
+                <span className="text-sm font-body font-bold" style={{ color: protocol.color }}>{i + 1}.</span>
+                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>{step}</span>
               </div>
             ))}
           </div>
@@ -477,16 +477,16 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
           {/* Notes */}
           {variant.notes && (
             <div className="rounded-lg px-2.5 py-2" style={{ background: `${protocol.color}06`, border: `1px solid ${protocol.color}15` }}>
-              <span className="text-[7px] font-mono tracking-wider block mb-1" style={{ color: protocol.color }}>📝 NOTES</span>
-              <p className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 50%)' }}>{variant.notes}</p>
+              <span className="text-sm font-body tracking-wider block mb-1" style={{ color: protocol.color }}>📝 NOTES</span>
+              <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>{variant.notes}</p>
             </div>
           )}
 
           {/* Safety */}
-          <div className="rounded-lg px-2.5 py-2" style={{ background: 'hsl(0 50% 10% / 0.4)', border: '1px solid hsl(0 40% 25% / 0.4)' }}>
-            <span className="text-[7px] font-mono tracking-wider block mb-1" style={{ color: 'hsl(0 60% 60%)' }}>⚠️ SAFETY</span>
+          <div className="rounded-lg px-2.5 py-2" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+            <span className="text-sm font-body tracking-wider block mb-1" style={{ color: 'hsl(var(--destructive))' }}>⚠️ SAFETY</span>
             {protocol.safetyNotes.map((note, i) => (
-              <p key={i} className="text-[8px] font-mono" style={{ color: 'hsl(0 40% 65%)' }}>• {note}</p>
+              <p key={i} className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>• {note}</p>
             ))}
           </div>
         </div>

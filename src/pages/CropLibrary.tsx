@@ -1,7 +1,8 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useMemo, useState } from 'react';
 import { useMasterCrops } from '@/hooks/useMasterCrops';
 import { Printer, Leaf, ArrowLeft, Download } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import VirtualizedZoneTable from '@/components/crop-library/VirtualizedZoneTable';
 import CropLibraryFilters from '@/components/crop-library/CropLibraryFilters';
@@ -11,6 +12,7 @@ import { STATE_HARDINESS_ZONES, US_STATES } from '@/data/stateHardinessZones';
 import { cropFitsZone } from '@/lib/frostDates';
 
 const CropLibrary = () => {
+  const navigate = useNavigate();
   const { data: crops, isLoading, error } = useMasterCrops();
   const { toast } = useToast();
 
@@ -88,15 +90,12 @@ const CropLibrary = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 print:p-2 print:bg-white print:text-black">
-      <div className="max-w-[1400px] mx-auto">
+    <div className="min-h-screen bg-background text-foreground print:p-2 print:bg-white print:text-black">
+      <PageHeader title="Crop Library" onBack={() => navigate('/crop-oracle')} />
+      <div className="max-w-[1400px] mx-auto p-4">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4 no-print">
-          <Link to="/crop-oracle" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-apothecary text-xs">Back to Crop Oracle</span>
-          </Link>
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-3 mb-4 no-print">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleDownloadCsv}
               disabled={!crops || crops.length === 0}
@@ -165,10 +164,10 @@ const CropLibrary = () => {
                 className="w-3 h-3 rounded-full print:w-2 print:h-2"
                 style={{ background: zone.color }}
               />
-              <h2 className="text-lg print:text-sm font-bold" style={{ color: zone.color }}>
+              <h2 className="text-lg print:text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
                 {zone.name} — {zone.hz}Hz
               </h2>
-              <span className="font-apothecary text-[10px] text-muted-foreground print:text-black/60">
+              <span className="font-apothecary text-sm text-muted-foreground print:text-black/60">
                 {zone.element} · {zone.crops.length} crops
               </span>
             </div>
@@ -185,7 +184,7 @@ const CropLibrary = () => {
         )}
 
         {/* Footer */}
-        <div className="text-center mt-8 print:mt-4 font-apothecary text-[10px] text-muted-foreground print:text-black/50">
+        <div className="text-center mt-8 print:mt-4 font-apothecary text-sm text-muted-foreground print:text-black/50">
           PHARMBOI Master Crop Library · Generated {new Date().toLocaleDateString()} · {totalCrops} Total Entries
         </div>
       </div>

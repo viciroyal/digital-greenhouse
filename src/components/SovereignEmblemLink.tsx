@@ -56,7 +56,7 @@ const SovereignEmblemLink = () => {
 
   return (
     <div className="fixed bottom-4 left-4 z-50 flex items-center gap-4">
-      <div onClick={() => navigate('/stage')} role="link" className="group relative cursor-pointer">
+      <div onClick={() => navigate('/stage')} role="link" tabIndex={0} aria-label="Go to Music and the garden" onKeyDown={event => { if (event.key === 'Enter') navigate('/stage'); }} className="group relative cursor-pointer">
       <AnimatePresence>
         {celebrating && (
           <>
@@ -68,7 +68,7 @@ const SovereignEmblemLink = () => {
               exit={{ opacity: 0 }}
               transition={{ duration: 1.2, ease: 'easeOut' }}
               style={{
-                background: 'radial-gradient(circle, hsl(45 80% 60% / 0.5) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, hsl(var(--secondary)) 0%, transparent 70%)',
               }}
             />
 
@@ -85,10 +85,10 @@ const SovereignEmblemLink = () => {
                     width: p.size,
                     height: p.size,
                     background: i % 3 === 0
-                      ? 'hsl(45 80% 60%)'
+                      ? 'hsl(var(--secondary))'
                       : i % 3 === 1
-                        ? 'hsl(35 90% 55%)'
-                        : 'hsl(55 70% 65%)',
+                        ? 'hsl(var(--secondary))'
+                        : 'hsl(var(--secondary))',
                     marginLeft: -p.size / 2,
                     marginTop: -p.size / 2,
                   }}
@@ -111,12 +111,12 @@ const SovereignEmblemLink = () => {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               style={{
-                color: 'hsl(45 80% 65%)',
+                color: 'hsl(var(--foreground))',
                 fontSize: '9px',
                 letterSpacing: '0.2em',
                 fontFamily: 'Space Mono, monospace',
                 textTransform: 'uppercase',
-                textShadow: '0 0 12px hsl(45 80% 50% / 0.6)',
+                textShadow: '0 0 12px hsl(var(--foreground) / 0.06)',
               }}
             >
               ✦ All Discovered ✦
@@ -132,8 +132,8 @@ const SovereignEmblemLink = () => {
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
         style={{
           filter: isComplete
-            ? 'drop-shadow(0 0 10px hsl(45 80% 55% / 0.5))'
-            : 'drop-shadow(0 0 6px hsl(45 70% 50% / 0.25))',
+            ? 'drop-shadow(0 0 10px hsl(var(--foreground) / 0.06))'
+            : 'drop-shadow(0 0 6px hsl(var(--foreground) / 0.06))',
           transition: 'filter 0.8s ease-out',
         }}
       >
@@ -174,17 +174,17 @@ const SovereignEmblemLink = () => {
         transition={{ duration: 0.6, ease: 'easeInOut' }}
         style={{
           filter: isComplete
-            ? 'drop-shadow(0 0 18px hsl(45 80% 55% / 0.6)) drop-shadow(0 0 40px hsl(45 80% 50% / 0.2))'
-            : 'drop-shadow(0 0 12px hsl(45 80% 50% / 0.4))',
+            ? 'drop-shadow(0 0 18px hsl(var(--foreground) / 0.06)) drop-shadow(0 0 40px hsl(var(--foreground) / 0.06))'
+            : 'drop-shadow(0 0 12px hsl(var(--foreground) / 0.06))',
         }}
         onMouseEnter={(e) =>
           (e.currentTarget.style.filter =
-            'drop-shadow(0 0 25px hsl(45 80% 55% / 0.7)) drop-shadow(0 0 50px hsl(45 80% 50% / 0.3))')
+            'drop-shadow(0 0 25px hsl(var(--foreground) / 0.06)) drop-shadow(0 0 50px hsl(var(--foreground) / 0.06))')
         }
         onMouseLeave={(e) =>
           (e.currentTarget.style.filter = isComplete
-            ? 'drop-shadow(0 0 18px hsl(45 80% 55% / 0.6)) drop-shadow(0 0 40px hsl(45 80% 50% / 0.2))'
-            : 'drop-shadow(0 0 12px hsl(45 80% 50% / 0.4))')
+            ? 'drop-shadow(0 0 18px hsl(var(--foreground) / 0.06)) drop-shadow(0 0 40px hsl(var(--foreground) / 0.06))'
+            : 'drop-shadow(0 0 12px hsl(var(--foreground) / 0.06))')
         }
       />
 
@@ -192,9 +192,9 @@ const SovereignEmblemLink = () => {
       <div
         className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
         style={{
-          background: 'hsl(220 40% 10% / 0.9)',
-          border: `1px solid ${isComplete ? 'hsl(45 80% 55%)' : 'hsl(45 70% 45%)'}`,
-          color: 'hsl(45 70% 75%)',
+          background: 'hsl(var(--card))',
+          border: `1px solid ${isComplete ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--primary) / 0.45)'}`,
+          color: 'hsl(var(--foreground))',
           fontSize: '10px',
           letterSpacing: '0.15em',
           textTransform: 'uppercase',
@@ -209,6 +209,7 @@ const SovereignEmblemLink = () => {
       <div
         onClick={() => navigate('/ten-by-ten')}
         role="link"
+        tabIndex={0} aria-label="Open 10 × 10" onKeyDown={event => { if (event.key === 'Enter') navigate('/ten-by-ten'); }}
         className="block opacity-75 hover:opacity-100 transition-opacity duration-300 w-16 h-16 flex items-center justify-center cursor-pointer"
       >
         <img
@@ -216,8 +217,8 @@ const SovereignEmblemLink = () => {
           alt="Collectively Sustainable"
           className="w-16 object-contain"
           style={{
-            mixBlendMode: 'screen',
-            filter: 'drop-shadow(0 0 8px hsl(45 60% 50% / 0.3))',
+            mixBlendMode: 'multiply',
+            filter: 'drop-shadow(0 0 8px hsl(var(--foreground) / 0.06))',
           }}
         />
       </div>

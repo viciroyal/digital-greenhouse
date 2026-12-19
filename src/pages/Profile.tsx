@@ -447,15 +447,15 @@ const Profile = () => {
   };
 
   const inputStyle = {
-    background: 'hsl(0 0% 8%)',
-    border: '1px solid hsl(40 30% 25%)',
-    color: 'hsl(0 0% 90%)',
+    background: 'hsl(var(--card))',
+    border: '1px solid hsl(var(--border))',
+    color: 'hsl(var(--foreground))',
   };
 
   if (isLoading) {
     return (
-      <main className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(250 50% 5%)' }}>
-        <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'hsl(51 100% 50%)' }} />
+      <main className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
+        <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />
       </main>
     );
   }
@@ -468,7 +468,7 @@ const Profile = () => {
       <div
         className="fixed inset-0 pointer-events-none"
         style={{
-          background: 'linear-gradient(180deg, hsl(250 50% 5%) 0%, hsl(20 30% 8%) 50%, hsl(15 45% 5%) 100%)',
+          background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 50%, hsl(var(--card)) 100%)',
         }}
       />
 
@@ -483,7 +483,7 @@ const Profile = () => {
               top: `${Math.random() * 100}%`,
               width: `${1 + Math.random() * 2}px`,
               height: `${1 + Math.random() * 2}px`,
-              background: 'hsl(0 0% 90%)',
+              background: 'hsl(var(--card))',
             }}
             animate={{ opacity: [0.2, 0.8, 0.2] }}
             transition={{ duration: 1.5 + Math.random() * 2, repeat: Infinity, delay: Math.random() * 3 }}
@@ -494,23 +494,23 @@ const Profile = () => {
       {/* Profile Card */}
       <motion.div
         className="relative w-full max-w-md z-10"
-        initial={{ opacity: 0, y: 30 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
         <div
           className="absolute -inset-1 rounded-2xl pointer-events-none"
           style={{
-            background: 'linear-gradient(135deg, hsl(51 100% 50% / 0.3), transparent, hsl(51 100% 50% / 0.2))',
+            background: 'linear-gradient(135deg, hsl(var(--secondary)), transparent, hsl(var(--secondary) / 0.2))',
           }}
         />
 
         <div
           className="relative rounded-2xl p-8"
           style={{
-            background: 'hsl(20 20% 10% / 0.95)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid hsl(40 40% 25%)',
+            background: 'hsl(var(--card))',
+            backdropFilter: 'none',
+            border: '1px solid hsl(var(--border))',
             boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
           }}
         >
@@ -519,14 +519,14 @@ const Profile = () => {
             {/* Avatar */}
             <div className="mx-auto mb-4 w-20 h-20 rounded-full flex items-center justify-center overflow-hidden"
               style={{
-                background: 'hsl(51 80% 40% / 0.15)',
-                border: '2px solid hsl(51 80% 50%)',
+                background: 'hsl(var(--secondary) / 0.15)',
+                border: '2px solid hsl(var(--primary) / 0.45)',
               }}
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
-                <User className="w-10 h-10" style={{ color: 'hsl(51 100% 60%)' }} />
+                <User className="w-10 h-10" style={{ color: 'hsl(var(--muted-foreground))' }} />
               )}
             </div>
 
@@ -534,13 +534,13 @@ const Profile = () => {
               className="text-3xl mb-2 tracking-[0.1em]"
               style={{
                 fontFamily: "'Staatliches', sans-serif",
-                color: 'hsl(51 100% 50%)',
-                textShadow: '0 0 30px hsl(51 80% 40% / 0.4)',
+                color: 'hsl(var(--muted-foreground))',
+                textShadow: '0 0 30px hsl(var(--foreground) / 0.06)',
               }}
             >
               PHARMER PROFILE
             </h1>
-            <p className="text-sm font-body" style={{ color: 'hsl(40 50% 60%)' }}>
+            <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Your identity in the garden
             </p>
           </div>
@@ -557,11 +557,11 @@ const Profile = () => {
           <div className="space-y-5">
             {/* Display Name */}
             <div>
-              <Label htmlFor="displayName" className="font-body text-xs tracking-wider" style={{ color: 'hsl(40 50% 60%)' }}>
+              <Label htmlFor="displayName" className="font-body text-xs tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 PHARMER NAME
               </Label>
               <div className="relative mt-1">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'hsl(40 40% 50%)' }} />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
                 <Input
                   id="displayName"
                   type="text"
@@ -576,11 +576,11 @@ const Profile = () => {
 
             {/* Email (read-only) */}
             <div>
-              <Label className="font-body text-xs tracking-wider" style={{ color: 'hsl(40 50% 60%)' }}>
+              <Label className="font-body text-xs tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 EMAIL
               </Label>
               <div className="relative mt-1">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'hsl(40 40% 50%)' }} />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
                 <Input
                   type="email"
                   value={email}
@@ -593,11 +593,11 @@ const Profile = () => {
 
             {/* Member Since */}
             <div>
-              <Label className="font-body text-xs tracking-wider" style={{ color: 'hsl(40 50% 60%)' }}>
+              <Label className="font-body text-xs tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 INITIATED
               </Label>
               <div className="relative mt-1">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'hsl(40 40% 50%)' }} />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
                 <Input
                   type="text"
                   value={createdAt ? new Date(createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : ''}
@@ -614,11 +614,11 @@ const Profile = () => {
               className="w-full py-6 font-body tracking-wider"
               style={{
                 background: hasChanges
-                  ? 'linear-gradient(135deg, hsl(51 80% 40%), hsl(40 70% 30%))'
-                  : 'hsl(0 0% 15%)',
-                border: hasChanges ? '1px solid hsl(51 100% 50%)' : '1px solid hsl(0 0% 25%)',
-                color: hasChanges ? 'hsl(0 0% 10%)' : 'hsl(0 0% 40%)',
-                boxShadow: hasChanges ? '0 0 30px hsl(51 80% 40% / 0.3)' : 'none',
+                  ? 'linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--secondary)))'
+                  : 'hsl(var(--card))',
+                border: hasChanges ? '1px solid hsl(var(--primary) / 0.45)' : '1px solid hsl(var(--border))',
+                color: hasChanges ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+                boxShadow: hasChanges ? '0 0 30px hsl(var(--foreground) / 0.06)' : 'none',
               }}
               disabled={!hasChanges || isSaving}
             >
@@ -634,7 +634,7 @@ const Profile = () => {
 
             {/* Divider */}
             <div className="flex items-center gap-4 pt-2">
-              <div className="flex-1 h-px" style={{ background: 'hsl(0 0% 20%)' }} />
+              <div className="flex-1 h-px" style={{ background: 'hsl(var(--card))' }} />
             </div>
 
             {/* Logout */}
@@ -643,9 +643,9 @@ const Profile = () => {
               variant="outline"
               className="w-full py-5 font-body tracking-wider"
               style={{
-                background: 'hsl(0 0% 8%)',
-                border: '1px solid hsl(0 50% 30%)',
-                color: 'hsl(0 60% 65%)',
+                background: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--border))',
+                color: 'hsl(var(--destructive))',
               }}
               disabled={isLoggingOut}
             >
@@ -664,18 +664,18 @@ const Profile = () => {
             {isAdmin && (
               <>
                 <div className="flex items-center gap-4 pt-2">
-                  <div className="flex-1 h-px" style={{ background: 'hsl(0 0% 20%)' }} />
-                  <span className="text-[9px] font-mono tracking-widest" style={{ color: 'hsl(0 0% 35%)' }}>ADMIN</span>
-                  <div className="flex-1 h-px" style={{ background: 'hsl(0 0% 20%)' }} />
+                  <div className="flex-1 h-px" style={{ background: 'hsl(var(--card))' }} />
+                  <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>ADMIN</span>
+                  <div className="flex-1 h-px" style={{ background: 'hsl(var(--card))' }} />
                 </div>
                 <Button
                   onClick={() => handlePopulateCropData('scientific_name', 'Scientific Names')}
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(200 20% 10%)',
-                    border: '1px solid hsl(200 40% 30%)',
-                    color: 'hsl(200 60% 65%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -696,9 +696,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(140 20% 10%)',
-                    border: '1px solid hsl(140 40% 25%)',
-                    color: 'hsl(140 55% 55%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -719,9 +719,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(270 20% 10%)',
-                    border: '1px solid hsl(270 40% 30%)',
-                    color: 'hsl(270 55% 65%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -742,9 +742,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(30 20% 10%)',
-                    border: '1px solid hsl(30 40% 30%)',
-                    color: 'hsl(30 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -765,9 +765,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(50 20% 10%)',
-                    border: '1px solid hsl(50 40% 30%)',
-                    color: 'hsl(50 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -788,9 +788,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(200 20% 10%)',
-                    border: '1px solid hsl(200 40% 30%)',
-                    color: 'hsl(200 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -811,9 +811,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(140 20% 10%)',
-                    border: '1px solid hsl(140 40% 30%)',
-                    color: 'hsl(140 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -834,9 +834,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(280 20% 10%)',
-                    border: '1px solid hsl(280 40% 30%)',
-                    color: 'hsl(280 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -857,9 +857,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(40 20% 10%)',
-                    border: '1px solid hsl(40 40% 30%)',
-                    color: 'hsl(40 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -880,9 +880,9 @@ const Profile = () => {
                   variant="outline"
                   className="w-full py-5 font-body tracking-wider"
                   style={{
-                    background: 'hsl(160 20% 10%)',
-                    border: '1px solid hsl(160 40% 30%)',
-                    color: 'hsl(160 55% 60%)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    color: 'hsl(var(--muted-foreground))',
                   }}
                   disabled={isPopulating}
                 >
@@ -899,7 +899,7 @@ const Profile = () => {
                   )}
                 </Button>
                 {populateStatus && !isPopulating && (
-                  <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(120 40% 50%)' }}>
+                  <p className="text-sm font-body text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     ✓ {populateStatus}
                   </p>
                 )}

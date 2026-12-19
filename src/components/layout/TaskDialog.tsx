@@ -20,7 +20,7 @@ export default function TaskDialog({ open, title, description = 'Make one change
   if (printing) return <div className="task-print-content">{children}</div>;
   return <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
     <DialogPortal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/25" />
       <DialogPrimitive.Content className="task-dialog" style={availableHeight ? { maxHeight: availableHeight - 16 } : undefined} onOpenAutoFocus={() => { returnFocus.current = document.activeElement as HTMLElement; }} onCloseAutoFocus={event => { event.preventDefault(); returnFocus.current?.focus(); }}>
         <div className="task-dialog-heading">
           <div className="flex items-center justify-between gap-3">

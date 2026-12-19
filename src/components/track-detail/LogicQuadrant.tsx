@@ -23,29 +23,29 @@ const LogicQuadrant = ({ track }: LogicQuadrantProps) => {
       delay={0.4}
     >
       {/* Quote box */}
-      <div 
+      <div
         className="relative p-6 rounded-xl"
-        style={{ 
+        style={{
           border: `1px solid hsl(${track.colorHsl} / 0.2)`,
           background: `linear-gradient(135deg, hsl(${track.colorHsl} / 0.05) 0%, transparent 100%)`
         }}
       >
         {/* Quote marks */}
-        <span 
+        <span
           className="absolute -top-2 left-4 text-4xl opacity-30"
           style={{ color: `hsl(${track.colorHsl})` }}
         >
           "
         </span>
-        
-        <p 
+
+        <p
           className="font-body text-base leading-relaxed italic pl-4"
-          style={{ color: 'hsl(40 50% 88%)' }}
+          style={{ color: 'hsl(var(--foreground))' }}
         >
           {track.pharmerNote}
         </p>
 
-        <span 
+        <span
           className="absolute -bottom-4 right-4 text-4xl opacity-30"
           style={{ color: `hsl(${track.colorHsl})` }}
         >
@@ -55,14 +55,14 @@ const LogicQuadrant = ({ track }: LogicQuadrantProps) => {
 
       {/* Connection line */}
       <div className="mt-6 flex items-center gap-3">
-        <div 
+        <div
           className="h-px flex-1"
           style={{ background: `linear-gradient(90deg, hsl(${track.colorHsl} / 0.4), transparent)` }}
         />
-        <p className="font-body text-[10px]" style={{ color: 'hsl(40 30% 55%)' }}>
+        <p className="font-body text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
           {track.mineral} → {track.chakra} → {track.frequency}
         </p>
-        <div 
+        <div
           className="h-px flex-1"
           style={{ background: `linear-gradient(90deg, transparent, hsl(${track.colorHsl} / 0.4))` }}
         />

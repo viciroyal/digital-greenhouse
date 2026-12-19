@@ -25,35 +25,35 @@ export const ProfileStats = ({
       icon: Trophy,
       label: 'Levels Mastered',
       value: `${modulesCompleted}/${totalModules}`,
-      color: 'hsl(45 90% 55%)',
+      color: 'hsl(var(--muted-foreground))',
     },
     {
       icon: BookOpen,
       label: 'Lessons Completed',
       value: `${lessonsCompleted}/${totalLessons}`,
-      color: 'hsl(140 60% 45%)',
+      color: 'hsl(var(--muted-foreground))',
     },
     {
       icon: Upload,
       label: 'Evidence Submitted',
       value: uploadsCount.toString(),
-      color: 'hsl(220 75% 55%)',
+      color: 'hsl(var(--muted-foreground))',
     },
     {
       icon: Star,
       label: 'Hogon Certified',
       value: certifiedCount.toString(),
-      color: 'hsl(350 75% 50%)',
+      color: 'hsl(var(--destructive))',
     },
   ];
 
   // Determine pharmer rank based on progress
   const getRank = () => {
-    if (overallProgress >= 100) return { name: 'MASTER STEWARD', color: 'hsl(45 90% 55%)' };
-    if (overallProgress >= 75) return { name: 'GROVE KEEPER', color: 'hsl(25 90% 55%)' };
-    if (overallProgress >= 50) return { name: 'ROOT WALKER', color: 'hsl(140 60% 45%)' };
-    if (overallProgress >= 25) return { name: 'SEED TENDER', color: 'hsl(220 75% 55%)' };
-    return { name: 'SEEDLING', color: 'hsl(350 75% 50%)' };
+    if (overallProgress >= 100) return { name: 'MASTER STEWARD', color: 'hsl(var(--muted-foreground))' };
+    if (overallProgress >= 75) return { name: 'GROVE KEEPER', color: 'hsl(var(--muted-foreground))' };
+    if (overallProgress >= 50) return { name: 'ROOT WALKER', color: 'hsl(var(--muted-foreground))' };
+    if (overallProgress >= 25) return { name: 'SEED TENDER', color: 'hsl(var(--muted-foreground))' };
+    return { name: 'SEEDLING', color: 'hsl(var(--destructive))' };
   };
 
   const rank = getRank();
@@ -65,8 +65,8 @@ export const ProfileStats = ({
       transition={{ duration: 0.5 }}
       className="rounded-2xl sm:rounded-3xl overflow-hidden"
       style={{
-        background: 'linear-gradient(145deg, hsl(20 40% 12%), hsl(20 30% 8%))',
-        border: '2px solid hsl(20 40% 25%)',
+        background: 'linear-gradient(145deg, hsl(var(--card)), hsl(var(--card)))',
+        border: '2px solid hsl(var(--border))',
       }}
     >
       {/* Header with Rank */}
@@ -84,7 +84,7 @@ export const ProfileStats = ({
             <Sprout className="w-6 h-6 sm:w-8 sm:h-8" style={{ color: rank.color }} />
           </motion.div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs text-muted-foreground mb-0.5 sm:mb-1" style={{ fontFamily: "'Space Mono', monospace" }}>
+            <p className="text-sm sm:text-xs text-muted-foreground mb-0.5 sm:mb-1" style={{ fontFamily: "'Space Mono', monospace" }}>
               PHARMER RANK
             </p>
             <motion.h2
@@ -144,11 +144,11 @@ export const ProfileStats = ({
             <p className="text-xs sm:text-sm text-muted-foreground mb-1.5 sm:mb-2" style={{ fontFamily: "'Space Mono', monospace" }}>
               Journey Progress
             </p>
-            <div className="h-2 sm:h-3 rounded-full overflow-hidden bg-black/40">
+            <div className="h-2 sm:h-3 rounded-full overflow-hidden bg-foreground/40">
               <motion.div
                 className="h-full rounded-full"
                 style={{
-                  background: `linear-gradient(90deg, hsl(350 75% 50%), hsl(30 50% 50%), hsl(25 90% 55%), ${rank.color})`,
+                  background: `linear-gradient(90deg, hsl(var(--secondary)), hsl(var(--secondary)), hsl(var(--secondary)), ${rank.color})`,
                 }}
                 initial={{ width: 0 }}
                 animate={{ width: `${overallProgress}%` }}
@@ -169,7 +169,7 @@ export const ProfileStats = ({
             transition={{ delay: 0.3 + index * 0.1 }}
             className="p-3 sm:p-4"
             style={{
-              background: 'hsl(20 30% 10%)',
+              background: 'hsl(var(--card))',
             }}
           >
             <stat.icon className="w-4 h-4 sm:w-5 sm:h-5 mb-1.5 sm:mb-2" style={{ color: stat.color }} />
@@ -182,7 +182,7 @@ export const ProfileStats = ({
             >
               {stat.value}
             </p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground leading-tight" style={{ fontFamily: "'Space Mono', monospace" }}>
+            <p className="text-sm sm:text-xs text-muted-foreground leading-tight" style={{ fontFamily: "'Space Mono', monospace" }}>
               {stat.label}
             </p>
           </motion.div>

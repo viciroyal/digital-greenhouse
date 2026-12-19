@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Music, 
-  Activity, 
+import {
+  Music,
+  Activity,
   Award,
   Compass,
   Droplet,
@@ -25,48 +25,48 @@ interface BrixLog {
 // Current movement based on season
 const getCurrentMovement = () => {
   const month = new Date().getMonth();
-  if (month >= 11 || month <= 1) return { name: 'The Cool Octave', hz: 396, color: 'hsl(0 60% 50%)' };
-  if (month >= 2 && month <= 4) return { name: 'The Rising Sap', hz: 528, color: 'hsl(120 50% 45%)' };
-  if (month >= 5 && month <= 7) return { name: 'The Solar Peak', hz: 639, color: 'hsl(51 80% 50%)' };
-  return { name: 'The Harvest Moon', hz: 741, color: 'hsl(30 60% 50%)' };
+  if (month >= 11 || month <= 1) return { name: 'The Cool Octave', hz: 396, color: 'hsl(var(--destructive))' };
+  if (month >= 2 && month <= 4) return { name: 'The Rising Sap', hz: 528, color: 'hsl(var(--muted-foreground))' };
+  if (month >= 5 && month <= 7) return { name: 'The Solar Peak', hz: 639, color: 'hsl(var(--muted-foreground))' };
+  return { name: 'The Harvest Moon', hz: 741, color: 'hsl(var(--muted-foreground))' };
 };
 
 // Farm Team modes
 const farmTeamModes = [
-  { 
-    id: 'rocky', 
-    name: 'Rocky', 
-    emoji: '🪨', 
+  {
+    id: 'rocky',
+    name: 'Rocky',
+    emoji: '🪨',
     title: 'The Builder',
     filter: 'Infrastructure & Tools',
-    color: 'hsl(30 40% 45%)',
+    color: 'hsl(var(--muted-foreground))',
     description: 'Focus on beds, paths, and structures',
   },
-  { 
-    id: 'river', 
-    name: 'River', 
-    emoji: '💧', 
+  {
+    id: 'river',
+    name: 'River',
+    emoji: '💧',
     title: 'The Rower',
     filter: 'Irrigation & Foliar',
-    color: 'hsl(195 60% 50%)',
+    color: 'hsl(var(--muted-foreground))',
     description: 'Focus on water and feeding schedules',
   },
-  { 
-    id: 'sunny', 
-    name: 'Sunny', 
-    emoji: '☀️', 
+  {
+    id: 'sunny',
+    name: 'Sunny',
+    emoji: '☀️',
     title: 'The Spark',
     filter: 'Planting & Seeding',
-    color: 'hsl(45 90% 55%)',
+    color: 'hsl(var(--muted-foreground))',
     description: 'Focus on what to plant and when',
   },
-  { 
-    id: 'spirit', 
-    name: 'Spirit', 
-    emoji: '🕊️', 
+  {
+    id: 'spirit',
+    name: 'Spirit',
+    emoji: '🕊️',
     title: 'The Vision',
     filter: 'Reflection & Journal',
-    color: 'hsl(270 50% 60%)',
+    color: 'hsl(var(--muted-foreground))',
     description: 'Open the Ancestral Path for reflection',
   },
 ];
@@ -79,21 +79,21 @@ interface StewardDashboardProps {
 
 /**
  * STEWARD DASHBOARD
- * 
+ *
  * Dynamic profile that connects to Farm Data:
  * - User info with current movement/frequency
  * - Gamified stats from Field Almanac
  * - Farm Team mode selector
  */
-const StewardDashboard = ({ 
-  userName = 'Steward', 
+const StewardDashboard = ({
+  userName = 'Steward',
   userTitle = 'Seed Tender',
   onModeSelect,
 }: StewardDashboardProps) => {
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [songsSung, setSongsSung] = useState(0);
   const [weeklyBrix, setWeeklyBrix] = useState<number[]>([]);
-  
+
   const movement = getCurrentMovement();
 
   // Load stats from localStorage (synced with Almanac)
@@ -111,7 +111,7 @@ const StewardDashboard = ({
         const parsed: BrixLog[] = JSON.parse(logs);
         const oneWeekAgo = new Date();
         oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-        
+
         const weekLogs = parsed.filter(log => new Date(log.date) >= oneWeekAgo);
         setWeeklyBrix(weekLogs.map(l => l.value));
       }
@@ -130,7 +130,7 @@ const StewardDashboard = ({
   }, []);
 
   // Calculate resonance score (average Brix)
-  const resonanceScore = weeklyBrix.length > 0 
+  const resonanceScore = weeklyBrix.length > 0
     ? (weeklyBrix.reduce((a, b) => a + b, 0) / weeklyBrix.length).toFixed(1)
     : '--';
   const isHighFidelity = weeklyBrix.length > 0 && parseFloat(resonanceScore) >= 12;
@@ -146,7 +146,7 @@ const StewardDashboard = ({
       <motion.div
         className="rounded-2xl overflow-hidden"
         style={{
-          background: `linear-gradient(135deg, ${movement.color}20, hsl(0 0% 8%))`,
+          background: `linear-gradient(135deg, ${movement.color}20, hsl(var(--card)))`,
           border: `2px solid ${movement.color}50`,
         }}
         initial={{ opacity: 0, y: -20 }}
@@ -178,13 +178,13 @@ const StewardDashboard = ({
                 className="text-2xl tracking-wider"
                 style={{
                   fontFamily: "'Staatliches', sans-serif",
-                  color: 'hsl(40 60% 80%)',
+                  color: 'hsl(var(--foreground))',
                 }}
               >
                 {userName}
               </h1>
               <p
-                className="text-sm font-mono tracking-wider"
+                className="text-sm font-body tracking-wider"
                 style={{ color: movement.color }}
               >
                 {userTitle}
@@ -203,24 +203,24 @@ const StewardDashboard = ({
             <div className="flex items-center gap-2">
               <Music className="w-4 h-4" style={{ color: movement.color }} />
               <span
-                className="text-xs font-mono tracking-wider"
-                style={{ color: 'hsl(0 0% 65%)' }}
+                className="text-xs font-body tracking-wider"
+                style={{ color: 'hsl(var(--foreground))' }}
               >
                 2026 MOVEMENT
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span
-                className="text-sm font-mono"
+                className="text-sm font-body"
                 style={{ color: movement.color }}
               >
                 {movement.name}
               </span>
               <span
-                className="text-xs px-2 py-0.5 rounded-full font-mono"
+                className="text-xs px-2 py-0.5 rounded-full font-body"
                 style={{
                   background: movement.color,
-                  color: 'hsl(0 0% 10%)',
+                  color: 'hsl(var(--foreground))',
                 }}
               >
                 {movement.hz}Hz
@@ -241,15 +241,15 @@ const StewardDashboard = ({
         <div
           className="p-4 rounded-xl"
           style={{
-            background: 'linear-gradient(135deg, hsl(270 30% 15%), hsl(270 25% 10%))',
-            border: '2px solid hsl(270 50% 40%)',
+            background: 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+            border: '2px solid hsl(var(--primary) / 0.45)',
           }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <Music className="w-4 h-4" style={{ color: 'hsl(270 60% 65%)' }} />
+            <Music className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
             <span
-              className="text-[10px] font-mono tracking-wider"
-              style={{ color: 'hsl(270 40% 60%)' }}
+              className="text-sm font-body tracking-wider"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               SONGS SUNG
             </span>
@@ -258,8 +258,8 @@ const StewardDashboard = ({
             className="text-3xl mb-1"
             style={{
               fontFamily: "'Staatliches', sans-serif",
-              color: 'hsl(270 60% 70%)',
-              textShadow: '0 0 20px hsl(270 60% 50% / 0.5)',
+              color: 'hsl(var(--foreground))',
+              textShadow: '0 0 20px hsl(var(--foreground) / 0.06)',
             }}
             key={songsSung}
             animate={{ scale: [1, 1.1, 1] }}
@@ -268,8 +268,8 @@ const StewardDashboard = ({
             {songsSung}
           </motion.p>
           <p
-            className="text-[10px] font-mono"
-            style={{ color: 'hsl(0 0% 50%)' }}
+            className="text-sm font-body"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
           >
             Bed resets completed
           </p>
@@ -279,17 +279,17 @@ const StewardDashboard = ({
         <div
           className="p-4 rounded-xl"
           style={{
-            background: isHighFidelity 
-              ? 'linear-gradient(135deg, hsl(120 25% 15%), hsl(120 20% 10%))'
-              : 'linear-gradient(135deg, hsl(195 25% 15%), hsl(195 20% 10%))',
-            border: `2px solid ${isHighFidelity ? 'hsl(120 50% 45%)' : 'hsl(195 50% 45%)'}`,
+            background: isHighFidelity
+              ? 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))'
+              : 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
+            border: `2px solid ${isHighFidelity ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--primary) / 0.45)'}`,
           }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <Activity className="w-4 h-4" style={{ color: isHighFidelity ? 'hsl(120 60% 55%)' : 'hsl(195 60% 60%)' }} />
+            <Activity className="w-4 h-4" style={{ color: isHighFidelity ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }} />
             <span
-              className="text-[10px] font-mono tracking-wider"
-              style={{ color: isHighFidelity ? 'hsl(120 40% 60%)' : 'hsl(195 40% 60%)' }}
+              className="text-sm font-body tracking-wider"
+              style={{ color: isHighFidelity ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}
             >
               RESONANCE
             </span>
@@ -299,15 +299,15 @@ const StewardDashboard = ({
               className="text-3xl"
               style={{
                 fontFamily: "'Staatliches', sans-serif",
-                color: isHighFidelity ? 'hsl(120 60% 60%)' : 'hsl(195 60% 65%)',
-                textShadow: `0 0 20px ${isHighFidelity ? 'hsl(120 60% 40% / 0.5)' : 'hsl(195 60% 40% / 0.5)'}`,
+                color: isHighFidelity ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+                textShadow: `0 0 20px ${isHighFidelity ? 'hsl(var(--foreground) / 0.06)' : 'hsl(var(--foreground) / 0.06)'}`,
               }}
             >
               {resonanceScore}
             </p>
             <span
-              className="text-sm font-mono"
-              style={{ color: 'hsl(0 0% 50%)' }}
+              className="text-sm font-body"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               Brix
             </span>
@@ -318,10 +318,10 @@ const StewardDashboard = ({
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <Award className="w-3 h-3" style={{ color: 'hsl(51 90% 55%)' }} />
+              <Award className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
               <span
-                className="text-[10px] font-mono tracking-wider"
-                style={{ color: 'hsl(51 80% 60%)' }}
+                className="text-sm font-body tracking-wider"
+                style={{ color: 'hsl(var(--muted-foreground))' }}
               >
                 HIGH FIDELITY
               </span>
@@ -329,16 +329,16 @@ const StewardDashboard = ({
           )}
           {!isHighFidelity && weeklyBrix.length > 0 && (
             <p
-              className="text-[10px] font-mono"
-              style={{ color: 'hsl(0 0% 50%)' }}
+              className="text-sm font-body"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               Target: 12+ Brix
             </p>
           )}
           {weeklyBrix.length === 0 && (
             <p
-              className="text-[10px] font-mono"
-              style={{ color: 'hsl(0 0% 50%)' }}
+              className="text-sm font-body"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               No readings this week
             </p>
@@ -353,8 +353,8 @@ const StewardDashboard = ({
         transition={{ delay: 0.2 }}
       >
         <h3
-          className="text-sm font-mono tracking-wider mb-3 flex items-center gap-2"
-          style={{ color: 'hsl(40 50% 55%)' }}
+          className="text-sm font-body tracking-wider mb-3 flex items-center gap-2"
+          style={{ color: 'hsl(var(--muted-foreground))' }}
         >
           <Compass className="w-4 h-4" />
           SELECT YOUR MODE
@@ -366,11 +366,11 @@ const StewardDashboard = ({
               key={mode.id}
               className="p-4 rounded-xl text-left transition-all"
               style={{
-                background: selectedMode === mode.id 
+                background: selectedMode === mode.id
                   ? `${mode.color}20`
-                  : 'hsl(0 0% 8%)',
-                border: `2px solid ${selectedMode === mode.id ? mode.color : 'hsl(0 0% 20%)'}`,
-                boxShadow: selectedMode === mode.id 
+                  : 'hsl(var(--card))',
+                border: `2px solid ${selectedMode === mode.id ? mode.color : 'hsl(var(--foreground))'}`,
+                boxShadow: selectedMode === mode.id
                   ? `0 0 25px ${mode.color}30`
                   : 'none',
               }}
@@ -385,22 +385,22 @@ const StewardDashboard = ({
                 <span className="text-2xl">{mode.emoji}</span>
                 <div>
                   <p
-                    className="text-sm font-mono tracking-wider"
-                    style={{ color: selectedMode === mode.id ? mode.color : 'hsl(40 50% 70%)' }}
+                    className="text-sm font-body tracking-wider"
+                    style={{ color: selectedMode === mode.id ? mode.color : 'hsl(var(--foreground))' }}
                   >
                     {mode.name}
                   </p>
                   <p
-                    className="text-[10px]"
-                    style={{ color: 'hsl(0 0% 50%)' }}
+                    className="text-sm"
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                   >
                     {mode.title}
                   </p>
                 </div>
               </div>
               <p
-                className="text-xs font-mono"
-                style={{ color: selectedMode === mode.id ? mode.color : 'hsl(0 0% 45%)' }}
+                className="text-xs font-body"
+                style={{ color: selectedMode === mode.id ? mode.color : 'hsl(var(--muted-foreground))' }}
               >
                 {mode.filter}
               </p>
@@ -422,8 +422,8 @@ const StewardDashboard = ({
               exit={{ opacity: 0, height: 0 }}
             >
               <p
-                className="text-sm font-mono"
-                style={{ color: 'hsl(40 50% 70%)' }}
+                className="text-sm font-body"
+                style={{ color: 'hsl(var(--foreground))' }}
               >
                 {farmTeamModes.find(m => m.id === selectedMode)?.description}
               </p>

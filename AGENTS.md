@@ -15,3 +15,5 @@
 - A saved garden holds several garden places: the plan's own bed is the first place and further beds or pots live in `extraPlaces`; sorting rules live only in `gardenPlaces.ts`, and spot keys for places other than `main` carry a place-id prefix. Why: older single-bed saves and their planted journals keep working unchanged.
 
 - The garden journey (steps, per-step helpers and the next-action order) lives only in `src/lib/gardenJourney.ts`; pages render it with `GardenJourneyBar` and `ContinueGardenButton` and open existing pop-ups rather than adding new ones. Why: every page must name the same step and the same next action.
+
+- The default presentation is fresh and light: semantic HSL tokens, warm cream surfaces, forest-green actions, and readable sans-serif body text; keep technical monospace for measurements and code. Why: one consistent visual system keeps the whole site readable for ages 7–9.

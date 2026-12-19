@@ -37,7 +37,7 @@ function getHarmonicWarnings(crop: MasterCrop): Warning[] {
       title: 'NO FRUIT WITHOUT ROOT',
       description: 'Zone 3 (528Hz Alchemy) requires Zone 1 (396Hz Foundation) Phosphorus status to be active. Verify root anchoring before planting solar crops.',
       severity: 'critical',
-      color: 'hsl(0 60% 50%)',
+      color: 'hsl(var(--destructive))',
       dependencyZone: 396,
     });
   }
@@ -50,7 +50,7 @@ function getHarmonicWarnings(crop: MasterCrop): Warning[] {
       title: 'HYDRATION FUELS EXPRESSION',
       description: 'Zone 5 (741Hz Signal) requires Zone 2 (417Hz Flow) irrigation to be regular. Brix validation fails without consistent water transit.',
       severity: 'critical',
-      color: 'hsl(210 60% 50%)',
+      color: 'hsl(var(--muted-foreground))',
       dependencyZone: 417,
     });
   }
@@ -63,7 +63,7 @@ function getHarmonicWarnings(crop: MasterCrop): Warning[] {
       title: 'VIOLET SHIELD ACTIVE',
       description: 'Zone 7 (963Hz Source) activates the Garlic/Onion Shield across all zones when pest pressure is detected. This crop is part of the perimeter defense protocol.',
       severity: 'info',
-      color: 'hsl(300 50% 50%)',
+      color: 'hsl(var(--muted-foreground))',
       dependencyZone: 963,
     });
   }
@@ -76,7 +76,7 @@ function getHarmonicWarnings(crop: MasterCrop): Warning[] {
       title: 'BRIDGE REQUIRES FOUNDATION',
       description: 'Zone 4 (639Hz Heart) bridges guilds via mycorrhizal networks. Requires both Zone 1 (Root) anchoring and Zone 2 (Flow) hydration to function as the integration layer.',
       severity: 'caution',
-      color: 'hsl(120 50% 45%)',
+      color: 'hsl(var(--muted-foreground))',
       dependencyZone: 396,
     });
   }
@@ -89,7 +89,7 @@ function getHarmonicWarnings(crop: MasterCrop): Warning[] {
       title: 'VISION REQUIRES ALCHEMY',
       description: 'Zone 6 (852Hz Vision) medicinal/alkaloid density depends on Zone 3 (528Hz) nitrogen metabolism. Ensure solar crops are active before monitoring alkaloid output.',
       severity: 'caution',
-      color: 'hsl(270 50% 50%)',
+      color: 'hsl(var(--muted-foreground))',
       dependencyZone: 528,
     });
   }
@@ -99,22 +99,22 @@ function getHarmonicWarnings(crop: MasterCrop): Warning[] {
 
 const SEVERITY_STYLES = {
   critical: {
-    bg: 'hsl(0 30% 7%)',
-    border: 'hsl(0 40% 25%)',
-    badge: 'hsl(0 60% 50%)',
-    badgeBg: 'hsl(0 40% 15%)',
+    bg: 'hsl(var(--card))',
+    border: 'hsl(var(--border))',
+    badge: 'hsl(var(--primary) / 0.45)',
+    badgeBg: 'hsl(var(--border))',
   },
   caution: {
-    bg: 'hsl(45 20% 7%)',
-    border: 'hsl(45 30% 20%)',
-    badge: 'hsl(45 70% 55%)',
-    badgeBg: 'hsl(45 30% 12%)',
+    bg: 'hsl(var(--card))',
+    border: 'hsl(var(--border))',
+    badge: 'hsl(var(--primary) / 0.45)',
+    badgeBg: 'hsl(var(--border))',
   },
   info: {
-    bg: 'hsl(270 15% 7%)',
-    border: 'hsl(270 25% 20%)',
-    badge: 'hsl(270 50% 60%)',
-    badgeBg: 'hsl(270 25% 15%)',
+    bg: 'hsl(var(--card))',
+    border: 'hsl(var(--border))',
+    badge: 'hsl(var(--primary) / 0.45)',
+    badgeBg: 'hsl(var(--border))',
   },
 };
 
@@ -135,17 +135,17 @@ const HarmonicWarningsCard = ({ crop }: HarmonicWarningsCardProps) => {
       animate={{ opacity: 1, y: 0 }}
       className="rounded-xl overflow-hidden"
       style={{
-        background: 'hsl(0 0% 4%)',
-        border: '1px solid hsl(0 0% 12%)',
+        background: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--border))',
       }}
     >
       <div className="p-3">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2.5">
-          <AlertTriangle className="w-4 h-4" style={{ color: 'hsl(45 80% 55%)' }} />
+          <AlertTriangle className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
           <span
-            className="text-[10px] font-mono font-bold tracking-wider"
-            style={{ color: 'hsl(45 80% 55%)' }}
+            className="text-sm font-body font-bold tracking-wider"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
           >
             HARMONIC DEPENDENCIES ({warnings.length})
           </span>
@@ -166,14 +166,14 @@ const HarmonicWarningsCard = ({ crop }: HarmonicWarningsCardProps) => {
                       ? hz.colorHsl
                       : isDependency
                         ? hz.colorHsl.replace(')', ' / 0.6)')
-                        : 'hsl(0 0% 12%)',
+                        : 'hsl(var(--card))',
                     boxShadow: isActive ? `0 0 8px ${hz.colorHsl}` : 'none',
                   }}
                 />
                 <span
-                  className="text-[7px] font-mono"
+                  className="text-sm font-body"
                   style={{
-                    color: isActive || isDependency ? hz.colorHsl : 'hsl(0 0% 20%)',
+                    color: isActive || isDependency ? hz.colorHsl : 'hsl(var(--foreground))',
                     fontWeight: isActive ? 700 : 400,
                   }}
                 >
@@ -208,13 +208,13 @@ const HarmonicWarningsCard = ({ crop }: HarmonicWarningsCardProps) => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span
-                        className="text-[9px] font-mono font-bold tracking-wider"
+                        className="text-sm font-body font-bold tracking-wider"
                         style={{ color: warning.color }}
                       >
                         {warning.title}
                       </span>
                       <span
-                        className="text-[7px] font-mono px-1 py-0.5 rounded"
+                        className="text-sm font-body px-1 py-0.5 rounded"
                         style={{
                           background: style.badgeBg,
                           color: style.badge,
@@ -225,8 +225,8 @@ const HarmonicWarningsCard = ({ crop }: HarmonicWarningsCardProps) => {
                       </span>
                     </div>
                     <p
-                      className="text-[9px] font-mono leading-relaxed"
-                      style={{ color: 'hsl(0 0% 50%)' }}
+                      className="text-sm font-body leading-relaxed"
+                      style={{ color: 'hsl(var(--muted-foreground))' }}
                     >
                       {warning.description}
                     </p>
@@ -236,7 +236,7 @@ const HarmonicWarningsCard = ({ crop }: HarmonicWarningsCardProps) => {
                           className="w-2 h-2 rounded-full"
                           style={{ background: depZone.colorHsl }}
                         />
-                        <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+                        <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           Depends on: {depZone.note}/{depZone.frequencyHz}Hz ({depZone.agroIdentity})
                         </span>
                       </div>

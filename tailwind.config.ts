@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         display: ['"Chewy"', 'cursive'],
-        body: ['"Space Mono"', 'monospace'],
+        body: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
         bubble: ['"Chewy"', 'cursive'],
         staatliches: ['"Staatliches"', 'sans-serif'],
       },

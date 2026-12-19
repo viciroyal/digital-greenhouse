@@ -40,7 +40,7 @@ const SeasonalMovementCard = ({ crop }: SeasonalMovementCardProps) => {
           <div className="flex items-center gap-2">
             <Radio className="w-4 h-4" style={{ color: cropPhase.borderColor }} />
             <span
-              className="text-[10px] font-mono font-bold tracking-wider"
+              className="text-sm font-body font-bold tracking-wider"
               style={{ color: cropPhase.borderColor }}
             >
               SEASONAL MOVEMENT
@@ -48,7 +48,7 @@ const SeasonalMovementCard = ({ crop }: SeasonalMovementCardProps) => {
           </div>
           {isInSeason && (
             <motion.span
-              className="text-[8px] font-mono px-1.5 py-0.5 rounded-full"
+              className="text-sm font-body px-1.5 py-0.5 rounded-full"
               style={{
                 background: `${cropPhase.borderColor}20`,
                 border: `1px solid ${cropPhase.borderColor}`,
@@ -75,15 +75,15 @@ const SeasonalMovementCard = ({ crop }: SeasonalMovementCardProps) => {
           </div>
           <div className="flex-1 min-w-0">
             <span
-              className="text-xs font-mono font-bold block"
+              className="text-xs font-body font-bold block"
               style={{ color: cropPhase.borderColor }}
             >
               Phase {cropPhase.id}: {cropPhase.name}
             </span>
-            <span className="text-[9px] font-mono block" style={{ color: 'hsl(0 0% 50%)' }}>
+            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {cropPhase.dateRange} • {cropPhase.frequencyRange}
             </span>
-            <span className="text-[9px] font-mono block mt-0.5" style={{ color: 'hsl(0 0% 45%)' }}>
+            <span className="text-sm font-body block mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Focus: <span style={{ color: cropPhase.borderColor }}>{cropPhase.focusLabel}</span>
             </span>
           </div>
@@ -99,7 +99,7 @@ const SeasonalMovementCard = ({ crop }: SeasonalMovementCardProps) => {
                 className="flex-1 rounded-full"
                 style={{
                   height: 4,
-                  background: isCropPhase ? p.borderColor : 'hsl(0 0% 12%)',
+                  background: isCropPhase ? p.borderColor : 'hsl(var(--border))',
                   opacity: isCropPhase ? 1 : 0.4,
                   boxShadow: isCropPhase ? `0 0 8px ${p.glowColor}` : 'none',
                 }}
@@ -109,7 +109,7 @@ const SeasonalMovementCard = ({ crop }: SeasonalMovementCardProps) => {
         </div>
         <div className="flex justify-between mt-1">
           {CSA_PHASES.map(p => (
-            <span key={p.id} className="text-[7px] font-mono flex-1 text-center" style={{ color: 'hsl(0 0% 35%)' }}>
+            <span key={p.id} className="text-sm font-body flex-1 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {p.name.replace('THE ', '')}
             </span>
           ))}

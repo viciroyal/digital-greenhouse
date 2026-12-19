@@ -6,9 +6,9 @@ const ConchShellControl = () => {
 
   // Zone colors
   const zoneColors = {
-    ether: { primary: 'hsl(185 80% 50%)', glow: 'hsl(185 80% 40% / 0.6)' },
-    labor: { primary: 'hsl(45 90% 50%)', glow: 'hsl(45 90% 40% / 0.6)' },
-    roots: { primary: 'hsl(220 70% 50%)', glow: 'hsl(220 70% 40% / 0.6)' },
+    ether: { primary: 'hsl(var(--foreground))', glow: 'hsl(var(--foreground))' },
+    labor: { primary: 'hsl(var(--foreground))', glow: 'hsl(var(--foreground))' },
+    roots: { primary: 'hsl(var(--foreground))', glow: 'hsl(var(--foreground))' },
   };
 
   const activeColor = zoneColors[currentZone];
@@ -29,7 +29,7 @@ const ConchShellControl = () => {
                 key={ring}
                 className="absolute inset-0 rounded-full pointer-events-none"
                 initial={{ scale: 1, opacity: 0.6 }}
-                animate={{ 
+                animate={{
                   scale: [1, 1.8 + ring * 0.4],
                   opacity: [0.4, 0],
                 }}
@@ -55,13 +55,13 @@ const ConchShellControl = () => {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         style={{
-          background: isAudioEnabled 
-            ? `linear-gradient(135deg, ${activeColor.primary}, hsl(220 60% 30%))`
-            : 'linear-gradient(135deg, hsl(220 30% 25%), hsl(220 40% 15%))',
+          background: isAudioEnabled
+            ? `linear-gradient(135deg, ${activeColor.primary}, hsl(var(--secondary)))`
+            : 'linear-gradient(135deg, hsl(var(--card)), hsl(var(--card)))',
           boxShadow: isAudioEnabled
             ? `0 0 30px ${activeColor.glow}, 0 0 60px ${activeColor.glow}`
             : '0 4px 20px rgba(0,0,0,0.4)',
-          border: `2px solid ${isAudioEnabled ? activeColor.primary : 'hsl(220 30% 35%)'}`,
+          border: `2px solid ${isAudioEnabled ? activeColor.primary : 'hsl(var(--border))'}`,
         }}
       >
         {/* Inner glow */}
@@ -83,10 +83,10 @@ const ConchShellControl = () => {
         )}
 
         {/* Conch Shell SVG */}
-        <svg 
-          viewBox="0 0 24 24" 
+        <svg
+          viewBox="0 0 24 24"
           className="w-7 h-7 relative z-10"
-          style={{ 
+          style={{
             fill: isAudioEnabled ? 'hsl(40 50% 90%)' : 'hsl(220 20% 50%)',
             filter: isAudioEnabled ? `drop-shadow(0 0 4px ${activeColor.primary})` : 'none',
           }}
@@ -105,7 +105,7 @@ const ConchShellControl = () => {
                 key={i}
                 className="w-1 rounded-full"
                 style={{
-                  backgroundColor: i === 0 ? 'hsl(185 80% 60%)' : i === 1 ? 'hsl(45 90% 60%)' : 'hsl(220 70% 60%)',
+                  backgroundColor: i === 0 ? 'hsl(var(--secondary))' : i === 1 ? 'hsl(var(--secondary))' : 'hsl(var(--secondary))',
                   height: `${4 + vol * 8}px`,
                 }}
                 animate={{
@@ -131,11 +131,11 @@ const ConchShellControl = () => {
             exit={{ opacity: 0, x: -10 }}
             className="absolute left-16 top-1/2 -translate-y-1/2 whitespace-nowrap"
           >
-            <div 
-              className="px-3 py-1.5 rounded-lg text-[10px] tracking-[0.15em] uppercase font-mono"
+            <div
+              className="px-3 py-1.5 rounded-lg text-sm tracking-[0.15em] uppercase font-body"
               style={{
-                background: 'hsl(220 40% 10% / 0.8)',
-                backdropFilter: 'blur(8px)',
+                background: 'hsl(var(--card))',
+                backdropFilter: 'none',
                 border: `1px solid ${activeColor.primary}`,
                 color: activeColor.primary,
                 textShadow: `0 0 8px ${activeColor.glow}`,
@@ -158,11 +158,11 @@ const ConchShellControl = () => {
             exit={{ opacity: 0 }}
             className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap"
           >
-            <span 
-              className="text-[9px] tracking-[0.1em] uppercase font-body px-2 py-1 rounded"
-              style={{ 
-                color: 'hsl(40 50% 60%)',
-                background: 'hsl(220 40% 10% / 0.6)',
+            <span
+              className="text-sm tracking-[0.1em] uppercase font-body px-2 py-1 rounded"
+              style={{
+                color: 'hsl(var(--muted-foreground))',
+                background: 'hsl(var(--card))',
               }}
             >
               Sound

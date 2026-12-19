@@ -13,8 +13,8 @@ interface VibrationalAudioPlayerProps {
   onNextTrack?: () => void;
 }
 
-const VibrationalAudioPlayer = ({ 
-  src, 
+const VibrationalAudioPlayer = ({
+  src,
   title = "Pulling Weeds",
   artist = "Vici Royàl",
   frequency = "396Hz",
@@ -90,7 +90,7 @@ const VibrationalAudioPlayer = ({
 
   const togglePlay = useCallback(async () => {
     if (!audioRef.current) return;
-    
+
     if (isPlaying) {
       audioRef.current.pause();
     } else {
@@ -132,9 +132,9 @@ const VibrationalAudioPlayer = ({
     <motion.div
       className="relative rounded-2xl overflow-hidden"
       style={{
-        background: `linear-gradient(135deg, hsl(${colorHsl} / 0.15) 0%, hsl(20 25% 8%) 50%, hsl(${colorHsl} / 0.1) 100%)`,
+        background: `linear-gradient(135deg, hsl(${colorHsl} / 0.15) 0%, hsl(var(--card)) 50%, hsl(${colorHsl} / 0.1) 100%)`,
         border: `1px solid hsl(${colorHsl} / 0.3)`,
-        boxShadow: `0 0 40px hsl(${colorHsl} / 0.15), inset 0 1px 0 hsl(40 50% 90% / 0.05)`,
+        boxShadow: `0 0 40px hsl(${colorHsl} / 0.15), inset 0 1px 0 hsl(var(--foreground) / 0.06)`,
       }}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -170,27 +170,27 @@ const VibrationalAudioPlayer = ({
                 border: `1px solid hsl(${colorHsl} / 0.4)`,
               }}
             >
-              <span 
-                className="text-[10px] font-mono tracking-widest uppercase"
+              <span
+                className="text-sm font-body tracking-widest uppercase"
                 style={{ color: `hsl(${colorHsl})` }}
               >
                 VIBRATIONAL PLAYER
               </span>
-              <span className="text-[10px] font-mono" style={{ color: 'hsl(40 50% 75%)' }}>
+              <span className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>
                 {frequency}
               </span>
             </motion.div>
-            
-            <h3 
+
+            <h3
               className="text-2xl md:text-3xl font-display"
-              style={{ 
-                color: 'hsl(40 50% 95%)',
+              style={{
+                color: 'hsl(var(--foreground))',
                 textShadow: `0 0 20px hsl(${colorHsl} / 0.4)`,
               }}
             >
               {title}
             </h3>
-            <p className="text-sm font-mono" style={{ color: 'hsl(40 40% 65%)' }}>
+            <p className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>
               by <strong style={{ color: `hsl(${colorHsl})` }}>{artist}</strong>
             </p>
           </div>
@@ -204,7 +204,7 @@ const VibrationalAudioPlayer = ({
                 animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 1, repeat: Infinity }}
               />
-              <span className="text-xs font-mono" style={{ color: 'hsl(40 30% 55%)' }}>
+              <span className="text-xs font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Loading...
               </span>
             </div>
@@ -212,14 +212,14 @@ const VibrationalAudioPlayer = ({
         </div>
 
         {/* Waveform Visualizer */}
-        <div 
+        <div
           className="relative h-20 md:h-24 rounded-xl overflow-hidden mb-6"
-          style={{ background: 'hsl(0 0% 0% / 0.3)' }}
+          style={{ background: 'hsl(var(--card))' }}
         >
           {/* Progress overlay */}
           <motion.div
             className="absolute inset-y-0 left-0"
-            style={{ 
+            style={{
               width: `${progressPercent}%`,
               background: `linear-gradient(90deg, hsl(${colorHsl} / 0.4), hsl(${colorHsl} / 0.2))`,
             }}
@@ -253,10 +253,10 @@ const VibrationalAudioPlayer = ({
 
           {/* Time display */}
           <div className="absolute bottom-2 left-3 right-3 flex justify-between">
-            <span className="text-[10px] font-mono" style={{ color: 'hsl(40 30% 55%)' }}>
+            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {formatTime(currentTime)}
             </span>
-            <span className="text-[10px] font-mono" style={{ color: 'hsl(40 30% 55%)' }}>
+            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {formatTime(duration)}
             </span>
           </div>
@@ -279,8 +279,8 @@ const VibrationalAudioPlayer = ({
           <div className="flex items-center gap-3 w-32">
             <motion.button
               className="p-2 rounded-full transition-colors"
-              style={{ 
-                color: isMuted ? 'hsl(40 30% 45%)' : `hsl(${colorHsl})`,
+              style={{
+                color: isMuted ? 'hsl(var(--muted-foreground))' : `hsl(${colorHsl})`,
               }}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
@@ -302,7 +302,7 @@ const VibrationalAudioPlayer = ({
             {onPrevTrack && (
               <motion.button
                 className="p-2 rounded-full transition-colors"
-                style={{ color: 'hsl(40 30% 55%)' }}
+                style={{ color: 'hsl(var(--muted-foreground))' }}
                 whileHover={{ scale: 1.1, color: `hsl(${colorHsl})` }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onPrevTrack}
@@ -313,7 +313,7 @@ const VibrationalAudioPlayer = ({
 
             <motion.button
               className="w-16 h-16 rounded-full flex items-center justify-center"
-              style={{ 
+              style={{
                 background: `linear-gradient(135deg, hsl(${colorHsl}), hsl(${colorHsl} / 0.8))`,
                 boxShadow: `0 0 30px hsl(${colorHsl} / 0.5)`,
               }}
@@ -323,16 +323,16 @@ const VibrationalAudioPlayer = ({
               disabled={isLoading}
             >
               {isPlaying ? (
-                <Pause size={28} color="hsl(20 25% 10%)" />
+                <Pause size={28} color="hsl(var(--foreground))" />
               ) : (
-                <Play size={28} color="hsl(20 25% 10%)" style={{ marginLeft: 3 }} />
+                <Play size={28} color="hsl(var(--foreground))" style={{ marginLeft: 3 }} />
               )}
             </motion.button>
 
             {onNextTrack && (
               <motion.button
                 className="p-2 rounded-full transition-colors"
-                style={{ color: 'hsl(40 30% 55%)' }}
+                style={{ color: 'hsl(var(--muted-foreground))' }}
                 whileHover={{ scale: 1.1, color: `hsl(${colorHsl})` }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onNextTrack}
@@ -343,10 +343,10 @@ const VibrationalAudioPlayer = ({
           </div>
 
           {/* Right: Frequency badge */}
-          <div 
-            className="px-3 py-1.5 rounded-full text-xs font-mono"
+          <div
+            className="px-3 py-1.5 rounded-full text-xs font-body"
             style={{
-              background: 'hsl(0 0% 0% / 0.3)',
+              background: 'hsl(var(--card))',
               color: `hsl(${colorHsl})`,
               border: `1px solid hsl(${colorHsl} / 0.3)`,
             }}
@@ -370,7 +370,7 @@ const VibrationalAudioPlayer = ({
                 animate={{ scale: [1, 1.5, 1] }}
                 transition={{ duration: 0.8, repeat: Infinity }}
               />
-              <span className="text-[10px] font-mono tracking-widest uppercase" style={{ color: 'hsl(40 30% 55%)' }}>
+              <span className="text-sm font-body tracking-widest uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 RESONATING
               </span>
               <motion.div

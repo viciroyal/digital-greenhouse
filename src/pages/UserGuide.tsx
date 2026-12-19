@@ -24,7 +24,7 @@ const UserGuide = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(0 0% 4%)' }}>
+    <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }}>
       {/* Print styles */}
       <style>{`
         @media print {
@@ -40,17 +40,17 @@ const UserGuide = () => {
       <PageHeader title="Help" onBack={() => navigate(-1)} />
 
       <main className="page-shell py-8">
-        <h1 className="font-['Chewy'] text-3xl md:text-4xl text-center mb-2" style={{ color: 'hsl(40 50% 95%)' }}>
+        <h1 className="font-['Chewy'] text-3xl md:text-4xl text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
           Garden Help
         </h1>
-        <p className="text-center font-['Space_Mono'] text-sm mb-4" style={{ color: 'hsl(40 40% 60%)' }}>
+        <p className="text-center font-['Space_Mono'] text-sm mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Choose a topic. Read one thing at a time.
         </p>
         <div className="no-print flex justify-center mb-8">
           <button
             onClick={handleExportPDF}
             className="flex items-center gap-2 px-5 min-h-11 rounded-full text-base font-semibold"
-            style={{ background: 'hsl(350 75% 50%)', color: 'hsl(40 50% 95%)' }}
+            style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--foreground))' }}
           >
             <Download className="w-5 h-5" aria-hidden="true" /> Export PDF
           </button>
@@ -60,7 +60,7 @@ const UserGuide = () => {
           <h2 className="text-xl font-bubble mb-2">Start here</h2>
           <p className="text-base">Pick your space. Pick your sunshine. Pick what you like. See your garden.</p>
           <p className="text-base mt-2">Your garden plan has four steps: <strong>1 Plan</strong>, <strong>2 Get ready</strong>, <strong>3 Plant</strong>, and <strong>4 Care</strong>. A finished step gets a tick.</p>
-          <p className="text-base mt-2">Look for <strong>Next</strong> under your garden picture. It tells you one thing to do, with one big button. The buttons below it help with the step you are on. Tap any step to look ahead, or tap <strong>All garden tools</strong> to see everything.</p>
+          <p className="text-base mt-2">Look for <strong>Next</strong> under your garden picture. It tells you one thing to do, with one big button. The buttons below it help with the step you are on. Tap any step to look ahead, or tap <strong>More tools</strong> to see everything.</p>
           <p className="text-base mt-2">Close a pop-up to see your garden. Save bed settings to update the picture.</p>
         </div>
         <h2 className="section-title mt-6 mb-1 no-print">1 Plan</h2>
@@ -204,7 +204,7 @@ const UserGuide = () => {
         <p className="page-note mb-3 no-print">Do your jobs and gather what you need.</p>
         <div className="scene-topic-grid">
         <Section title="Practical garden tools" emoji="🧰">
-          <p>Each garden step shows the tools that help with it. To see every tool, tap <strong>All garden tools</strong>. Tap a big tool button and follow its short steps.</p>
+          <p>Each garden step shows the tools that help with it. To see every tool, tap <strong>More tools</strong>. Tap a big tool button and follow its short steps.</p>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
             <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. ‘When it may be ready’ is an estimate.</li>
@@ -352,7 +352,7 @@ const UserGuide = () => {
         </Section>
 
         </div>
-        <p className="text-center font-['Space_Mono'] text-xs mt-8" style={{ color: 'hsl(0 0% 30%)' }}>
+        <p className="text-center font-['Space_Mono'] text-xs mt-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
           PharmBoi User Guide • v4.0 • Artwork by Alyssa Best • © {new Date().getFullYear()} — The Charles Legend
         </p>
       </main>

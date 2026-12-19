@@ -35,18 +35,18 @@ const BodyQuadrant = ({ track }: BodyQuadrantProps) => {
         {/* Data points */}
         <div className="space-y-4">
           <div>
-            <p 
-              className="font-body text-[10px] uppercase tracking-wider mb-1"
+            <p
+              className="font-body text-sm uppercase tracking-wider mb-1"
               style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
             >
               Organ Systems
             </p>
             <div className="space-y-1">
               {track.organs.map((organ, i) => (
-                <p 
-                  key={i} 
+                <p
+                  key={i}
                   className="font-body text-sm"
-                  style={{ color: 'hsl(40 50% 85%)' }}
+                  style={{ color: 'hsl(var(--foreground))' }}
                 >
                   ◇ {organ}
                 </p>
@@ -55,13 +55,13 @@ const BodyQuadrant = ({ track }: BodyQuadrantProps) => {
           </div>
 
           <div>
-            <p 
-              className="font-body text-[10px] uppercase tracking-wider mb-1"
+            <p
+              className="font-body text-sm uppercase tracking-wider mb-1"
               style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
             >
               Chakra
             </p>
-            <p 
+            <p
               className="font-body text-sm font-medium"
               style={{ color: `hsl(${track.colorHsl})` }}
             >
@@ -70,15 +70,15 @@ const BodyQuadrant = ({ track }: BodyQuadrantProps) => {
           </div>
 
           <div>
-            <p 
-              className="font-body text-[10px] uppercase tracking-wider mb-1"
+            <p
+              className="font-body text-sm uppercase tracking-wider mb-1"
               style={{ color: `hsl(${track.colorHsl} / 0.7)` }}
             >
               Frequency
             </p>
-            <p 
+            <p
               className="font-body text-lg"
-              style={{ color: 'hsl(45 90% 60%)' }}
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               {track.frequency}
             </p>

@@ -1,4 +1,4 @@
-import { JOURNEY_STEPS, type JourneyStepId, type NextAction } from '@/lib/gardenJourney';
+import { JOURNEY_STEPS, gardenShortcuts, type JourneyStepId, type NextAction } from '@/lib/gardenJourney';
 
 /** The four garden steps in a row. Any step can be tapped at any time. */
 export function GardenJourneyBar({ selected, done, onSelect }: { selected: JourneyStepId; done: JourneyStepId[]; onSelect?: (step: JourneyStepId) => void }) {
@@ -30,9 +30,8 @@ export function GardenJourneyNext({ next, onNext, stepLabel, actions, helpers, o
         {onNext && <button className="scene-button scene-primary" onClick={onNext}>{next.button}</button>}
       </section>
       <nav className="journey-helpers" aria-label={`${stepLabel} step`}>
-        {actions.map(item => <button key={item.label} className="scene-button journey-main" onClick={item.onClick}>{item.label}</button>)}
-        {helpers.map(item => <button key={item.label} className="scene-button journey-helper" onClick={item.onClick}>{item.label}</button>)}
-        <button className="scene-button journey-helper" onClick={onAllTools}>All garden tools</button>
+        {gardenShortcuts(actions, helpers).map(item => <button key={item.label} className="scene-button journey-helper" onClick={item.onClick}>{item.label}</button>)}
+        <button className="scene-button journey-helper" onClick={onAllTools}>More tools</button>
       </nav>
     </>
   );

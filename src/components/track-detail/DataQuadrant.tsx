@@ -15,23 +15,23 @@ interface DataQuadrantProps {
  * Unified DataQuadrant wrapper for consistent styling across all track detail quadrants.
  * Uses the track's individual color for theming while maintaining a cohesive dark glass aesthetic.
  */
-const DataQuadrant = ({ 
-  title, 
-  label, 
-  icon, 
-  trackColor, 
-  delay = 0.1, 
+const DataQuadrant = ({
+  title,
+  label,
+  icon,
+  trackColor,
+  delay = 0.1,
   className = '',
-  children 
+  children
 }: DataQuadrantProps) => {
   return (
     <motion.div
       className={`relative overflow-hidden rounded-2xl p-6 h-full ${className}`}
       style={{
-        background: `linear-gradient(145deg, hsl(20 25% 10% / 0.95), hsl(20 20% 8% / 0.98))`,
+        background: `linear-gradient(145deg, hsl(var(--card)), hsl(var(--card)))`,
         border: `1px solid hsl(${trackColor} / 0.25)`,
         boxShadow: `
-          0 4px 24px hsl(0 0% 0% / 0.4),
+          0 4px 24px hsl(var(--foreground) / 0.06),
           inset 0 1px 0 hsl(${trackColor} / 0.1),
           0 0 40px hsl(${trackColor} / 0.05)
         `,
@@ -41,7 +41,7 @@ const DataQuadrant = ({
       transition={{ delay }}
     >
       {/* Subtle gradient accent at top */}
-      <div 
+      <div
         className="absolute top-0 left-0 right-0 h-1 opacity-60"
         style={{
           background: `linear-gradient(90deg, transparent, hsl(${trackColor} / 0.5), transparent)`,
@@ -49,7 +49,7 @@ const DataQuadrant = ({
       />
 
       {/* Corner accent */}
-      <div 
+      <div
         className="absolute top-0 right-0 w-20 h-20 opacity-10"
         style={{
           background: `radial-gradient(circle at top right, hsl(${trackColor}), transparent 70%)`,
@@ -58,7 +58,7 @@ const DataQuadrant = ({
 
       {/* Header */}
       <div className="relative flex items-center gap-3 mb-4">
-        <div 
+        <div
           className="w-8 h-8 rounded-lg flex items-center justify-center"
           style={{
             background: `hsl(${trackColor} / 0.15)`,
@@ -67,16 +67,16 @@ const DataQuadrant = ({
         >
           {icon}
         </div>
-        <h3 
+        <h3
           className="font-display text-lg tracking-wide"
-          style={{ 
-            color: 'hsl(40 50% 92%)',
+          style={{
+            color: 'hsl(var(--foreground))',
           }}
         >
           {title}
         </h3>
-        <span 
-          className="font-body text-[10px] ml-auto tracking-[0.15em] uppercase"
+        <span
+          className="font-body text-sm ml-auto tracking-[0.15em] uppercase"
           style={{ color: `hsl(${trackColor} / 0.7)` }}
         >
           {label}

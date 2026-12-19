@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
@@ -6,37 +7,37 @@ import { motion } from "framer-motion";
 const EshuSilhouette = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 120 160" className={className} fill="currentColor">
     {/* Crossroads background */}
-    <path 
-      d="M0 100 L120 100" 
-      stroke="currentColor" 
-      strokeWidth="3" 
+    <path
+      d="M0 100 L120 100"
+      stroke="currentColor"
+      strokeWidth="3"
       fill="none"
       opacity="0.15"
     />
-    <path 
-      d="M60 50 L60 160" 
-      stroke="currentColor" 
-      strokeWidth="3" 
+    <path
+      d="M60 50 L60 160"
+      stroke="currentColor"
+      strokeWidth="3"
       fill="none"
       opacity="0.15"
     />
-    
+
     {/* Figure silhouette */}
     {/* Head with distinctive hat/crown */}
     <ellipse cx="60" cy="35" rx="12" ry="14" />
     <path d="M48 28 Q60 12, 72 28" /> {/* Pointed hat */}
-    
+
     {/* Body - leaning pose */}
     <path d="M52 48 L44 95 L52 95 L56 60 L64 95 L72 95 L66 48 Z" />
-    
+
     {/* Arms - one resting on staff, one with pipe */}
     <path d="M52 55 L32 75 L36 80 L52 65" />
     <path d="M68 55 L85 48 L87 54 L70 62" />
-    
+
     {/* Pipe */}
     <rect x="83" y="44" width="16" height="4" rx="1" />
     <ellipse cx="97" cy="41" rx="4" ry="5" />
-    
+
     {/* Animated smoke wisps */}
     <motion.g opacity="0.4">
       <motion.circle
@@ -72,11 +73,11 @@ const EshuSilhouette = ({ className = "" }: { className?: string }) => (
         }}
       />
     </motion.g>
-    
+
     {/* Legs */}
     <path d="M44 95 L38 140 L46 140 L50 100" />
     <path d="M64 95 L70 140 L78 140 L72 100" />
-    
+
     {/* Staff/walking stick with ornament */}
     <line x1="36" y1="80" x2="28" y2="145" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
     <circle cx="32" cy="70" r="5" fill="hsl(350 60% 50%)" />
@@ -101,23 +102,24 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div 
-      className="flex min-h-screen items-center justify-center relative overflow-hidden"
+    <><PageHeader title="Page not found" onBack={() => navigate('/')} /><div
+      className="flex min-h-[calc(100dvh-64px)] items-center justify-center relative overflow-hidden"
       style={{
-        background: `linear-gradient(180deg, 
-          hsl(250 40% 8%) 0%, 
-          hsl(20 30% 8%) 50%,
-          hsl(15 40% 6%) 100%
+        background: `linear-gradient(180deg,
+          hsl(var(--card)) 0%,
+          hsl(var(--card)) 50%,
+          hsl(var(--card)) 100%
         )`,
       }}
     >
+
       {/* Crossroads pattern background */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none opacity-5"
         style={{
           backgroundImage: `
-            linear-gradient(90deg, hsl(45 50% 50%) 1px, transparent 1px),
-            linear-gradient(0deg, hsl(45 50% 50%) 1px, transparent 1px)
+            linear-gradient(90deg, hsl(var(--secondary)) 1px, transparent 1px),
+            linear-gradient(0deg, hsl(var(--secondary)) 1px, transparent 1px)
           `,
           backgroundSize: '100px 100px',
           backgroundPosition: 'center center',
@@ -135,7 +137,7 @@ const NotFound = () => {
               top: `${Math.random() * 100}%`,
               width: `${2 + Math.random() * 3}px`,
               height: `${2 + Math.random() * 3}px`,
-              background: 'hsl(45 60% 60%)',
+              background: 'hsl(var(--secondary))',
             }}
             animate={{
               y: [0, -30, 0],
@@ -162,12 +164,12 @@ const NotFound = () => {
         </motion.div>
 
         {/* 404 Number */}
-        <motion.h1 
+        <motion.h1
           className="text-6xl md:text-8xl mb-4 tracking-widest"
-          style={{ 
+          style={{
             fontFamily: 'Staatliches, sans-serif',
-            color: 'hsl(45 70% 55%)',
-            textShadow: '0 0 40px hsl(45 60% 40% / 0.3)',
+            color: 'hsl(var(--muted-foreground))',
+            textShadow: '0 0 40px hsl(var(--foreground) / 0.06)',
           }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -193,20 +195,20 @@ const NotFound = () => {
           transition={{ delay: 0.6 }}
           className="mb-8"
         >
-          <p 
+          <p
             className="text-xl md:text-2xl mb-3 tracking-wide"
-            style={{ 
+            style={{
               fontFamily: 'Staatliches, sans-serif',
-              color: 'hsl(0 55% 55%)',
+              color: 'hsl(var(--destructive))',
             }}
           >
             The Path is blocked.
           </p>
-          <p 
+          <p
             className="text-base md:text-lg"
-            style={{ 
+            style={{
               fontFamily: 'Space Mono, monospace',
-              color: 'hsl(45 50% 70%)',
+              color: 'hsl(var(--foreground))',
             }}
           >
             Eshu says: <span className="italic font-bold">Find another way (Pivot).</span>
@@ -216,32 +218,32 @@ const NotFound = () => {
         {/* Context */}
         <motion.p
           className="text-xs mb-8 max-w-sm mx-auto leading-relaxed"
-          style={{ 
+          style={{
             fontFamily: 'Space Mono, monospace',
-            color: 'hsl(40 30% 45%)',
+            color: 'hsl(var(--muted-foreground))',
           }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.9 }}
         >
-          The path you seek does not exist... yet. 
-          Eshu, the Divine Trickster, guards all crossroads. 
+          The path you seek does not exist... yet.
+          Eshu, the Divine Trickster, guards all crossroads.
           Choose another way.
         </motion.p>
 
         {/* Return button */}
         <motion.button
           onClick={() => navigate('/')}
-          className="px-8 py-3 rounded-full font-mono text-sm tracking-wider transition-all"
+          className="px-8 py-3 rounded-full font-body text-sm tracking-wider transition-all"
           style={{
-            background: 'linear-gradient(135deg, hsl(350 55% 35%), hsl(350 45% 25%))',
-            border: '1px solid hsl(350 50% 45%)',
-            color: 'hsl(45 80% 85%)',
-            boxShadow: '0 4px 20px hsl(350 50% 30% / 0.3)',
+            background: 'linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--card)))',
+            border: '1px solid hsl(var(--primary) / 0.45)',
+            color: 'hsl(var(--foreground))',
+            boxShadow: '0 4px 20px hsl(var(--foreground) / 0.06)',
           }}
-          whileHover={{ 
+          whileHover={{
             scale: 1.05,
-            boxShadow: '0 6px 30px hsl(350 50% 40% / 0.5)',
+            boxShadow: '0 6px 30px hsl(var(--foreground) / 0.06)',
           }}
           whileTap={{ scale: 0.98 }}
           initial={{ opacity: 0, y: 20 }}
@@ -253,10 +255,10 @@ const NotFound = () => {
 
         {/* Eshu attribution */}
         <motion.p
-          className="mt-10 text-[10px] tracking-[0.2em]"
-          style={{ 
+          className="mt-10 text-sm tracking-[0.2em]"
+          style={{
             fontFamily: 'Staatliches, sans-serif',
-            color: 'hsl(280 40% 50% / 0.5)',
+            color: 'hsl(var(--muted-foreground))',
           }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -265,7 +267,7 @@ const NotFound = () => {
           ESHU-ELEGBA • GUARDIAN OF THE CROSSROADS • YORUBA
         </motion.p>
       </div>
-    </div>
+    </div></>
   );
 };
 

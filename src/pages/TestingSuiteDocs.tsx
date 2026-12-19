@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/PageHeader';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
@@ -6,11 +7,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
   const [open, setOpen] = useState(true);
   return (
-    <div className="border rounded-2xl mb-3 overflow-hidden print:border-muted" style={{ borderColor: 'hsl(0 0% 20%)' }}>
+    <div className="border rounded-2xl mb-3 overflow-hidden print:border-muted" style={{ borderColor: 'hsl(var(--border))' }}>
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-5 py-4 text-left font-['Staatliches'] text-base tracking-wider print:py-2"
-        style={{ background: 'hsl(0 0% 6%)', color: 'hsl(120 50% 65%)' }}
+        style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))' }}
       >
         <span>{title}</span>
         {open ? <ChevronUp className="w-5 h-5 shrink-0 print:hidden" /> : <ChevronDown className="w-5 h-5 shrink-0 print:hidden" />}
@@ -23,13 +24,13 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="px-5 py-4 font-['Space_Mono'] text-xs leading-relaxed space-y-3 print:py-2" style={{ color: 'hsl(40 40% 75%)' }}>
+            <div className="px-5 py-4 font-['Space_Mono'] text-xs leading-relaxed space-y-3 print:py-2" style={{ color: 'hsl(var(--foreground))' }}>
               {children}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="hidden print:block px-5 py-3 font-['Space_Mono'] text-xs leading-relaxed space-y-2" style={{ color: 'hsl(0 0% 20%)' }}>
+      <div className="hidden print:block px-5 py-3 font-['Space_Mono'] text-xs leading-relaxed space-y-2" style={{ color: 'hsl(var(--foreground))' }}>
         {children}
       </div>
     </div>
@@ -37,7 +38,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 };
 
 const Code = ({ children }: { children: string }) => (
-  <pre className="rounded-lg px-4 py-3 text-[11px] leading-snug overflow-x-auto whitespace-pre-wrap" style={{ background: 'hsl(0 0% 8%)', color: 'hsl(120 40% 65%)', border: '1px solid hsl(0 0% 15%)' }}>
+  <pre className="rounded-lg px-4 py-3 text-[11px] leading-snug overflow-x-auto whitespace-pre-wrap" style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
     {children}
   </pre>
 );
@@ -46,7 +47,7 @@ const TestingSuiteDocs = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(0 0% 4%)' }}>
+    <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }}>
       <style>{`
         @media print {
           body { background: white !important; }
@@ -59,24 +60,20 @@ const TestingSuiteDocs = () => {
         }
       `}</style>
 
-      <header className="no-print sticky top-0 z-50 flex items-center justify-between px-4 py-3" style={{ background: 'hsl(0 0% 4% / 0.95)', borderBottom: '1px solid hsl(0 0% 15%)' }}>
-        <button onClick={() => navigate(-1)} className="flex items-center gap-2 font-['Space_Mono'] text-xs" style={{ color: 'hsl(40 40% 70%)' }}>
-          <ArrowLeft className="w-4 h-4" /> BACK
-        </button>
-        <button
+      <PageHeader title="Testing guide" onBack={() => navigate(-1)} />
+      <div className="page-shell flex justify-end py-4 no-print"><button
           onClick={() => window.print()}
           className="flex items-center gap-2 px-4 py-2 rounded-full font-['Space_Mono'] text-xs"
-          style={{ background: 'hsl(120 50% 40%)', color: 'hsl(0 0% 5%)' }}
+          style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--foreground))' }}
         >
           <Download className="w-4 h-4" /> EXPORT PDF
-        </button>
-      </header>
+        </button></div>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <h1 className="font-['Staatliches'] text-3xl md:text-4xl text-center tracking-widest mb-2" style={{ color: 'hsl(120 50% 65%)' }}>
+        <h1 className="font-['Staatliches'] text-3xl md:text-4xl text-center tracking-widest mb-2" style={{ color: 'hsl(var(--foreground))' }}>
           TESTING SUITE DOCUMENTATION
         </h1>
-        <p className="text-center font-['Space_Mono'] text-xs mb-8" style={{ color: 'hsl(0 0% 45%)' }}>
+        <p className="text-center font-['Space_Mono'] text-xs mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Technical reference • Vitest • 100+ automated tests • v4.0
         </p>
 
@@ -377,7 +374,7 @@ steps:
   - run: bun run test`}</Code>
         </Section>
 
-        <p className="text-center font-['Space_Mono'] text-[10px] mt-8" style={{ color: 'hsl(0 0% 30%)' }}>
+        <p className="text-center font-['Space_Mono'] text-[10px] mt-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
           PharmBoi Testing Suite Docs • v4.0 • {new Date().toISOString().split('T')[0]}
         </p>
       </main>

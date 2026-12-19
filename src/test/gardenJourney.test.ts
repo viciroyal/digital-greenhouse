@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nextGardenAction, finishedSteps, JOURNEY_STEPS, type JourneyState } from '@/lib/gardenJourney';
+import { nextGardenAction, finishedSteps, JOURNEY_STEPS, gardenShortcuts, type JourneyState } from '@/lib/gardenJourney';
 
 const all: JourneyState = { bedSized: true, signedIn: true, saved: true, jobsDone: 5, jobsTotal: 5, marked: 4, planted: 4 };
 
@@ -35,5 +35,14 @@ describe('garden journey next action', () => {
   it('ticks only finished steps and never Care', () => {
     expect(finishedSteps(all)).toEqual(['plan', 'ready', 'plant']);
     expect(finishedSteps({ ...all, saved: false, marked: 0, planted: 0 })).toEqual(['ready']);
+  });
+});
+
+describe('compact garden shortcuts', () => {
+  it('shows at most two shortcuts, prioritizing the selected step tasks', () => {
+    expect(gardenShortcuts([{ label: 'Mark plant spots' }, { label: 'My garden layout' }, { label: 'Planted plants' }], [{ label: 'Tree help' }])).toEqual([{ label: 'Mark plant spots' }, { label: 'My garden layout' }]);
+  });
+  it('never repeats a destination and fills spare room with relevant help', () => {
+    expect(gardenShortcuts([{ label: 'Before I plant' }], [{ label: 'Before I plant' }, { label: 'Get the soil ready' }, { label: 'When to plant' }])).toEqual([{ label: 'Before I plant' }, { label: 'Get the soil ready' }]);
   });
 });

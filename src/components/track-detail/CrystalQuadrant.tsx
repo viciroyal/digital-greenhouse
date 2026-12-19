@@ -95,9 +95,9 @@ const CrystalQuadrant = ({ track }: CrystalQuadrantProps) => {
           <motion.div
             className="relative w-28 h-28 md:w-32 md:h-32 overflow-hidden rounded-2xl"
             style={{
-              boxShadow: isHovered 
+              boxShadow: isHovered
                 ? `0 0 25px hsl(${track.colorHsl} / 0.6), 0 8px 24px hsl(${track.colorHsl} / 0.3)`
-                : `0 6px 24px hsl(0 0% 0% / 0.4)`,
+                : `0 6px 24px hsl(var(--foreground) / 0.06)`,
               border: `1px solid hsl(${track.colorHsl} / 0.3)`,
             }}
             animate={{ scale: isHovered ? 1.05 : 1 }}
@@ -109,7 +109,7 @@ const CrystalQuadrant = ({ track }: CrystalQuadrantProps) => {
               className="w-full h-full object-cover transition-all duration-300"
               style={{ filter: isHovered ? 'brightness(1.2) saturate(1.1)' : 'brightness(1)' }}
             />
-            
+
             {/* Shimmer effect */}
             <motion.div
               className="absolute inset-0 pointer-events-none"
@@ -123,7 +123,7 @@ const CrystalQuadrant = ({ track }: CrystalQuadrantProps) => {
         </motion.div>
 
         {/* Crystal Name */}
-        <p 
+        <p
           className="font-display text-lg tracking-wide text-center"
           style={{ color: `hsl(${track.colorHsl})` }}
         >
@@ -131,7 +131,7 @@ const CrystalQuadrant = ({ track }: CrystalQuadrantProps) => {
         </p>
 
         {/* Crystal Properties */}
-        <p className="font-body text-xs text-center mt-2 leading-relaxed max-w-xs" style={{ color: 'hsl(40 30% 60%)' }}>
+        <p className="font-body text-xs text-center mt-2 leading-relaxed max-w-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
           {crystalProperty}
         </p>
       </div>

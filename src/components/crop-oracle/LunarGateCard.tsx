@@ -31,9 +31,9 @@ const LUNAR_PHASES: Record<PhaseKey, LunarPhase> = {
     phaseName: 'The Sprout',
     icon: '🌒',
     task: 'Sow during the New Moon → First Quarter. Rising sap favors above-ground leaf growth.',
-    glowColor: 'hsl(140 60% 45%)',
-    bgColor: 'hsl(140 30% 8%)',
-    borderColor: 'hsl(140 50% 25%)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    bgColor: 'hsl(var(--foreground) / 0.06)',
+    borderColor: 'hsl(var(--border))',
   },
   fruit: {
     key: 'fruit',
@@ -41,9 +41,9 @@ const LUNAR_PHASES: Record<PhaseKey, LunarPhase> = {
     phaseName: 'The Builder',
     icon: '🌓',
     task: 'Plant during First Quarter → Full Moon. Rising energy fuels fruiting and internal seed development.',
-    glowColor: 'hsl(210 70% 55%)',
-    bgColor: 'hsl(210 30% 8%)',
-    borderColor: 'hsl(210 50% 25%)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    bgColor: 'hsl(var(--foreground) / 0.06)',
+    borderColor: 'hsl(var(--border))',
   },
   harvest: {
     key: 'harvest',
@@ -51,9 +51,9 @@ const LUNAR_PHASES: Record<PhaseKey, LunarPhase> = {
     phaseName: 'The High Tide',
     icon: '🌕',
     task: 'Harvest at Full Moon for peak moisture and Brix. Ideal for grafting and water-heavy crops.',
-    glowColor: 'hsl(45 90% 65%)',
-    bgColor: 'hsl(45 25% 8%)',
-    borderColor: 'hsl(45 60% 25%)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    bgColor: 'hsl(var(--foreground) / 0.06)',
+    borderColor: 'hsl(var(--border))',
   },
   root: {
     key: 'root',
@@ -61,9 +61,9 @@ const LUNAR_PHASES: Record<PhaseKey, LunarPhase> = {
     phaseName: 'The Root',
     icon: '🌘',
     task: 'Plant during Last Quarter → New Moon. Descending sap drives root anchoring and soil biology.',
-    glowColor: 'hsl(15 60% 45%)',
-    bgColor: 'hsl(15 25% 8%)',
-    borderColor: 'hsl(15 45% 25%)',
+    glowColor: 'hsl(var(--foreground) / 0.06)',
+    bgColor: 'hsl(var(--foreground) / 0.06)',
+    borderColor: 'hsl(var(--border))',
   },
 };
 
@@ -155,7 +155,7 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
           <div className="flex items-center gap-2">
             <Moon className="w-4 h-4" style={{ color: lunar.glowColor }} />
             <span
-              className="text-[10px] font-mono font-bold tracking-wider"
+              className="text-sm font-body font-bold tracking-wider"
               style={{ color: lunar.glowColor }}
             >
               LUNAR GATE — WHEN TO STRUM
@@ -164,19 +164,19 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
           <motion.div
             className="flex items-center gap-1 px-1.5 py-0.5 rounded-full"
             style={{
-              background: isGateOpen ? 'hsl(140 50% 15%)' : 'hsl(0 30% 12%)',
-              border: `1px solid ${isGateOpen ? 'hsl(140 60% 40%)' : 'hsl(0 40% 30%)'}`,
+              background: isGateOpen ? 'hsl(var(--card))' : 'hsl(var(--card))',
+              border: `1px solid ${isGateOpen ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
             }}
             animate={isGateOpen ? { opacity: [0.8, 1, 0.8] } : {}}
             transition={{ duration: 2, repeat: Infinity }}
           >
             {isGateOpen
-              ? <Check className="w-2.5 h-2.5" style={{ color: 'hsl(140 70% 55%)' }} />
-              : <X className="w-2.5 h-2.5" style={{ color: 'hsl(0 50% 50%)' }} />
+              ? <Check className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+              : <X className="w-2.5 h-2.5" style={{ color: 'hsl(var(--destructive))' }} />
             }
             <span
-              className="text-[7px] font-mono font-bold tracking-wider"
-              style={{ color: isGateOpen ? 'hsl(140 70% 55%)' : 'hsl(0 50% 50%)' }}
+              className="text-sm font-body font-bold tracking-wider"
+              style={{ color: isGateOpen ? 'hsl(var(--muted-foreground))' : 'hsl(var(--destructive))' }}
             >
               {isGateOpen ? 'GATE OPEN' : 'GATE CLOSED'}
             </span>
@@ -187,24 +187,24 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
         <div
           className="flex items-center gap-2 px-2 py-1.5 rounded-lg mb-2.5"
           style={{
-            background: 'hsl(0 0% 5%)',
-            border: '1px solid hsl(0 0% 12%)',
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
           }}
         >
           <span className="text-lg">{currentMoon.icon}</span>
           <div className="flex-1 min-w-0">
-            <span className="text-[9px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>
+            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               CURRENT MOON
             </span>
-            <span className="text-[11px] font-mono font-bold" style={{ color: 'hsl(0 0% 75%)' }}>
+            <span className="text-sm font-body font-bold" style={{ color: 'hsl(var(--foreground))' }}>
               {currentMoon.phaseName}
             </span>
           </div>
           <div className="text-right">
-            <span className="text-[8px] font-mono block" style={{ color: 'hsl(0 0% 35%)' }}>
+            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {currentMoon.illumination}% lit
             </span>
-            <span className="text-[8px] font-mono block" style={{ color: 'hsl(0 0% 30%)' }}>
+            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Day {Math.floor(currentMoon.age)}/{Math.round(SYNODIC_MONTH)}
             </span>
           </div>
@@ -215,23 +215,23 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
           <span className="text-2xl">{lunar.icon}</span>
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2">
-              <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>IDEAL:</span>
+              <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>IDEAL:</span>
               <span
-                className="text-sm font-mono font-bold"
+                className="text-sm font-body font-bold"
                 style={{ color: lunar.glowColor }}
               >
                 {lunar.phase}
               </span>
               <span
-                className="text-[9px] font-mono italic"
-                style={{ color: 'hsl(0 0% 45%)' }}
+                className="text-sm font-body italic"
+                style={{ color: 'hsl(var(--muted-foreground))' }}
               >
                 "{lunar.phaseName}"
               </span>
             </div>
             <p
-              className="text-[10px] font-mono mt-1 leading-relaxed"
-              style={{ color: 'hsl(0 0% 55%)' }}
+              className="text-sm font-body mt-1 leading-relaxed"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
             >
               {lunar.task}
             </p>
@@ -251,7 +251,7 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
                   className="flex-1 rounded-full relative overflow-hidden"
                   style={{
                     height: 6,
-                    background: isIdeal ? p.glowColor : isNow ? 'hsl(0 0% 25%)' : 'hsl(0 0% 12%)',
+                    background: isIdeal ? p.glowColor : isNow ? 'hsl(var(--foreground) / 0.06)' : 'hsl(var(--foreground) / 0.06)',
                     opacity: isIdeal || isNow ? 1 : 0.4,
                     boxShadow: isIdeal ? `0 0 8px ${p.glowColor}60` : 'none',
                   }}
@@ -259,7 +259,7 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
                   {isNow && (
                     <motion.div
                       className="absolute inset-y-0 w-1.5 rounded-full"
-                      style={{ background: 'hsl(0 0% 90%)', left: '50%', marginLeft: -3 }}
+                      style={{ background: 'hsl(var(--card))', left: '50%', marginLeft: -3 }}
                       animate={{ opacity: [0.5, 1, 0.5] }}
                       transition={{ duration: 1.5, repeat: Infinity }}
                     />
@@ -274,10 +274,10 @@ const LunarGateCard = ({ crop, zoneColor }: LunarGateCardProps) => {
               return (
                 <span
                   key={key}
-                  className="text-[8px] flex-1 text-center font-mono"
+                  className="text-sm flex-1 text-center font-body"
                   style={{
                     opacity: isNow ? 1 : 0.4,
-                    color: isNow ? 'hsl(0 0% 70%)' : 'hsl(0 0% 35%)',
+                    color: isNow ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
                   }}
                 >
                   {LUNAR_PHASES[key].icon} {isNow ? '◄ NOW' : ''}

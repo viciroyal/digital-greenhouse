@@ -128,59 +128,59 @@ const MudClothPattern = ({ variant = 0 }: { variant?: number }) => {
 
 // Kanaga Symbol (Dogon sacred symbol)
 const KanagaSymbol = ({ color }: { color: string }) => (
-  <motion.svg 
-    viewBox="0 0 60 60" 
+  <motion.svg
+    viewBox="0 0 60 60"
     className="w-14 h-14"
     animate={{ rotate: [0, 2, -2, 0] }}
     transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
   >
     {/* Central vertical */}
-    <path 
-      d="M30 10 L30 50" 
-      stroke={DOGON_COLORS.paleStraw} 
-      strokeWidth="3" 
+    <path
+      d="M30 10 L30 50"
+      stroke={DOGON_COLORS.paleStraw}
+      strokeWidth="3"
       strokeLinecap="square"
     />
-    
+
     {/* Upper arms (Kanaga shape) */}
-    <path 
-      d="M30 18 L18 10 L12 16" 
-      stroke={DOGON_COLORS.paleStraw} 
-      strokeWidth="3" 
+    <path
+      d="M30 18 L18 10 L12 16"
+      stroke={DOGON_COLORS.paleStraw}
+      strokeWidth="3"
       strokeLinecap="square"
       fill="none"
     />
-    <path 
-      d="M30 18 L42 10 L48 16" 
-      stroke={DOGON_COLORS.paleStraw} 
-      strokeWidth="3" 
+    <path
+      d="M30 18 L42 10 L48 16"
+      stroke={DOGON_COLORS.paleStraw}
+      strokeWidth="3"
       strokeLinecap="square"
       fill="none"
     />
-    
+
     {/* Lower arms (inverted) */}
-    <path 
-      d="M30 42 L18 50 L12 44" 
-      stroke={DOGON_COLORS.paleStraw} 
-      strokeWidth="3" 
+    <path
+      d="M30 42 L18 50 L12 44"
+      stroke={DOGON_COLORS.paleStraw}
+      strokeWidth="3"
       strokeLinecap="square"
       fill="none"
     />
-    <path 
-      d="M30 42 L42 50 L48 44" 
-      stroke={DOGON_COLORS.paleStraw} 
-      strokeWidth="3" 
+    <path
+      d="M30 42 L42 50 L48 44"
+      stroke={DOGON_COLORS.paleStraw}
+      strokeWidth="3"
       strokeLinecap="square"
       fill="none"
     />
-    
+
     {/* Center accent */}
-    <rect 
-      x="26" 
-      y="26" 
-      width="8" 
-      height="8" 
-      fill={`hsl(${color})`} 
+    <rect
+      x="26"
+      y="26"
+      width="8"
+      height="8"
+      fill={`hsl(${color})`}
       opacity="0.8"
     />
   </motion.svg>
@@ -189,13 +189,13 @@ const KanagaSymbol = ({ color }: { color: string }) => (
 // Mud Cloth border pattern
 const MudClothBorder = ({ position }: { position: 'top' | 'bottom' }) => {
   return (
-    <div 
+    <div
       className={`absolute ${position === 'top' ? 'top-0' : 'bottom-0'} left-0 right-0 h-8 overflow-hidden`}
     >
       <svg viewBox="0 0 400 32" className="w-full h-full" preserveAspectRatio="none">
         {/* Zigzag pattern */}
-        <path 
-          d={position === 'top' 
+        <path
+          d={position === 'top'
             ? "M0 32 L20 8 L40 32 L60 8 L80 32 L100 8 L120 32 L140 8 L160 32 L180 8 L200 32 L220 8 L240 32 L260 8 L280 32 L300 8 L320 32 L340 8 L360 32 L380 8 L400 32"
             : "M0 0 L20 24 L40 0 L60 24 L80 0 L100 24 L120 0 L140 24 L160 0 L180 24 L200 0 L220 24 L240 0 L260 24 L280 0 L300 24 L320 0 L340 24 L360 0 L380 24 L400 0"
           }
@@ -205,13 +205,13 @@ const MudClothBorder = ({ position }: { position: 'top' | 'bottom' }) => {
           opacity="0.5"
         />
         {/* Horizontal lines */}
-        <line 
-          x1="0" 
-          y1={position === 'top' ? "4" : "28"} 
-          x2="400" 
-          y2={position === 'top' ? "4" : "28"} 
-          stroke={DOGON_COLORS.milletYellow} 
-          strokeWidth="1" 
+        <line
+          x1="0"
+          y1={position === 'top' ? "4" : "28"}
+          x2="400"
+          y2={position === 'top' ? "4" : "28"}
+          stroke={DOGON_COLORS.milletYellow}
+          strokeWidth="1"
           opacity="0.3"
         />
       </svg>
@@ -222,33 +222,33 @@ const MudClothBorder = ({ position }: { position: 'top' | 'bottom' }) => {
 // Ceremonial sound generator
 const playCeremonialSound = () => {
   const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-  
+
   // Deep resonant drone (Dogon drum-like)
   const oscillator1 = audioContext.createOscillator();
   const oscillator2 = audioContext.createOscillator();
   const gainNode = audioContext.createGain();
-  
+
   oscillator1.type = 'sine';
   oscillator1.frequency.setValueAtTime(55, audioContext.currentTime);
   oscillator1.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 1.5);
-  
+
   oscillator2.type = 'triangle';
   oscillator2.frequency.setValueAtTime(110, audioContext.currentTime);
   oscillator2.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 1.5);
-  
+
   gainNode.gain.setValueAtTime(0, audioContext.currentTime);
   gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.1);
   gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
-  
+
   oscillator1.connect(gainNode);
   oscillator2.connect(gainNode);
   gainNode.connect(audioContext.destination);
-  
+
   oscillator1.start(audioContext.currentTime);
   oscillator2.start(audioContext.currentTime);
   oscillator1.stop(audioContext.currentTime + 2);
   oscillator2.stop(audioContext.currentTime + 2);
-  
+
   // Kora-like tone
   const chime = audioContext.createOscillator();
   const chimeGain = audioContext.createGain();
@@ -278,14 +278,14 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
   const handleActivate = () => {
     setIsActivated(true);
-    
+
     try {
       playCeremonialSound();
     } catch (e) {
       console.log('Audio not available');
     }
     triggerHapticFeedback();
-    
+
     onActivate();
   };
 
@@ -296,12 +296,12 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.15 }}
       style={{
-        background: `linear-gradient(180deg, ${DOGON_COLORS.fermentedMud} 0%, ${DOGON_COLORS.ebonyBlack} 100%)`,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(232,220,200,0.05)',
+        background: 'hsl(var(--card))',
+        boxShadow: 'var(--shadow-soft)',
       }}
     >
       {/* Mud cloth texture overlay */}
-      <div 
+      <div
         className="absolute inset-0 opacity-10 pointer-events-none"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='mud'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.08' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23mud)'/%3E%3C/svg%3E")`,
@@ -309,7 +309,7 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
       />
 
       {/* Woven fabric texture */}
-      <div 
+      <div
         className="absolute inset-0 opacity-5 pointer-events-none"
         style={{
           backgroundImage: `
@@ -341,19 +341,19 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
           <div className="flex items-center gap-3">
             <KanagaSymbol color={track.colorHsl} />
             <div>
-              <p 
+              <p
                 className="text-sm tracking-[0.12em] uppercase font-bold font-staatliches"
-                style={{ 
-                  color: DOGON_COLORS.paleStraw,
-                  textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
+                style={{
+                  color: 'hsl(var(--foreground))',
+                  textShadow: 'none',
                   letterSpacing: '0.15em',
                 }}
               >
                 SPIRIT INSTRUCTION
               </p>
-              <p 
+              <p
                 className="text-xs tracking-wider uppercase mt-0.5 font-body"
-                style={{ 
+                style={{
                   color: DOGON_COLORS.rustClay,
                 }}
               >
@@ -362,15 +362,15 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
             </div>
           </div>
           <div className="text-right">
-            <p 
-              className="text-[10px] uppercase tracking-widest"
-              style={{ color: `${DOGON_COLORS.paleStraw}50` }}
+            <p
+              className="text-sm uppercase tracking-widest"
+              style={{ color: 'hsl(var(--foreground))' }}
             >
               TRACK {String(track.row).padStart(2, '0')}
             </p>
-              <p 
+              <p
                 className="text-xs mt-0.5 font-semibold font-body"
-                style={{ 
+                style={{
                   color: `hsl(${track.colorHsl})`,
                 }}
               >
@@ -381,11 +381,11 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
         {/* Track Name */}
         <div className="mb-4">
-          <p 
+          <p
             className="text-lg font-bold font-display"
-            style={{ 
-              color: DOGON_COLORS.paleStraw,
-              textShadow: '2px 2px 4px rgba(0,0,0,0.4)',
+            style={{
+              color: 'hsl(var(--foreground))',
+              textShadow: 'none',
             }}
           >
             {track.track}
@@ -393,10 +393,10 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
         </div>
 
         {/* Sacred Instruction Details - Mud Cloth Panel */}
-        <div 
+        <div
           className="rounded-lg p-4 mb-5 relative overflow-hidden"
-          style={{ 
-            background: `linear-gradient(135deg, ${DOGON_COLORS.mudBrown} 0%, ${DOGON_COLORS.fermentedMud} 100%)`,
+          style={{
+            background: 'hsl(var(--secondary))',
             border: `1px solid ${DOGON_COLORS.paleStraw}15`,
           }}
         >
@@ -410,17 +410,17 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
           {/* Spirit Action */}
           <div className="mb-4 relative z-10">
-            <p 
-              className="text-[10px] uppercase tracking-[0.2em] mb-1"
+            <p
+              className="text-sm uppercase tracking-[0.2em] mb-1"
               style={{ color: DOGON_COLORS.rustClay }}
             >
               ◆ SACRED ACTION
             </p>
-            <p 
+            <p
               className="text-base font-bold font-display"
-              style={{ 
-                color: DOGON_COLORS.paleStraw,
-                textShadow: '1px 1px 2px rgba(0,0,0,0.4)',
+              style={{
+                color: 'hsl(var(--foreground))',
+                textShadow: 'none',
               }}
             >
               {rx.action}
@@ -429,16 +429,16 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
           {/* Earth Medicine Dosage */}
           <div className="mb-4 relative z-10">
-            <p 
-              className="text-[10px] uppercase tracking-[0.2em] mb-1"
+            <p
+              className="text-sm uppercase tracking-[0.2em] mb-1"
               style={{ color: DOGON_COLORS.rustClay }}
             >
               ◆ EARTH MEDICINE
             </p>
-            <p 
+            <p
               className="text-sm sirius-text"
-              style={{ 
-                color: `${DOGON_COLORS.paleStraw}e6`,
+              style={{
+                color: 'hsl(var(--foreground))',
               }}
             >
               {rx.dosage}
@@ -447,16 +447,16 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
           {/* Spirit Journey Instructions */}
           <div className="relative z-10">
-            <p 
-              className="text-[10px] uppercase tracking-[0.2em] mb-1"
+            <p
+              className="text-sm uppercase tracking-[0.2em] mb-1"
               style={{ color: DOGON_COLORS.rustClay }}
             >
               ◆ THE RITUAL
             </p>
-            <p 
+            <p
               className="text-sm leading-relaxed italic sirius-text"
-              style={{ 
-                color: `${DOGON_COLORS.paleStraw}cc`,
+              style={{
+                color: 'hsl(var(--foreground))',
               }}
             >
               "{rx.instruction}"
@@ -466,28 +466,28 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
         {/* Decorative geometric divider */}
         <div className="flex justify-center items-center gap-3 mb-5">
-          <div 
+          <div
             className="h-px flex-1"
             style={{ background: `linear-gradient(to right, transparent, ${DOGON_COLORS.rustClay}40, transparent)` }}
           />
           <svg viewBox="0 0 24 24" className="w-6 h-6">
-            <path 
-              d="M12 2 L22 12 L12 22 L2 12 Z" 
-              fill="none" 
-              stroke={DOGON_COLORS.rustClay} 
+            <path
+              d="M12 2 L22 12 L12 22 L2 12 Z"
+              fill="none"
+              stroke={DOGON_COLORS.rustClay}
               strokeWidth="1.5"
               opacity="0.6"
             />
-            <rect 
-              x="9" 
-              y="9" 
-              width="6" 
-              height="6" 
+            <rect
+              x="9"
+              y="9"
+              width="6"
+              height="6"
               fill={`hsl(${track.colorHsl})`}
               opacity="0.8"
             />
           </svg>
-          <div 
+          <div
             className="h-px flex-1"
             style={{ background: `linear-gradient(to left, transparent, ${DOGON_COLORS.rustClay}40, transparent)` }}
           />
@@ -498,15 +498,15 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
           className="w-full py-3.5 rounded-lg font-bold text-sm tracking-wider uppercase transition-all duration-300 relative overflow-hidden"
           style={{
             fontFamily: "'Staatliches', sans-serif",
-            background: isActivated 
+            background: isActivated
               ? `linear-gradient(135deg, hsl(${track.colorHsl}), hsl(${track.colorHsl} / 0.7))`
-              : `linear-gradient(180deg, ${DOGON_COLORS.mudBrown} 0%, ${DOGON_COLORS.ebonyBlack} 100%)`,
-            color: DOGON_COLORS.paleStraw,
+              : 'hsl(var(--secondary))',
+            color: 'hsl(var(--foreground))',
             border: `2px solid ${isActivated ? `hsl(${track.colorHsl} / 0.5)` : DOGON_COLORS.rustClay}40`,
-            boxShadow: isActivated 
+            boxShadow: isActivated
               ? `0 4px 20px hsl(${track.colorHsl} / 0.4), inset 0 1px 0 rgba(255,255,255,0.1)`
               : '0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03)',
-            textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
+            textShadow: 'none',
           }}
           whileHover={{ scale: 1.02, y: -1 }}
           whileTap={{ scale: 0.98 }}
@@ -514,7 +514,7 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
           disabled={isActivated}
         >
           {/* Wood grain texture */}
-          <div 
+          <div
             className="absolute inset-0 opacity-10 pointer-events-none"
             style={{
               backgroundImage: `
@@ -528,7 +528,7 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
               `,
             }}
           />
-          
+
           <span className="relative z-10 flex items-center justify-center gap-2">
             {isActivated ? (
               <>
@@ -543,9 +543,9 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
         </motion.button>
 
         {/* Sacred footer text */}
-        <p 
-          className="text-center text-[9px] mt-3 uppercase tracking-widest"
-          style={{ color: `${DOGON_COLORS.paleStraw}40` }}
+        <p
+          className="text-center text-sm mt-3 uppercase tracking-widest"
+          style={{ color: 'hsl(var(--foreground))' }}
         >
           ◆ Earth Medicine from the Granary ◆
         </p>
@@ -553,7 +553,7 @@ const RxPrescription = ({ track, onActivate }: RxPrescriptionProps) => {
 
       {/* Corner geometric carvings */}
       {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((corner) => (
-        <div 
+        <div
           key={corner}
           className={`absolute w-6 h-6 ${
             corner === 'top-left' ? 'top-9 left-3' :

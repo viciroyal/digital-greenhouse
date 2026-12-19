@@ -30,14 +30,14 @@ const PLACEMENT_LAYERS: PlacementLayer[] = [
 
 const getIntervalStyle = (interval: string) => {
   switch (interval) {
-    case '1st':  return { color: 'hsl(120 50% 50%)' };
-    case '3rd':  return { color: 'hsl(45 80% 55%)' };
-    case '5th':  return { color: 'hsl(35 70% 55%)' };
-    case '7th':  return { color: 'hsl(270 50% 60%)' };
-    case '9th':  return { color: 'hsl(15 60% 50%)' };
-    case '11th': return { color: 'hsl(180 60% 55%)' };
-    case '13th': return { color: 'hsl(90 60% 55%)' };
-    default:     return { color: 'hsl(0 0% 50%)' };
+    case '1st':  return { color: 'hsl(var(--muted-foreground))' };
+    case '3rd':  return { color: 'hsl(var(--muted-foreground))' };
+    case '5th':  return { color: 'hsl(var(--muted-foreground))' };
+    case '7th':  return { color: 'hsl(var(--muted-foreground))' };
+    case '9th':  return { color: 'hsl(var(--muted-foreground))' };
+    case '11th': return { color: 'hsl(var(--muted-foreground))' };
+    case '13th': return { color: 'hsl(var(--muted-foreground))' };
+    default:     return { color: 'hsl(var(--muted-foreground))' };
   }
 };
 
@@ -74,7 +74,7 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
       animate={{ opacity: 1, y: 0 }}
       className="rounded-xl overflow-hidden"
       style={{
-        background: `linear-gradient(135deg, ${zoneColor}08, hsl(0 0% 4%))`,
+        background: `linear-gradient(135deg, ${zoneColor}08, hsl(var(--card)))`,
         border: `1px solid ${zoneColor}30`,
       }}
     >
@@ -83,7 +83,7 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4" style={{ color: zoneColor }} />
-            <span className="text-[10px] font-mono font-bold tracking-wider" style={{ color: zoneColor }}>
+            <span className="text-sm font-body font-bold tracking-wider" style={{ color: zoneColor }}>
               BED STRUM — PLACEMENT GUIDE
             </span>
           </div>
@@ -99,7 +99,7 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
             }}
           >
             {strumming ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-            <span className="text-[9px] font-mono font-bold">
+            <span className="text-sm font-body font-bold">
               {strumming ? 'STRUMMING...' : 'STRUM'}
             </span>
           </button>
@@ -110,7 +110,7 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
           <span className="text-xs font-bold" style={{ color: zoneColor }}>
             {recipe.chordName}
           </span>
-          <span className="text-[9px] font-mono ml-2" style={{ color: 'hsl(0 0% 40%)' }}>
+          <span className="text-sm font-body ml-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {recipe.zoneName} • 60ft bed cross-section
           </span>
         </div>
@@ -119,15 +119,15 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
         <div
           className="relative rounded-xl overflow-hidden mb-3"
           style={{
-            background: 'linear-gradient(180deg, hsl(210 40% 12%) 0%, hsl(30 30% 8%) 40%, hsl(25 40% 6%) 100%)',
-            border: '1px solid hsl(0 0% 12%)',
+            background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 40%, hsl(var(--card)) 100%)',
+            border: '1px solid hsl(var(--border))',
             height: '340px',
           }}
         >
           {/* Sky */}
           <div
             className="absolute top-0 left-0 right-0 h-12"
-            style={{ background: 'linear-gradient(180deg, hsl(210 30% 15%) 0%, transparent 100%)' }}
+            style={{ background: 'linear-gradient(180deg, hsl(var(--card)) 0%, transparent 100%)' }}
           />
 
           {/* Soil line */}
@@ -136,12 +136,12 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
             style={{
               top: '72%',
               height: '2px',
-              background: 'linear-gradient(90deg, transparent, hsl(30 50% 30%), hsl(30 50% 30%), transparent)',
+              background: 'linear-gradient(90deg, transparent, hsl(var(--secondary)), hsl(var(--secondary)), transparent)',
             }}
           />
           <span
-            className="absolute text-[7px] font-mono"
-            style={{ top: '73%', right: '6px', color: 'hsl(30 40% 40%)' }}
+            className="absolute text-sm font-body"
+            style={{ top: '73%', right: '6px', color: 'hsl(var(--muted-foreground))' }}
           >
             ── SOIL LINE ──
           </span>
@@ -177,25 +177,25 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
                     <div className="min-w-0">
                       <div className="flex items-center gap-1">
                         <span
-                          className="text-[8px] font-mono font-bold px-1 py-0.5 rounded"
+                          className="text-sm font-body font-bold px-1 py-0.5 rounded"
                           style={{ background: `${style.color}25`, color: style.color }}
                         >
                           {layer.interval}
                         </span>
-                        <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+                        <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           {layer.spatialZone}
                         </span>
                       </div>
-                      <span className="text-[10px] font-bold block truncate" style={{ color: 'hsl(0 0% 80%)' }}>
+                      <span className="text-sm font-bold block truncate" style={{ color: 'hsl(var(--foreground))' }}>
                         {crop?.cropName || '—'}
                       </span>
                     </div>
                   </div>
                   <div className="text-right shrink-0 hidden sm:block">
-                    <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 35%)' }}>
+                    <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       {layer.depth}
                     </span>
-                    <span className="text-[7px] font-mono block" style={{ color: `${style.color}80` }}>
+                    <span className="text-sm font-body block" style={{ color: `${style.color}80` }}>
                       {layer.placement}
                     </span>
                   </div>
@@ -226,7 +226,7 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
 
         {/* Placement detail cards */}
         <div className="space-y-1.5">
-          <span className="text-[8px] font-mono tracking-wider" style={{ color: 'hsl(0 0% 35%)' }}>
+          <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>
             PLACEMENT DETAILS
           </span>
           {PLACEMENT_LAYERS.map((layer) => {
@@ -237,24 +237,24 @@ const BedStrumEmbed = ({ frequencyHz, zoneColor }: BedStrumEmbedProps) => {
                 key={layer.interval}
                 className="flex items-start gap-2 p-2 rounded-lg"
                 style={{
-                  background: 'hsl(0 0% 5%)',
+                  background: 'hsl(var(--card))',
                   border: `1px solid ${style.color}15`,
                 }}
               >
                 <span className="text-sm shrink-0">{crop?.emoji || '🌱'}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
-                    <span className="text-[8px] font-mono font-bold" style={{ color: style.color }}>
+                    <span className="text-sm font-body font-bold" style={{ color: style.color }}>
                       {layer.interval} — {layer.spatialZone}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold block" style={{ color: 'hsl(0 0% 75%)' }}>
+                  <span className="text-sm font-bold block" style={{ color: 'hsl(var(--foreground))' }}>
                     {crop?.cropName || '—'}
                   </span>
-                  <span className="text-[8px] font-mono block" style={{ color: 'hsl(0 0% 45%)' }}>
+                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {layer.placement}
                   </span>
-                  <span className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
+                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     Spacing: {layer.spacing} • {layer.depth}
                   </span>
                 </div>

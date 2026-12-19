@@ -10,13 +10,13 @@ interface ProSuppliersPanelProps {
 type Category = 'gaLocal' | 'seeds' | 'coverCrops' | 'irrigation' | 'soilLabs' | 'inputs' | 'biocontrol';
 
 const CATEGORIES: { id: Category; label: string; icon: React.ReactNode; color: string }[] = [
-  { id: 'gaLocal', label: 'GA LOCAL', icon: <Globe className="w-3.5 h-3.5" />, color: 'hsl(340 55% 55%)' },
-  { id: 'seeds', label: 'SEEDS & STARTS', icon: <Shovel className="w-3.5 h-3.5" />, color: 'hsl(80 50% 50%)' },
-  { id: 'coverCrops', label: 'COVER CROPS', icon: <Leaf className="w-3.5 h-3.5" />, color: 'hsl(100 45% 45%)' },
-  { id: 'irrigation', label: 'IRRIGATION & DRIP', icon: <Droplets className="w-3.5 h-3.5" />, color: 'hsl(200 55% 50%)' },
-  { id: 'soilLabs', label: 'SOIL TESTING LABS', icon: <FlaskConical className="w-3.5 h-3.5" />, color: 'hsl(45 60% 55%)' },
-  { id: 'inputs', label: 'ORGANIC INPUTS', icon: <Shovel className="w-3.5 h-3.5" />, color: 'hsl(120 40% 50%)' },
-  { id: 'biocontrol', label: 'BIOCONTROL & IPM', icon: <Bug className="w-3.5 h-3.5" />, color: 'hsl(160 50% 50%)' },
+  { id: 'gaLocal', label: 'GA LOCAL', icon: <Globe className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+  { id: 'seeds', label: 'SEEDS & STARTS', icon: <Shovel className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+  { id: 'coverCrops', label: 'COVER CROPS', icon: <Leaf className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+  { id: 'irrigation', label: 'IRRIGATION & DRIP', icon: <Droplets className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+  { id: 'soilLabs', label: 'SOIL TESTING LABS', icon: <FlaskConical className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+  { id: 'inputs', label: 'ORGANIC INPUTS', icon: <Shovel className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+  { id: 'biocontrol', label: 'BIOCONTROL & IPM', icon: <Bug className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
 ];
 
 const SUPPLIERS: Record<Category, { name: string; url?: string; note: string; specialty: string }[]> = {
@@ -85,8 +85,8 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
     <div
       className="rounded-xl overflow-hidden"
       style={{
-        background: 'hsl(0 0% 5%)',
-        border: '1px solid hsl(0 0% 12%)',
+        background: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--border))',
       }}
     >
       {/* Header */}
@@ -94,14 +94,14 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
         onClick={() => setOpen(!open)}
         className="w-full px-4 py-3 flex items-center gap-2 text-left"
       >
-        <Shovel className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
-        <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
+        <Shovel className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
+        <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
           Get supplies with a grown-up
         </span>
         <ChevronDown
           className="w-3 h-3 ml-auto transition-transform"
           style={{
-            color: 'hsl(0 0% 35%)',
+            color: 'hsl(var(--muted-foreground))',
             transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
           }}
         />
@@ -116,7 +116,7 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 space-y-3" style={{ borderTop: '1px solid hsl(0 0% 10%)' }}>
+            <div className="px-4 pb-4 space-y-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
 
               {/* Category tabs */}
               <div className="flex flex-wrap gap-1.5 pt-3">
@@ -126,11 +126,11 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
                     <button
                       key={cat.id}
                       onClick={() => setActiveCategory(cat.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-mono tracking-wide transition-all"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-body tracking-wide transition-all"
                       style={{
-                        background: isActive ? `${cat.color}15` : 'hsl(0 0% 7%)',
-                        border: `1.5px solid ${isActive ? cat.color : 'hsl(0 0% 15%)'}`,
-                        color: isActive ? cat.color : 'hsl(0 0% 45%)',
+                        background: isActive ? `${cat.color}15` : 'hsl(var(--card))',
+                        border: `1.5px solid ${isActive ? cat.color : 'hsl(var(--foreground))'}`,
+                        color: isActive ? cat.color : 'hsl(var(--muted-foreground))',
                         boxShadow: isActive ? `0 0 10px ${cat.color}15` : 'none',
                       }}
                     >
@@ -152,7 +152,7 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
                   className="grid grid-cols-1 sm:grid-cols-2 gap-2"
                 >
                   {SUPPLIERS[activeCategory].map(supplier => {
-                    const catColor = CATEGORIES.find(c => c.id === activeCategory)?.color || 'hsl(0 0% 60%)';
+                    const catColor = CATEGORIES.find(c => c.id === activeCategory)?.color || 'hsl(var(--foreground))';
                     const Wrapper = supplier.url ? 'a' : 'div';
                     const linkProps = supplier.url ? { href: supplier.url, target: '_blank' as const, rel: 'noopener noreferrer' } : {};
                     return (
@@ -161,26 +161,26 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
                         {...linkProps}
                         className="group px-3 py-2.5 rounded-lg transition-all hover:scale-[1.01]"
                         style={{
-                          background: 'hsl(0 0% 7%)',
-                          border: '1px solid hsl(0 0% 14%)',
+                          background: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
                         }}
                       >
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-mono font-bold" style={{ color: catColor }}>
+                          <span className="text-sm font-body font-bold" style={{ color: catColor }}>
                             {supplier.name}
                           </span>
                           {supplier.url && (
                             <ExternalLink
                               className="w-2.5 h-2.5 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
-                              style={{ color: 'hsl(0 0% 40%)' }}
+                              style={{ color: 'hsl(var(--muted-foreground))' }}
                             />
                           )}
                         </div>
-                        <p className="text-[8px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 50%)' }}>
+                        <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           {supplier.note}
                         </p>
                         <span
-                          className="inline-block mt-1 px-1.5 py-0.5 rounded text-[7px] font-mono"
+                          className="inline-block mt-1 px-1.5 py-0.5 rounded text-sm font-body"
                           style={{
                             background: `${catColor}10`,
                             color: `${catColor}`,
@@ -196,11 +196,11 @@ const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
               </AnimatePresence>
 
               {/* Pro tip */}
-              <div className="p-2.5 rounded-lg" style={{ background: 'hsl(45 20% 8%)', border: '1px solid hsl(45 30% 18%)' }}>
-                <span className="text-[9px] font-mono tracking-widest block mb-1" style={{ color: 'hsl(45 60% 55%)' }}>
+              <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                <span className="text-sm font-body tracking-widest block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   💡 PRO TIP
                 </span>
-                <p className="text-[8px] font-mono leading-relaxed" style={{ color: 'hsl(0 0% 50%)' }}>
+                <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Get a soil test from Logan Labs or Earthfort <span className="font-bold">before</span> ordering amendments.
                   Match your inputs to actual deficiencies — not guesswork. A $30 test can save $300 in wrong amendments.
                 </p>

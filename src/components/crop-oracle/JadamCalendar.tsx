@@ -57,17 +57,17 @@ const CSA_JADAM_FOCUS: Record<number, { protocols: JadamProtocolId[]; note: stri
 };
 
 const PRIORITY_META = {
-  optimal: { emoji: '🟢', label: 'OPTIMAL', color: 'hsl(120 50% 45%)' },
-  good:    { emoji: '🟡', label: 'GOOD',    color: 'hsl(45 80% 50%)'  },
-  avoid:   { emoji: '🔴', label: 'AVOID',   color: 'hsl(0 55% 50%)'   },
+  optimal: { emoji: '🟢', label: 'OPTIMAL', color: 'hsl(var(--muted-foreground))' },
+  good:    { emoji: '🟡', label: 'GOOD',    color: 'hsl(var(--muted-foreground))'  },
+  avoid:   { emoji: '🔴', label: 'AVOID',   color: 'hsl(var(--destructive))'   },
 };
 
 const BREW_BUTTONS: { id: JadamProtocolId; gradient: [string, string]; borderColor: string; textColor: string }[] = [
-  { id: 'JMS', gradient: ['hsl(120 45% 20%)', 'hsl(120 45% 30%)'], borderColor: 'hsl(120 45% 35%)', textColor: 'hsl(120 45% 70%)' },
-  { id: 'JLF', gradient: ['hsl(35 50% 20%)', 'hsl(35 50% 30%)'], borderColor: 'hsl(35 50% 40%)', textColor: 'hsl(35 70% 65%)' },
-  { id: 'JNP', gradient: ['hsl(0 40% 20%)', 'hsl(0 40% 28%)'], borderColor: 'hsl(0 40% 35%)', textColor: 'hsl(0 55% 65%)' },
-  { id: 'JS', gradient: ['hsl(50 50% 18%)', 'hsl(50 50% 26%)'], borderColor: 'hsl(50 50% 35%)', textColor: 'hsl(50 80% 60%)' },
-  { id: 'JWA', gradient: ['hsl(200 35% 18%)', 'hsl(200 35% 26%)'], borderColor: 'hsl(200 35% 35%)', textColor: 'hsl(200 50% 60%)' },
+  { id: 'JMS', gradient: ['hsl(var(--border))', 'hsl(var(--border))'], borderColor: 'hsl(var(--border))', textColor: 'hsl(var(--primary) / 0.45)' },
+  { id: 'JLF', gradient: ['hsl(var(--border))', 'hsl(var(--border))'], borderColor: 'hsl(var(--primary) / 0.45)', textColor: 'hsl(var(--primary) / 0.45)' },
+  { id: 'JNP', gradient: ['hsl(var(--border))', 'hsl(var(--border))'], borderColor: 'hsl(var(--border))', textColor: 'hsl(var(--primary) / 0.45)' },
+  { id: 'JS', gradient: ['hsl(var(--border))', 'hsl(var(--border))'], borderColor: 'hsl(var(--border))', textColor: 'hsl(var(--primary) / 0.45)' },
+  { id: 'JWA', gradient: ['hsl(var(--border))', 'hsl(var(--border))'], borderColor: 'hsl(var(--border))', textColor: 'hsl(var(--primary) / 0.45)' },
 ];
 
 const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamCalendarProps) => {
@@ -104,18 +104,18 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
         <div className="flex items-center gap-2 mb-2">
           <span className="text-lg">{lunar.phaseEmoji}</span>
           <div className="flex-1">
-            <span className="text-[10px] font-mono font-bold block" style={{ color: zoneColor }}>
+            <span className="text-sm font-body font-bold block" style={{ color: zoneColor }}>
               {lunar.phaseLabel.toUpperCase()} · {lunar.zodiacSymbol} {lunar.zodiacSign}
             </span>
-            <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 50%)' }}>
+            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {lunar.plantingLabel}
             </span>
           </div>
           <div className="text-right">
-            <span className="text-[8px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>
+            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               CSA PHASE {lunar.seasonalMovement.phase || '—'}
             </span>
-            <span className="text-[9px] font-mono font-bold" style={{ color: zoneColor }}>
+            <span className="text-sm font-body font-bold" style={{ color: zoneColor }}>
               {lunar.seasonalMovement.name}
             </span>
           </div>
@@ -124,12 +124,12 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
         {/* CSA Focus */}
         <div
           className="rounded px-2 py-1.5"
-          style={{ background: 'hsl(0 0% 3%)', border: '1px solid hsl(0 0% 10%)' }}
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
         >
-          <span className="text-[7px] font-mono tracking-wider block mb-0.5" style={{ color: zoneColor }}>
+          <span className="text-sm font-body tracking-wider block mb-0.5" style={{ color: zoneColor }}>
             SEASONAL FOCUS
           </span>
-          <p className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 55%)' }}>
+          <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {csaFocus.note}
           </p>
         </div>
@@ -139,7 +139,7 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
           <Calendar className="w-3 h-3" style={{ color: zoneColor }} />
-          <span className="text-[8px] font-mono tracking-wider" style={{ color: zoneColor }}>
+          <span className="text-sm font-body tracking-wider" style={{ color: zoneColor }}>
             TODAY'S JADAM PRIORITIES
           </span>
         </div>
@@ -157,32 +157,32 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
                 transition={{ delay: timings.indexOf(timing) * 0.05 }}
                 className="rounded-lg px-2.5 py-2 flex items-center gap-2"
                 style={{
-                  background: timing.priority === 'optimal' ? `${meta.color}08` : 'hsl(0 0% 4%)',
-                  border: `1px solid ${timing.priority === 'optimal' ? `${meta.color}25` : 'hsl(0 0% 10%)'}`,
+                  background: timing.priority === 'optimal' ? `${meta.color}08` : 'hsl(var(--card))',
+                  border: `1px solid ${timing.priority === 'optimal' ? `${meta.color}25` : 'hsl(var(--border))'}`,
                 }}
               >
                 <span className="text-sm">{protocol.emoji}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-mono font-bold" style={{ color: protocol.color }}>
+                    <span className="text-sm font-body font-bold" style={{ color: protocol.color }}>
                       {protocol.id}
                     </span>
                     <span
-                      className="text-[7px] font-mono px-1 py-0.5 rounded"
+                      className="text-sm font-body px-1 py-0.5 rounded"
                       style={{ background: `${meta.color}18`, color: meta.color }}
                     >
                       {meta.emoji} {meta.label}
                     </span>
                     {isCsaPriority && (
                       <span
-                        className="text-[7px] font-mono px-1 py-0.5 rounded"
+                        className="text-sm font-body px-1 py-0.5 rounded"
                         style={{ background: `${zoneColor}15`, color: zoneColor }}
                       >
                         ★ CSA
                       </span>
                     )}
                   </div>
-                  <p className="text-[8px] font-mono mt-0.5" style={{ color: 'hsl(0 0% 45%)' }}>
+                  <p className="text-sm font-body mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {timing.reason}
                   </p>
                 </div>
@@ -196,7 +196,7 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
           <Moon className="w-3 h-3" style={{ color: zoneColor }} />
-          <span className="text-[8px] font-mono tracking-wider" style={{ color: zoneColor }}>
+          <span className="text-sm font-body tracking-wider" style={{ color: zoneColor }}>
             7-DAY APPLICATION WINDOW
           </span>
         </div>
@@ -212,20 +212,20 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
                 key={i}
                 className="rounded-lg p-1.5 text-center"
                 style={{
-                  background: i === 0 ? `${zoneColor}10` : 'hsl(0 0% 4%)',
-                  border: `1px solid ${i === 0 ? `${zoneColor}30` : 'hsl(0 0% 10%)'}`,
+                  background: i === 0 ? `${zoneColor}10` : 'hsl(var(--card))',
+                  border: `1px solid ${i === 0 ? `${zoneColor}30` : 'hsl(var(--border))'}`,
                 }}
               >
-                <span className="text-[7px] font-mono block" style={{ color: i === 0 ? zoneColor : 'hsl(0 0% 35%)' }}>
+                <span className="text-sm font-body block" style={{ color: i === 0 ? zoneColor : 'hsl(var(--muted-foreground))' }}>
                   {day.label}
                 </span>
                 <span className="text-sm block my-0.5">{day.lunar.phaseEmoji}</span>
-                <span className="text-[7px] font-mono block" style={{ color: 'hsl(0 0% 40%)' }}>
+                <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   {day.lunar.plantingType.toUpperCase()}
                 </span>
                 {prot && (
                   <span
-                    className="text-[7px] font-mono font-bold block mt-0.5"
+                    className="text-sm font-body font-bold block mt-0.5"
                     style={{ color: prot.color }}
                   >
                     {prot.id}
@@ -240,9 +240,9 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
       {/* Lunar-JADAM Legend */}
       <div
         className="rounded-lg p-2.5"
-        style={{ background: 'hsl(0 0% 3%)', border: '1px solid hsl(0 0% 10%)' }}
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
       >
-        <span className="text-[7px] font-mono tracking-wider block mb-1.5" style={{ color: 'hsl(0 0% 35%)' }}>
+        <span className="text-sm font-body tracking-wider block mb-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
           LUNAR PROTOCOL GUIDE
         </span>
         <div className="grid grid-cols-2 gap-1.5">
@@ -255,12 +255,12 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
             <div
               key={item.key}
               className="rounded px-2 py-1.5"
-              style={{ background: 'hsl(0 0% 5%)', border: '1px solid hsl(0 0% 8%)' }}
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
             >
-              <span className="text-[8px] font-mono font-bold block" style={{ color: 'hsl(0 0% 55%)' }}>
+              <span className="text-sm font-body font-bold block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {item.phase}
               </span>
-              <p className="text-[7px] font-mono" style={{ color: 'hsl(0 0% 40%)' }}>
+              <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {item.text}
               </p>
             </div>
@@ -276,7 +276,7 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
             <button
               key={btn.id}
               onClick={() => setActiveBrewId(btn.id)}
-              className="w-full py-2.5 rounded-lg flex items-center justify-center gap-2 text-[10px] font-mono font-bold tracking-wider transition-all hover:brightness-110"
+              className="w-full py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm font-body font-bold tracking-wider transition-all hover:brightness-110"
               style={{
                 background: `linear-gradient(135deg, ${btn.gradient[0]}, ${btn.gradient[1]})`,
                 border: `1px solid ${btn.borderColor}`,
@@ -285,7 +285,7 @@ const JadamCalendar = ({ frequencyHz, zoneColor, zoneName, environment }: JadamC
             >
               {protocol.emoji} BREW {btn.id} NOW
               {protocol.variants.length > 1 && (
-                <span className="text-[7px] font-normal opacity-70">
+                <span className="text-sm font-normal opacity-70">
                   ({protocol.variants.length} variants)
                 </span>
               )}

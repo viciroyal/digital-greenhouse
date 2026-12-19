@@ -28,24 +28,24 @@ const HarmonicCarousel = () => {
     <div
       className="mx-4 mb-4 rounded-xl overflow-hidden"
       style={{
-        background: 'linear-gradient(180deg, hsl(0 0% 6%), hsl(0 0% 4%))',
-        border: '1px solid hsl(0 0% 12%)',
-        boxShadow: 'inset 0 1px 0 hsl(0 0% 10%), 0 4px 12px rgba(0,0,0,0.4)',
+        background: 'linear-gradient(180deg, hsl(var(--card)), hsl(var(--card)))',
+        border: '1px solid hsl(var(--border))',
+        boxShadow: 'inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 4px 12px rgba(0,0,0,0.4)',
       }}
     >
       {/* Header */}
-      <div className="px-3 py-2 flex items-center gap-2" style={{ borderBottom: '1px solid hsl(0 0% 10%)' }}>
-        <Music className="w-3.5 h-3.5" style={{ color: 'hsl(45 80% 55%)' }} />
-        <span className="text-[9px] font-mono font-bold tracking-[0.2em]" style={{ color: 'hsl(45 80% 55%)' }}>
+      <div className="px-3 py-2 flex items-center gap-2" style={{ borderBottom: '1px solid hsl(var(--border))' }}>
+        <Music className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
+        <span className="text-sm font-body font-bold tracking-[0.2em]" style={{ color: 'hsl(var(--muted-foreground))' }}>
           HARMONIC MATRIX
         </span>
-        <span className="text-[8px] font-mono" style={{ color: 'hsl(0 0% 30%)' }}>
+        <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
           7 ZONES • {CHORD_RECIPES.length} CHORDS
         </span>
       </div>
 
       {/* 7 Zone Key Blocks */}
-      <div className="grid grid-cols-7 gap-px p-1.5" style={{ background: 'hsl(0 0% 4%)' }}>
+      <div className="grid grid-cols-7 gap-px p-1.5" style={{ background: 'hsl(var(--card))' }}>
         {ZONE_FREQUENCIES.map((freq) => {
           const meta = ZONE_META[freq];
           const recipes = recipesByZone[freq];
@@ -66,17 +66,17 @@ const HarmonicCarousel = () => {
             >
               {/* Note */}
               <span
-                className="text-sm font-mono font-bold leading-none"
+                className="text-sm font-body font-bold leading-none"
                 style={{ color: meta.color, textShadow: isExpanded ? `0 0 8px ${meta.color}60` : 'none' }}
               >
                 {meta.note}
               </span>
               {/* Hz */}
-              <span className="text-[7px] font-mono mt-0.5" style={{ color: `${meta.color}90` }}>
+              <span className="text-sm font-body mt-0.5" style={{ color: `${meta.color}90` }}>
                 {freq}
               </span>
               {/* Zone name */}
-              <span className="text-[6px] font-mono mt-0.5 truncate w-full text-center" style={{ color: 'hsl(0 0% 40%)' }}>
+              <span className="text-[6px] font-body mt-0.5 truncate w-full text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {meta.name}
               </span>
               {/* Recipe count dots */}
@@ -135,7 +135,7 @@ const ZoneRecipeCard = ({ recipe, color }: { recipe: typeof CHORD_RECIPES[0]; co
     }}
   >
     <div className="flex items-center gap-1.5 mb-1">
-      <span className="text-[8px] font-mono font-bold tracking-wider" style={{ color }}>
+      <span className="text-sm font-body font-bold tracking-wider" style={{ color }}>
         {recipe.chordName}
       </span>
     </div>
@@ -146,11 +146,11 @@ const ZoneRecipeCard = ({ recipe, color }: { recipe: typeof CHORD_RECIPES[0]; co
           className="flex flex-col items-center py-0.5 rounded"
           style={{ background: `${color}08` }}
         >
-          <span className="text-[10px] leading-none">{iv.emoji}</span>
-          <span className="text-[5px] font-mono mt-0.5 truncate w-full text-center" style={{ color: 'hsl(0 0% 55%)' }}>
+          <span className="text-sm leading-none">{iv.emoji}</span>
+          <span className="text-[5px] font-body mt-0.5 truncate w-full text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {iv.cropName.split(' ')[0]}
           </span>
-          <span className="text-[5px] font-mono" style={{ color: `${color}80` }}>
+          <span className="text-[5px] font-body" style={{ color: `${color}80` }}>
             {iv.interval}
           </span>
         </div>

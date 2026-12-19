@@ -55,22 +55,22 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
     <div
       className="rounded-xl overflow-hidden"
       style={{
-        background: 'hsl(0 0% 5%)',
-        border: '1px solid hsl(0 0% 12%)',
+        background: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--border))',
       }}
     >
       <button
         onClick={() => setOpen(!open)}
         className="w-full px-4 py-3 flex items-center gap-2 text-left"
       >
-        <Beaker className="w-4 h-4" style={{ color: `${zoneColor}90` }} />
-        <span className="text-[10px] font-mono tracking-wider" style={{ color: `${zoneColor}bb` }}>
+        <Beaker className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
+        <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
           Get the soil ready
         </span>
         <ChevronDown
           className="w-3 h-3 ml-auto transition-transform"
           style={{
-            color: 'hsl(0 0% 35%)',
+            color: 'hsl(var(--muted-foreground))',
             transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
           }}
         />
@@ -85,7 +85,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-3" style={{ borderTop: '1px solid hsl(0 0% 10%)' }}>
+            <div className="px-4 pb-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
               {/* Tab Switcher */}
               <div className="flex gap-1 pt-2 mb-3">
                 {[
@@ -95,11 +95,11 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
                   <button
                     key={t.id}
                     onClick={() => setActiveTab(t.id)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[8px] font-mono tracking-wider transition-all flex-1 justify-center"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-body tracking-wider transition-all flex-1 justify-center"
                     style={{
-                      background: activeTab === t.id ? `${zoneColor}15` : 'hsl(0 0% 4%)',
-                      border: `1px solid ${activeTab === t.id ? `${zoneColor}40` : 'hsl(0 0% 10%)'}`,
-                      color: activeTab === t.id ? zoneColor : 'hsl(0 0% 40%)',
+                      background: activeTab === t.id ? `${zoneColor}15` : 'hsl(var(--card))',
+                      border: `1px solid ${activeTab === t.id ? `${zoneColor}40` : 'hsl(var(--border))'}`,
+                      color: activeTab === t.id ? zoneColor : 'hsl(var(--muted-foreground))',
                     }}
                   >
                     {t.icon} {t.label}
@@ -110,7 +110,7 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
               {/* Master Mix Tab */}
               {activeTab === 'master-mix' && (
                 <div className="space-y-1.5">
-                  <p className="text-[9px] font-mono mb-2" style={{ color: 'hsl(0 0% 40%)' }}>
+                  <p className="text-sm font-body mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     5-QUART MASTER MIX • {isPot ? 'SCALED FOR CONTAINER' : '60-FT BED'} • ⚡ = ZONE BOOST (2×)
                   </p>
                   {soilRecipe.map(a => (
@@ -123,32 +123,32 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName }: SoilLi
                       }}
                     >
                       {a.boosted && (
-                        <span className="text-[10px]">⚡</span>
+                        <span className="text-sm">⚡</span>
                       )}
                       <span
-                        className="text-[10px] font-mono flex-1"
-                        style={{ color: a.boosted ? `${zoneColor}cc` : 'hsl(0 0% 55%)' }}
+                        className="text-sm font-body flex-1"
+                        style={{ color: 'hsl(var(--foreground))' }}
                       >
                         {a.name}
                       </span>
                       <span
-                        className="text-[10px] font-mono font-bold"
-                        style={{ color: a.boosted ? zoneColor : 'hsl(0 0% 45%)' }}
+                        className="text-sm font-body font-bold"
+                        style={{ color: a.boosted ? zoneColor : 'hsl(var(--muted-foreground))' }}
                       >
                         {a.displayQty.toFixed(isPot ? 2 : 1)} {unit}
                       </span>
                       <span
-                        className="text-[8px] font-mono px-1.5 py-0.5 rounded"
+                        className="text-sm font-body px-1.5 py-0.5 rounded"
                         style={{
-                          background: 'hsl(0 0% 8%)',
-                          color: 'hsl(0 0% 35%)',
+                          background: 'hsl(var(--card))',
+                          color: 'hsl(var(--muted-foreground))',
                         }}
                       >
                         {a.category}
                       </span>
                     </div>
                   ))}
-                  <p className="text-[8px] font-mono pt-1" style={{ color: 'hsl(0 0% 30%)' }}>
+                  <p className="text-sm font-body pt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     For grown-ups: check product labels before applying any additive. tbsp means tablespoon; qt means quart. The app's music-based amounts are not a soil test recommendation.
                   </p>
                 </div>

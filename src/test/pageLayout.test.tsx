@@ -45,6 +45,7 @@ describe('Shared page layout', () => {
       expect(hasSharedTopRow(page)).toBe(true);
     }
     expect(hasSharedTopRow('/stage')).toBe(true);
+    for (const path of ['/crop-library', '/auth', '/dev-guide', '/testing-docs', '/unknown']) expect(hasSharedTopRow(path)).toBe(true);
   });
 
   it('orders the garden plan into its five sections', () => {

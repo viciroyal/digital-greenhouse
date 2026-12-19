@@ -1,6 +1,6 @@
 /**
  * CULTURAL TEXTURES - Ancestral Watermarks for the Sound System
- * 
+ *
  * Each pattern represents a lineage:
  * - Bogolan (Mud Cloth): Mali / Maroon resistance
  * - Inca Stone: Andean masonry and water flow
@@ -142,10 +142,10 @@ export const SpeakerMeshPattern = `
 // Sankofa Bird SVG Component
 // "Se wo were fi na wosankofa a yenkyi" - Go back and fetch it
 export const SankofaBirdSvg = () => (
-  <svg 
-    viewBox="0 0 200 200" 
+  <svg
+    viewBox="0 0 200 200"
     className="w-full h-full"
-    style={{ filter: 'drop-shadow(0 0 20px hsl(45 80% 50% / 0.2))' }}
+    style={{ filter: 'drop-shadow(0 0 20px hsl(var(--foreground) / 0.06))' }}
   >
     {/* Heart shape the bird is retrieving */}
     <path
@@ -155,29 +155,29 @@ export const SankofaBirdSvg = () => (
       strokeWidth="1.5"
       opacity="0.6"
     />
-    
+
     {/* Bird body - stylized curved form looking backward */}
     <path
-      d="M60 140 
-         Q40 130, 35 110 
-         Q30 90, 45 75 
-         Q55 65, 70 70 
-         Q85 75, 95 90 
-         Q100 100, 95 115 
-         Q90 130, 75 140 
+      d="M60 140
+         Q40 130, 35 110
+         Q30 90, 45 75
+         Q55 65, 70 70
+         Q85 75, 95 90
+         Q100 100, 95 115
+         Q90 130, 75 140
          Q65 145, 60 140"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       opacity="0.8"
     />
-    
+
     {/* Bird head turning back to get the egg/heart */}
     <circle cx="95" cy="90" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
-    
+
     {/* Eye */}
     <circle cx="97" cy="88" r="2" fill="currentColor" opacity="0.6" />
-    
+
     {/* Beak reaching for the past */}
     <path
       d="M100 92 L115 95 L102 98"
@@ -186,7 +186,7 @@ export const SankofaBirdSvg = () => (
       strokeWidth="1.5"
       opacity="0.7"
     />
-    
+
     {/* Tail feathers */}
     <path
       d="M45 125 Q25 140, 20 160 M50 130 Q35 150, 30 170 M55 135 Q45 155, 42 175"
@@ -195,7 +195,7 @@ export const SankofaBirdSvg = () => (
       strokeWidth="1.5"
       opacity="0.5"
     />
-    
+
     {/* Feet */}
     <path
       d="M65 145 L60 165 M60 165 L55 175 M60 165 L65 175 M75 145 L80 165 M80 165 L75 175 M80 165 L85 175"
@@ -204,7 +204,7 @@ export const SankofaBirdSvg = () => (
       strokeWidth="1"
       opacity="0.4"
     />
-    
+
     {/* Decorative spiral - Adinkra style */}
     <path
       d="M145 150 Q160 140, 165 125 Q170 110, 160 100 Q150 90, 145 105 Q140 115, 150 120"
