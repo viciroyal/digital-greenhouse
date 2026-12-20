@@ -15,6 +15,19 @@
   .scene-actions { @apply grid grid-cols-5 gap-2 shrink-0; }
   .journey-steps { @apply grid grid-cols-4 gap-2 shrink-0; }
   .journey-step { @apply w-full gap-2 px-2 text-center leading-tight; }
+  .journey-now { @apply rounded-full bg-primary px-2 text-xs font-bold leading-5 text-primary-foreground; }
+  .journey-step[aria-current="step"] { border-width: 3px; }
+  .first-then { @apply grid grid-cols-2 gap-2 shrink-0; }
+  .first-then-box { @apply m-0 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-base leading-snug; }
+  .first-then-first { @apply border-2 border-primary bg-secondary; }
+  .first-then > :is(button, a, div) { @apply col-span-2; }
+  .go-do { @apply space-y-2 rounded-2xl border-2 border-primary/50 bg-secondary/60 p-4 text-base leading-relaxed; }
+  .story-card { @apply space-y-2 rounded-2xl border border-border bg-secondary/60 p-4 text-base leading-relaxed; }
+  .read-aloud-button { @apply pointer-events-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-primary bg-card px-3 text-sm font-semibold text-foreground hover:bg-accent; }
+  .read-aloud-button:focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+  .task-dialog-next { @apply shrink-0 border-t border-border px-4 py-2 text-base sm:px-5; }
+  .calm-status { @apply fixed inset-x-2 bottom-2 z-[60] mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border-2 border-primary bg-card p-3 text-foreground shadow-lg; pointer-events: auto; }
+  .calm-status[role="alert"] { @apply border-destructive; }
   .journey-step-number { @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-sm; }
   .scene-button[aria-current="step"] { @apply border-primary bg-secondary font-semibold; }
   .scene-button[aria-current="step"] .journey-step-number { @apply border-primary bg-primary text-primary-foreground; }
@@ -28,7 +41,8 @@
   .scene-save-area > p { @apply flex-1; }
   .scene-empty { @apply flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-card p-5 text-center; }
   .bed-scene { @apply flex flex-1 min-h-0 flex-col gap-2; }
-  .scene-workspace, .scene-workspace .bed-scene { flex-wrap: nowrap !important; }
+  .scene-workspace, .scene-workspace .bed-scene, .scene-empty { flex-wrap: nowrap !important; }
+  .scene-empty { overflow: hidden; }
   .bed-scene > p { @apply text-sm; }
   .bed-scene > div:has(button) { @apply shrink-0; }
   .bed-scene-surface { @apply flex-1 min-h-0 overflow-hidden rounded-2xl border border-border bg-background; }
@@ -66,10 +80,13 @@
   .scene-step-page .page-lede { @apply text-base my-2; }
   .scene-step-page .wizard-choice { padding: 16px; }
   .scene-step-page .page-shell { padding-bottom: 24px; }
+  .scene-step-page .page-header .page-shell { padding-bottom: 0; }
   .scene-step-page .page-step { @apply mt-1 mb-2; }
   @media (max-width: 639px) {
-    .scene-workspace { height: calc(100dvh - 104px); }
-    .garden-plan-controls .scene-workspace { height: calc(100dvh - 64px); }
+    .scene-workspace, .garden-plan-controls .scene-workspace { height: calc(100dvh - 112px); }
+    .scene-empty { @apply gap-1 p-3; }
+    .scene-empty > svg { display: none; }
+    .scene-empty > h3 { @apply text-xl; }
     .scene-actions { @apply grid-cols-3; }
     .scene-actions .scene-button { @apply px-2; }
     .journey-step { @apply flex-col gap-0.5 px-1 text-sm; }
@@ -80,7 +97,7 @@
     .scene-workspace { @apply gap-2 pt-2; }
     .task-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
     .task-dialog-heading, .task-dialog-footer { padding: 12px; }
-    .music-scene { height: calc(100dvh - 104px); }
+    .music-scene { height: calc(100dvh - 112px); }
   }
   @media print {
     .task-print-content [hidden] { display: block !important; }
@@ -638,6 +655,5 @@ select:-webkit-autofill {
   .music-home { @apply mx-auto flex max-w-3xl flex-col items-center justify-center gap-4 px-5 py-8 text-center; min-height: calc(100dvh - 64px); padding-bottom: 150px; }
   .music-art { @apply w-36 rounded-2xl border border-border shadow-lg sm:w-48; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-}
+/* Calm screens for everyone: nothing moves by itself, and changes appear at once. */
+*, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }

@@ -464,12 +464,12 @@ const StudioIntake = () => {
                 '0 4px 20px hsl(var(--foreground) / 0.06)',
               ],
             } : {}}
-            transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
+            transition={{ boxShadow: { duration: 2, repeat: 0, ease: 'easeInOut' } }}
           >
             {step === 3 ? 'Make My Plan' : 'Next'}
             <motion.span
               animate={canAdvance ? { x: [0, 4, 0] } : {}}
-              transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+              transition={{ duration: 1.2, repeat: 0, ease: 'easeInOut' }}
             >
               <ArrowRight className="w-6 h-6" />
             </motion.span>

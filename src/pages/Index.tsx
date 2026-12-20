@@ -5,6 +5,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import PageLoading from '@/components/layout/PageLoading';
 import { useSceneTask } from '@/components/layout/useSceneTask';
+import { Picture } from '@/components/layout/gardenPictures';
 import albumArt from '@/assets/pharmboi-artwork.png';
 
 const AutomajicSoundSystem = lazy(() => import('@/components/audio/AutomajicSoundSystem'));
@@ -24,7 +25,7 @@ export default function Index() {
   return <main className="min-h-screen bg-background text-foreground">
     <PageHeader title="Music & the garden" onBack={() => navigate(-1)} />
     <section className="music-home">
-      <p className="text-sm font-semibold tracking-widest uppercase text-primary">Sound. Soil. Something growing.</p>
+      <p className="text-sm font-semibold tracking-widest uppercase text-primary">Music for the garden</p>
       <button onClick={() => setTask('music')} aria-label="Open PHARMBOI music" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4">
         <img src={albumArt} alt="PHARMBOI album artwork" className="music-art" />
       </button>
@@ -34,13 +35,13 @@ export default function Index() {
       </div>
       <p className="text-base text-muted-foreground max-w-sm">Listen, explore and return to your garden when you’re ready.</p>
       <div className="flex flex-wrap justify-center gap-2">
-        <button className="scene-button" onClick={() => setTask('music')}>Play music</button>
+        <button className="scene-button gap-2" onClick={() => setTask('music')}><Picture name="music" />Open music</button>
         <button className="scene-button" onClick={() => setTask('event')}>Event & shop</button>
         <button className="scene-button" onClick={() => setTask('credits')}>Credits</button>
       </div>
       <ContinueGardenButton className="w-full max-w-sm mt-2" />
     </section>
-    <TaskDialog open={!!task} title={{ music: 'Music', event: 'Event & shop', credits: 'Production credits' }[task || ''] || 'Music'} onClose={() => setTask(null)}>
+    <TaskDialog open={!!task} first={task === 'music' ? 'Choose one song.' : 'Read this page.'} then={task === 'music' ? 'Press play if you want to hear it.' : 'Press Close when you are done.'} firstPicture={task === 'music' ? 'music' : 'help'} whatNext="Press Close. Music keeps playing only if you pressed play." title={{ music: 'Music', event: 'Event & shop', credits: 'Production credits' }[task || ''] || 'Music'} onClose={() => setTask(null)}>
       <Suspense fallback={<PageLoading compact />}>
         {task === 'music' && <section data-section="sound-system"><AutomajicSoundSystem embedded /></section>}
         {task === 'event' && <ShopSection />}

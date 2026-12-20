@@ -4,38 +4,29 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import SeedGrowthIndicator from '@/components/SeedGrowthIndicator';
 import { PLAN_SECTIONS } from '@/components/crop-oracle/planSections';
 import { getDiscoveries } from '@/lib/discoveryEvents';
-import { hasSharedTopRow, showsFloatingExtras } from '@/lib/floatingExtras';
+import { hasSharedTopRow, showsFloatingExtras, showsLogos } from '@/lib/floatingExtras';
 
 afterEach(cleanup);
 beforeEach(() => localStorage.clear());
 
-describe('Floating extras', () => {
-  it('show on Home and the music page only', () => {
-    expect(showsFloatingExtras('/')).toBe(true);
-    expect(showsFloatingExtras('/stage')).toBe(true);
-    for (const page of ['/studio-intake', '/crop-oracle', '/ten-by-ten', '/user-guide', '/profile']) {
+describe('Calm screens', () => {
+  it('float the music player, growth seed and hints on no page', () => {
+    for (const page of ['/', '/stage', '/studio-intake', '/crop-oracle', '/ten-by-ten', '/weekly-tasks', '/user-guide', '/profile']) {
       expect(showsFloatingExtras(page)).toBe(false);
     }
   });
-  it('hide floating extras while a scene task is open', () => {
-    expect(showsFloatingExtras('/stage', '?task=music')).toBe(false);
-    expect(showsFloatingExtras('/', '?task=plant')).toBe(false);
-    expect(showsFloatingExtras('/stage', '?other=choice')).toBe(true);
+  it('keep the still logos on Home and the music page, hidden while a pop-up is open', () => {
+    expect(showsLogos('/')).toBe(true);
+    expect(showsLogos('/stage')).toBe(true);
+    expect(showsLogos('/stage', '?task=music')).toBe(false);
+    expect(showsLogos('/crop-oracle')).toBe(false);
   });
-
-  it('keep counting a planning page as discovered while the growth seed is hidden', () => {
+  it.each(['/', '/studio-intake'])('keep counting %s as discovered while drawing nothing', page => {
     const { container } = render(
-      <MemoryRouter initialEntries={['/studio-intake']}><SeedGrowthIndicator /></MemoryRouter>,
+      <MemoryRouter initialEntries={[page]}><SeedGrowthIndicator /></MemoryRouter>,
     );
     expect(container).toBeEmptyDOMElement();
-    expect(getDiscoveries()).toContain('/studio-intake');
-  });
-
-  it('show the growth seed on Home', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/']}><SeedGrowthIndicator /></MemoryRouter>,
-    );
-    expect(container).not.toBeEmptyDOMElement();
+    expect(getDiscoveries()).toContain(page);
   });
 });
 

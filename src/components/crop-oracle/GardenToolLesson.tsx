@@ -2,26 +2,29 @@ import type { ReactNode } from 'react';
 import GardenShoppingList from './GardenShoppingList';
 import BedSizeCalculator, { type BedCalculatorProps } from './BedSizeCalculator';
 import FarmingMethods from './FarmingMethods';
+import StoryCard from './StoryCard';
 
 export const GARDEN_TOOL_LESSONS = {
-  soil: { title: 'Get the soil ready', hint: 'Find out what your plants need to grow in.', steps: ['Find a pot or garden space with a grown-up.', 'Ask them to help choose soil for your plants.', 'Let a grown-up measure and mix any soil additives.'], adult: true },
-  calendar: { title: 'When to plant', hint: 'See when to start each plant.', steps: ['Find your plant below.', 'Read when to plant and how to start.', 'Check the seed packet and weather with a grown-up.'], adult: false },
-  propagation: { title: 'Start my seeds', hint: 'Gather supplies and start seeds with a grown-up.', steps: ['Choose seeds with a grown-up. Read when and where to plant them.', 'Use the shopping list below. Tick what you have ready.', 'Write your plant labels. Follow the seed packet together.'], adult: true },
-  pairing: { title: 'Choose plant neighbors', hint: 'Explore plants that can grow together.', steps: ['Tap Choose a plant in an empty space.', 'Search for a plant you like.', 'Read the neighbor note together. Ask a grown-up to check sunlight, water, and room to grow.'], adult: false },
-  scent: { title: 'Plants that help with bugs', hint: 'Explore helper plants for your garden.', steps: ['Look at the plants.', 'Read how each one may help.', 'Pick one to learn about with a grown-up.'], adult: false },
-  hole: { title: 'Plant a tree with a grown-up', hint: 'Gather supplies and help care for a new tree.', steps: ['Choose a tree and a safe place with a grown-up.', 'Use the shopping list below. Tick what you have ready.', 'Make a tree label. Let the grown-up do the digging and lifting.'], adult: true },
-  suppliers: { title: 'Get supplies with a grown-up', hint: 'Find places to get seeds and supplies.', steps: ['Show your garden plan to a grown-up.', 'Make a list of what you need together.', 'Let the grown-up check prices and open shop links.'], adult: true },
-  modal: { title: 'Music & garden learning', hint: 'Explore the music ideas behind the garden.', steps: ['Plants are grouped like notes in a song.', 'Explore the music names if you are curious.', 'You do not need music words to make your garden.'], adult: true },
+  soil: { story: 'soil-care', title: 'Get the soil ready', hint: 'Find out what your plants need to grow in.', steps: ['Find a pot or garden space with a grown-up.', 'Ask them to help choose soil for your plants.', 'Let a grown-up measure and mix any soil additives.'], adult: true },
+  calendar: { story: 'nile', title: 'When to plant', hint: 'See when to start each plant.', steps: ['Find your plant below.', 'Read when to plant and how to start.', 'Check the seed packet and weather with a grown-up.'], adult: false },
+  propagation: { story: 'fukuoka', title: 'Start my seeds', hint: 'Gather supplies and start seeds with a grown-up.', steps: ['Choose seeds with a grown-up. Read when and where to plant them.', 'Use the shopping list below. Tick what you have ready.', 'Write your plant labels. Follow the seed packet together.'], adult: true },
+  pairing: { story: 'sisters', title: 'Choose plant neighbors', hint: 'Explore plants that can grow together.', steps: ['Tap Choose a plant in an empty space.', 'Search for a plant you like.', 'Read the neighbor note together. Ask a grown-up to check sunlight, water, and room to grow.'], adult: false },
+  scent: { story: 'permaculture', title: 'Plants that help with bugs', hint: 'Explore helper plants for your garden.', steps: ['Look at the plants.', 'Read how each one may help.', 'Pick one to learn about with a grown-up.'], adult: false },
+  hole: { story: 'carver', title: 'Plant a tree with a grown-up', hint: 'Gather supplies and help care for a new tree.', steps: ['Choose a tree and a safe place with a grown-up.', 'Use the shopping list below. Tick what you have ready.', 'Make a tree label. Let the grown-up do the digging and lifting.'], adult: true },
+  suppliers: { story: 'jadam', title: 'Get supplies with a grown-up', hint: 'Find places to get seeds and supplies.', steps: ['Show your garden plan to a grown-up.', 'Make a list of what you need together.', 'Let the grown-up check prices and open shop links.'], adult: true },
+  modal: { story: 'songlines', title: 'Music & garden learning', hint: 'Explore the music ideas behind the garden.', steps: ['Plants are grouped like notes in a song.', 'Explore the music names if you are curious.', 'You do not need music words to make your garden.'], adult: true },
 } as const;
 
 export type GardenToolId = keyof typeof GARDEN_TOOL_LESSONS;
 
-export default function GardenToolLesson({ tool, onClose, children, bed, onEditBed }: { tool: GardenToolId; onClose: () => void; children: ReactNode; bed?: BedCalculatorProps; onEditBed?: () => void }) {
+/** `storyShown` is set when the pop-up already shows this tool's story above First / Then. */
+export default function GardenToolLesson({ tool, onClose, children, bed, onEditBed, storyShown = false }: { tool: GardenToolId; onClose: () => void; children: ReactNode; bed?: BedCalculatorProps; onEditBed?: () => void; storyShown?: boolean }) {
   const lesson = GARDEN_TOOL_LESSONS[tool];
   return (
     <section aria-label={`${lesson.title} lesson`} className="garden-tool-lesson rounded-2xl border border-border bg-card p-4 sm:p-6 my-4 text-foreground">
       <button onClick={onClose} className="min-h-11 px-3 mb-3 rounded-xl border border-border text-sm font-semibold">{onEditBed ? '← Back to garden tools' : '← Back to my garden plan'}</button>
       <h3 className="text-xl font-bubble mb-2">{lesson.title}</h3>
+      {!storyShown && <div className="mb-3"><StoryCard id={lesson.story} /></div>}
       <p className="text-base mb-3">{lesson.hint}</p>
       {tool === 'soil' && <details className="my-3 rounded-xl border border-border p-3"><summary className="min-h-11 cursor-pointer font-semibold">Learn where these farming ideas come from</summary><FarmingMethods ids={['jadam', 'knf']} /></details>}
       {tool === 'pairing' && <details className="my-3 rounded-xl border border-border p-3"><summary className="min-h-11 cursor-pointer font-semibold">Learn about the Three Sisters</summary><FarmingMethods ids={['sisters']} /></details>}

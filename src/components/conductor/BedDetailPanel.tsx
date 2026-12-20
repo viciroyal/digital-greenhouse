@@ -14,7 +14,7 @@ import { useMasterCrops, MasterCrop } from '@/hooks/useMasterCrops';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { toast } from 'sonner';
+import { toast } from '@/lib/calmToast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { getZoneRecommendation } from '@/data/jazzVoicingRecommendations';
 import { useAutoGeneration, checkDissonance, getMasterMixSetting, INSTRUMENT_ICONS, InstrumentType } from '@/hooks/useAutoGeneration';

@@ -1,9 +1,13 @@
 import { GardenJourneyBar } from '@/components/crop-oracle/GardenJourneyBar';
+import ContinueGardenButton from '@/components/crop-oracle/ContinueGardenButton';
+import FirstThen from '@/components/layout/FirstThen';
+import { Picture } from '@/components/layout/gardenPictures';
+import { useGardenNext } from '@/hooks/useGardenNext';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Sprout, Sun, SunMedium, CloudSun, TreePine, Salad, CookingPot, Flower2, Leaf, Check, Printer, ChevronRight, MapPin, X } from 'lucide-react';
 import { useMasterCrops, type MasterCrop } from '@/hooks/useMasterCrops';
@@ -172,7 +176,16 @@ function getPlainInstructions(crop: MasterCrop, space: SpaceOption): string[] {
 
 /* ─── COMPONENT ─── */
 
+/** First / Then for each question on Home. */
+const HOME_ROUTINE = [
+  { first: 'Pick where your garden will live.', then: 'Pick how much sunshine it gets.' },
+  { first: 'Pick how much sunshine it gets.', then: 'Pick what you want to grow.' },
+  { first: 'Pick what you want to grow.', then: 'Tell us where you live.' },
+  { first: 'Tell us where you live.', then: 'See your garden.' },
+];
+
 const FirstGarden = () => {
+  const savedGarden = useGardenNext();
   const navigate = useNavigate();
   const [resultTask, setResultTask] = useSceneTask(['plant', 'more']);
   const [resultPlant, setResultPlant] = useState<string | null>(null);
@@ -238,12 +251,14 @@ const FirstGarden = () => {
         onBack={step > 0 ? handleBack : undefined}
       />
 
-      {step < 4 && <div className="page-shell mt-3"><GardenJourneyBar selected="plan" done={[]} /></div>}
-      {step < 4 && (
-        <p className="page-lede page-shell mt-2 mb-2">
-          Help anyone grow food, one simple step at a time.
-        </p>
-      )}
+      {/* Home always opens the same way: today's routine, the four steps, My garden. */}
+      {step < 4 && <section className="page-shell mt-3 space-y-2" aria-label="Today’s garden routine">
+        <h2 className="text-lg font-semibold">Today’s garden routine</h2>
+        {step === 0 && savedGarden.hasGarden ? <ContinueGardenButton />
+          : <FirstThen first={HOME_ROUTINE[step].first} then={HOME_ROUTINE[step].then} firstPicture="plan" thenPicture={step === 3 ? 'garden' : 'plan'} />}
+        <GardenJourneyBar selected="plan" done={[]} />
+        <Link to="/profile" className="scene-button w-full gap-2"><Picture name="garden" />My garden</Link>
+      </section>}
 
       {/* Progress dots */}
       {step < 4 && (
@@ -369,12 +384,12 @@ const FirstGarden = () => {
                       '0 4px 20px hsl(var(--foreground) / 0.06)',
                     ],
                   } : {}}
-                  transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
+                  transition={{ boxShadow: { duration: 2, repeat: 0, ease: 'easeInOut' } }}
                 >
                   Next
                   <motion.span
                     animate={canAdvance ? { x: [0, 4, 0] } : {}}
-                    transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={{ duration: 1.2, repeat: 0, ease: 'easeInOut' }}
                   >
                     <ArrowRight className="w-6 h-6" />
                   </motion.span>
@@ -490,12 +505,12 @@ const FirstGarden = () => {
                       '0 4px 20px hsl(var(--foreground) / 0.06)',
                     ],
                   }}
-                  transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
+                  transition={{ boxShadow: { duration: 2, repeat: 0, ease: 'easeInOut' } }}
                 >
                   {selectedState ? 'Show My Garden' : 'Skip'}
                   <motion.span
                     animate={{ x: [0, 4, 0] }}
-                    transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={{ duration: 1.2, repeat: 0, ease: 'easeInOut' }}
                   >
                     <ArrowRight className="w-6 h-6" />
                   </motion.span>
@@ -553,7 +568,7 @@ const FirstGarden = () => {
               <div hidden={!printing && resultTask !== 'plant'}>
               {isLoading ? (
                 <div className="text-center py-12">
-                  <Sprout className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'hsl(var(--muted-foreground))' }} />
+                  <Sprout className="w-8 h-8 mx-auto" style={{ color: 'hsl(var(--muted-foreground))' }} />
                   <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>Finding your plants...</p>
                 </div>
               ) : recipe.length === 0 ? (
@@ -721,13 +736,13 @@ const FirstGarden = () => {
                         '0 0 10px hsl(var(--foreground) / 0.06)',
                       ],
                     }}
-                    transition={{ boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
+                    transition={{ boxShadow: { duration: 2, repeat: 0, ease: 'easeInOut' } }}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                   >
                     <Sprout className="w-5 h-5" />
                     Plan where these go
-                    <motion.span animate={{ x: [0, 3, 0] }} transition={{ duration: 1, repeat: Infinity }}>
+                    <motion.span animate={{ x: [0, 3, 0] }} transition={{ duration: 1, repeat: 0 }}>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </motion.span>
                   </motion.button>

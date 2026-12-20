@@ -1,8 +1,6 @@
 import PageLoading from '@/components/layout/PageLoading';
 import { lazy, Suspense } from "react";
 import { ClerkProvider } from "@clerk/clerk-react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -10,27 +8,21 @@ import { CircadianProvider } from "@/contexts/CircadianContext";
 import { AudioBiomeProvider } from "@/contexts/AudioBiomeContext";
 import { FieldModeProvider } from "@/contexts/FieldModeContext";
 import { PlaybackProvider } from "@/contexts/PlaybackContext";
-import MiniMusicPlayer from "@/components/audio/MiniMusicPlayer";
 import SeedGrowthIndicator from "@/components/SeedGrowthIndicator";
-import DiscoveryHint from "@/components/seed-growth/DiscoveryHint";
 import SovereignEmblemLink from "@/components/SovereignEmblemLink";
 import GlobalNav from "@/components/GlobalNav";
 import { useLocation } from "react-router-dom";
-import { showsFloatingExtras } from "@/lib/floatingExtras";
+import { showsLogos } from "@/lib/floatingExtras";
+import CalmStatus from "@/components/layout/CalmStatus";
 
-// The music page has its own player; everywhere else the floating extras
-// (music, growth seed, hints, logos) show only on the pages listed in
-// showsFloatingExtras, so planning pages stay clear.
+// Calm screens: nothing floats or moves over a page. The two still logos stay on Home and the music page.
 const FloatingExtras = () => {
   const { pathname, search } = useLocation();
-  const show = showsFloatingExtras(pathname, search);
   return (
     <>
-      {show && pathname !== "/stage" && <MiniMusicPlayer />}
-      {/* Stays mounted on every page so discoveries keep counting. */}
+      {/* Stays mounted on every page so discoveries keep counting; it draws nothing. */}
       <SeedGrowthIndicator />
-      {show && <DiscoveryHint />}
-      {show && <SovereignEmblemLink />}
+      {showsLogos(pathname, search) && <SovereignEmblemLink />}
     </>
   );
 };
@@ -236,13 +228,11 @@ const App = () => (
           <FieldModeProvider>
             <PlaybackProvider>
             <TooltipProvider>
-              <Toaster />
-              <Sonner />
-
               <BrowserRouter>
                 <AppRoutes />
                 <FloatingExtras />
                 <GlobalNav />
+                <CalmStatus />
               </BrowserRouter>
             </TooltipProvider>
             </PlaybackProvider>

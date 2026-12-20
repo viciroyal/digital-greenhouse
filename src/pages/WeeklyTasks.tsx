@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '@/components/layout/PageHeader';
 import { GardenJourneyBar } from '@/components/crop-oracle/GardenJourneyBar';
+import GoAndDoIt from '@/components/crop-oracle/GoAndDoIt';
+import FirstThen from '@/components/layout/FirstThen';
 import { useSavedBedPlan } from '@/hooks/useSavedBedPlan';
 import { usePlantedSpots } from '@/hooks/usePlantedSpots';
 import { careJobs, careZone } from '@/lib/careJobs';
@@ -314,6 +316,7 @@ const WeeklyTasks = () => {
       <div className="page-shell py-4">
         <GardenJourneyBar selected="care" done={[]} onSelect={id => id !== 'care' && navigate(`/crop-oracle?step=${id}`)} />
         <h1 className="section-title mt-5">Look after my garden</h1>
+        <FirstThen className="my-3" first="Read one job." then="Do it outside." firstPicture="weekly" thenPicture="outside" />
         <p className="page-note">{weekLabel} · {zoneChosen ? `Growing zone ${hardinessZone}` : 'Growing zone not chosen yet'}</p>
         {!zoneChosen && <p className="text-base mt-2">Choose your growing zone with a grown-up under More tools, then save. Zone-based planting dates are not shown until you choose.</p>}
         <section aria-label="My garden jobs" className="my-4 space-y-3">
@@ -327,13 +330,14 @@ const WeeklyTasks = () => {
               </li>)}</ul>}
           {savedGarden.owner && gardenSpots.length > 0 && <button className="scene-button" onClick={() => navigate('/crop-oracle?step=plant')}>Open planted plants</button>}
         </section>
+        <GoAndDoIt step="care" className="my-4" />
         <details className="rounded-xl border border-border p-3">
         <summary className="scene-button w-full justify-start">More jobs for grown-ups</summary>
         <p className="text-sm my-3">{lunar.phase} · {lunar.plantingType}. These jobs come from saved recipes and the season.</p>
         {/* Summary badges */}
         <div className="flex items-center justify-center gap-3 mb-6">
           {urgentCount > 0 && (
-            <span className="text-sm font-body px-3 py-1 rounded-full animate-pulse"
+            <span className="text-sm font-body px-3 py-1 rounded-full"
               style={{ background: 'hsl(var(--card))', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--border))' }}>
               <AlertTriangle className="w-3 h-3 inline mr-1" />
               {urgentCount} URGENT

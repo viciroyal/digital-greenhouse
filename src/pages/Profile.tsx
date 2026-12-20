@@ -18,6 +18,8 @@ import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
 import GardenLearning from '@/components/crop-oracle/GardenLearning';
 import FarmingMethods from '@/components/crop-oracle/FarmingMethods';
+import { getDiscoveries, TOTAL_DISCOVERIES } from '@/lib/discoveryEvents';
+import { Picture } from '@/components/layout/gardenPictures';
 
 const OwnerProfile = lazy(() => import('./OwnerProfile'));
 
@@ -58,7 +60,8 @@ export default function Profile() {
       <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h2 className="section-title">Continue growing</h2>
         <ContinueGardenButton />
-        <Link className="scene-button inline-flex" to="/crop-oracle">Open my garden plan</Link>
+        <Link className="scene-button inline-flex gap-2" to="/crop-oracle"><Picture name="plan" />Open my garden plan</Link>
+        <p className="text-base">You have explored {Math.min(getDiscoveries().length, TOTAL_DISCOVERIES)} of {TOTAL_DISCOVERIES} parts of this app.</p>
         <p className="text-base">{storage.device ? DEVICE_NOTICE : 'This garden is saved in your private account. Signing out opens the separate device garden.'}</p>
         <label className="block space-y-2"><span>My garden name</span><input aria-label="My garden name" value={name} maxLength={80} onChange={e => setName(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-3" /></label>
         <button className="scene-button" disabled={!nickname.load.isSuccess || nickname.save.isPending} onClick={() => nickname.save.mutate(name.trim())}>Save garden name</button>
@@ -82,9 +85,9 @@ export default function Profile() {
         {saved.load.isError && <p role="alert">{saved.load.error.message}</p>}
       </section>
       <Link className="scene-button inline-flex" to="/testing-docs">How the garden tools are checked</Link>
-      <button className="scene-button" onClick={() => setTask('learning')}>Garden learning & journal</button>
-      <button className="scene-button" onClick={() => setTask('methods')}>Farming methods & cultures</button>
-      <TaskDialog open={!!task} title={task === 'methods' ? 'Farming methods & cultures' : 'Garden learning & journal'} onClose={() => setTask(null)}>{task === 'methods' ? <FarmingMethods /> : <GardenLearning />}</TaskDialog>
+      <button className="scene-button gap-2" onClick={() => setTask('learning')}><Picture name="help" />Garden learning & journal</button>
+      <button className="scene-button gap-2" onClick={() => setTask('methods')}><Picture name="story" />Farming methods & cultures</button>
+      <TaskDialog open={!!task} first={task === 'methods' ? 'Choose one way of farming.' : 'Choose one lesson.'} then="Read it with a grown-up." firstPicture="story" thenPicture="grownup" title={task === 'methods' ? 'Farming methods & cultures' : 'Garden learning & journal'} onClose={() => setTask(null)}>{task === 'methods' ? <FarmingMethods /> : <GardenLearning />}</TaskDialog>
       {isAdmin && user && <Link className="scene-button inline-flex" to="/profile?maintenance=true">Owner maintenance</Link>}
     </div>
   </main>;

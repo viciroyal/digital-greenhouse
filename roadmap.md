@@ -8,3 +8,11 @@
 - [x] Shared sourced introductions for 17 farming methods; corrected deeper cultural lessons, journal prompts, and evidence labels.
 - [x] Live guest learning-helper answer checked, including JADAM’s Korean origin and a safe learning activity.
 - [ ] Real account transfer and second-device reload: needs an authorized disposable account to avoid replacing the owner’s existing private garden. Authorized owner settings were read successfully without changing private rows; the usual Clerk sign-in and owner-only maintenance actions remain unchecked.
+
+# Calm, predictable garden guide for autistic children
+- [x] Calm screens: nothing moves or sounds by itself; messages show in one still place.
+- [x] Pictures with words on the steps, pop-up buttons and tool lists.
+- [x] Read it to me on every page and pop-up.
+- [x] First / Then card, story first, Go and do it, What happens next.
+- [x] Tests, Help page, saved rules, and checks on phone, tablet and desktop.
+- [ ] Pictures on the smaller buttons inside individual tools, and a line-by-line wording pass of the longer tool texts.

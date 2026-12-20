@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { SevenPillarStatus, useTogglePillar } from '@/hooks/useGardenBeds';
 import { Switch } from '@/components/ui/switch';
-import { toast } from 'sonner';
+import { toast } from '@/lib/calmToast';
 
 interface SevenPillarsSidebarProps {
   pillars: SevenPillarStatus[];

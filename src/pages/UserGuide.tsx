@@ -12,7 +12,7 @@ const Section = ({ title, emoji, children }: { title: string; emoji: string; chi
   const [task, setTask] = useSceneTask([title]);
   return <>
     <button className="scene-button justify-start text-left w-full min-h-16 mb-3 no-print" onClick={() => setTask(title)}><span aria-hidden="true" className="mr-3">{emoji}</span>{title}</button>
-    <TaskDialog open={task === title} title={title} description="Read one topic at a time. Close to choose another." onClose={() => setTask(null)}><div className="text-base leading-relaxed space-y-3">{children}</div></TaskDialog>
+    <TaskDialog open={task === title} title={title} first="Read this topic." then="Press Close to choose another topic." firstPicture="help" onClose={() => setTask(null)}><div className="text-base leading-relaxed space-y-3">{children}</div></TaskDialog>
     <section className="hidden print:block mb-5"><h2 className="text-xl font-bold">{title}</h2>{children}</section>
   </>;
 };
@@ -57,6 +57,18 @@ const UserGuide = () => {
           </button>
         </div>
 
+        <Section title="How this app works — for grown-ups" emoji="🧩">
+          <p>This app is built to be calm and predictable for autistic children and for every child.</p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong>Calm screens.</strong> Nothing moves, flashes or plays sound by itself. Things change only when a button is pressed. Messages appear in one place at the bottom and stay until <strong>OK</strong> is pressed.</li>
+            <li><strong>Pictures with words.</strong> One picture always means one thing. The four steps, pop-up buttons and tool lists show a picture beside the word.</li>
+            <li><strong>Read it to me.</strong> The button is in the same place on every page and pop-up. It uses the voice built into your device, so the voice can sound different on another device. It is not shown if the device has no voice.</li>
+            <li><strong>First, then.</strong> Every garden screen and pop-up starts with what to do first and what comes after. Every pop-up ends with <strong>What happens next</strong>.</li>
+            <li><strong>The same order every time.</strong> A tool pop-up always shows: the farming story, First and Then, the job, What happens next, Close.</li>
+            <li><strong>Hands in the soil.</strong> Each step has a <strong>Go and do it</strong> card with one real garden job, what to bring, and how it may feel to touch. The child comes back to tick it.</li>
+          </ul>
+          <p>You know your child best. Skip any job, read at your own pace, and let your child wear gloves or use a tool if touching soil is uncomfortable.</p>
+        </Section>
         <Section title="Saving without signing in" emoji="🌱">
           <p>Every garden tool works without an account. Tap <strong>Save bed settings</strong> to keep your beds, plants, size, spacing, and marks. Tap <strong>Save spot</strong> for planted ticks, notes, and photos. Jobs, shopping ticks, soil settings, saved plans, and lessons can stay on this device too.</p>
           <p>This garden stays in this browser. Clearing browser data removes it. People using this browser can see it. Device saving does not mean every page works without internet.</p>
@@ -68,7 +80,8 @@ const UserGuide = () => {
           <h2 className="text-xl font-bubble mb-2">Start here</h2>
           <p className="text-base">Pick your space. Pick your sunshine. Pick what you like. See your garden.</p>
           <p className="text-base mt-2">Your garden plan has four steps: <strong>1 Plan</strong>, <strong>2 Get ready</strong>, <strong>3 Plant</strong>, and <strong>4 Care</strong>. A finished step gets a tick.</p>
-          <p className="text-base mt-2">Look for <strong>Next</strong> under your garden picture. It tells you one thing to do, with one big button. The buttons below it help with the step you are on. Tap any step to look ahead, or tap <strong>More tools</strong> to see everything.</p>
+          <p className="text-base mt-2">Look for the <strong>First</strong> and <strong>Then</strong> boxes under your garden picture. First tells you one thing to do now. Then tells you what comes after. The step you are on says <strong>Now</strong>. Tap any step to open its job, or tap <strong>More tools</strong> to see everything.</p>
+          <p className="text-base mt-2">Press <strong>Read it to me</strong> to hear the words on a page. Press <strong>Stop reading</strong> to stop. The app never talks by itself.</p>
           <p className="text-base mt-2">Close a pop-up to see your garden. Save bed settings to update the picture.</p>
         </div>
         <h2 className="section-title mt-6 mb-1 no-print">1 Plan</h2>
@@ -295,29 +308,12 @@ const UserGuide = () => {
           <p>You can always get back to The Stage by tapping the <strong>golden emblem</strong> in the bottom-left corner of any page.</p>
         </Section>
 
-        <Section title="Music Player" emoji="🎶">
-          <p>The mini music player at the bottom plays tracks from the PharmBoi album. Each track corresponds to a frequency zone — listen while you plan!</p>
+        <Section title="Music" emoji="🎶">
+          <p>Music never starts by itself. Open the <strong>Music</strong> page and press play if you want to hear a song. No music player floats over the garden pages.</p>
         </Section>
 
-        <Section title="Growth Journal (Seed Tracker)" emoji="🌱">
-          <p>The <strong>Growth Journal</strong> is the small seed icon in the top-left corner. It tracks your exploration progress as you visit different parts of the app.</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>The seed evolves through stages: <strong>Seed → Sprout → Sapling → Budding → Blooming → Flourishing</strong></li>
-            <li>Your progress percentage is shown below the icon</li>
-            <li>Tap the seed icon to open the <strong>Growth Journal</strong> panel — it shows which areas you've discovered</li>
-            <li>New discoveries trigger a <strong>water droplet</strong> animation</li>
-          </ul>
-          <p>There are <strong>8 discoverable areas</strong>: First Garden, The Stage, Studio Intake, Crop Oracle, Profile, User Guide, playing music, and opening the Growth Journal.</p>
-        </Section>
-
-        <Section title="Discovery Hints" emoji="🧭">
-          <p><strong>Floating directional hints</strong> appear at the bottom of the screen, nudging you toward areas you haven't explored yet.</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Each hint shows which feature or page to visit next</li>
-            <li>Tap the hint card to <strong>navigate directly</strong> to the suggested page</li>
-            <li>Tap the <strong>✕</strong> button to dismiss a hint without navigating</li>
-            <li>Hints auto-hide after 12 seconds and won't repeat once dismissed</li>
-          </ul>
+        <Section title="What I have explored" emoji="🌱">
+          <p>The app counts the parts you have visited. Open <strong>My garden</strong> to read the count. Nothing pops up when the count changes.</p>
         </Section>
 
         <Section title="Sovereign Emblem & Progress Ring" emoji="🛡️">

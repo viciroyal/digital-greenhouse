@@ -52,7 +52,7 @@ const EshuSilhouette = ({ className = "" }: { className?: string }) => (
         }}
         transition={{
           duration: 2.5,
-          repeat: Infinity,
+          repeat: 0,
           delay: 0,
         }}
       />
@@ -68,7 +68,7 @@ const EshuSilhouette = ({ className = "" }: { className?: string }) => (
         }}
         transition={{
           duration: 3,
-          repeat: Infinity,
+          repeat: 0,
           delay: 0.5,
         }}
       />
@@ -145,7 +145,7 @@ const NotFound = () => {
             }}
             transition={{
               duration: 3 + Math.random() * 2,
-              repeat: Infinity,
+              repeat: 0,
               delay: Math.random() * 3,
             }}
           />

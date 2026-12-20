@@ -17,7 +17,7 @@ import { useAdminRole } from '@/hooks/useAdminRole';
 import type { MasterCrop } from '@/hooks/useMasterCrops';
 import { CHORD_RECIPES } from '@/data/chordRecipes';
 import { CSA_PHASES, getCurrentPhase } from '@/components/master-build/SeasonalMovements';
-import { toast } from 'sonner';
+import { toast } from '@/lib/calmToast';
 
 /* ─── Constants ─── */
 const ZONE_COLORS: Record<number, string> = {
