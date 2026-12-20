@@ -10,9 +10,9 @@ export default function StoryCard({ id }: { id: string }) {
   return (
     <section className="story-card" aria-label="A farming story">
       <h4 className="flex items-center gap-2 text-lg font-semibold"><Picture name="story" className="h-6 w-6" />A farming story: {method.name}</h4>
-      <p><strong>Where it comes from:</strong> {method.origin}</p>
+      <p className="flex items-start gap-2"><Picture name="details" /><span><strong>Where it comes from:</strong> {method.origin}</span></p>
       <p>{firstSentence(method.description)}</p>
-      <a className="no-read inline-flex min-h-11 items-center underline text-primary" href={method.source} target="_blank" rel="noopener noreferrer">Read with a grown-up: {method.sourceName}</a>
+      <a className="no-read inline-flex min-h-11 items-center gap-2 underline text-primary" href={method.source} target="_blank" rel="noopener noreferrer"><Picture name="grownup" />Read with a grown-up: {method.sourceName}</a>
     </section>
   );
 }

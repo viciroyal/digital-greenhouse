@@ -16,3 +16,7 @@
 - [x] First / Then card, story first, Go and do it, What happens next.
 - [x] Tests, Help page, saved rules, and checks on phone, tablet and desktop.
 - [ ] Pictures on the smaller buttons inside individual tools, and a line-by-line wording pass of the longer tool texts.
+- [x] Rewrite all 17 farming method cards for children with short sentences, consistent sections, and picture-with-word labels.
+
+# Whole-app gap review
+- [x] Identify the biggest missing pieces from the current code and verified checks; reported family privacy/terms, account deletion, family feedback, remaining tool wording/pictures, and the second-device transfer check without adding unrequested features.
