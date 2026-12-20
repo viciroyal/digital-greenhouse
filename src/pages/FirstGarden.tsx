@@ -290,9 +290,9 @@ const FirstGarden = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  {step === 0 && 'Tap one.'}
-                  {step === 1 && 'Tap one.'}
-                  {step === 2 && 'Pick as many as you like.'}
+                  {step === 0 && 'Tap one to go to the next question.'}
+                  {step === 1 && 'Tap one to go to the next question.'}
+                  {step === 2 && 'Pick as many as you like. Then press Next.'}
                 </motion.p>
                 {step === 2 && goals.length > 0 && (
                   <span
@@ -315,8 +315,8 @@ const FirstGarden = () => {
                     <button
                       key={opt.id}
                       onClick={() => {
-                        if (step === 0) setSpace(opt.id as SpaceOption);
-                        else if (step === 1) setSun(opt.id as SunOption);
+                        if (step === 0) { setSpace(opt.id as SpaceOption); setStep(1); }
+                        else if (step === 1) { setSun(opt.id as SunOption); setStep(2); }
                         else {
                           const g = opt.id as GoalOption;
                           setGoals(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]);
@@ -367,7 +367,7 @@ const FirstGarden = () => {
                   Back
                 </button>
                 )}
-                <motion.button
+                {step === 2 && <motion.button
                   onClick={handleNext}
                   disabled={!canAdvance}
                   className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-3 min-h-11 rounded-xl font-bold text-lg transition-all duration-300"
@@ -393,7 +393,7 @@ const FirstGarden = () => {
                   >
                     <ArrowRight className="w-6 h-6" />
                   </motion.span>
-                </motion.button>
+                </motion.button>}
                 </div>
 
                 {/* Hint text */}
@@ -428,7 +428,7 @@ const FirstGarden = () => {
                 {stepTitles[3]}
               </h2>
               <p className="text-base text-center mb-6" style={{ color: 'hsl(var(--foreground))' }}>
-                Ask a grown-up to help. Tap your state.
+                Ask a grown-up to help. Tap your state to see your garden.
               </p>
 
               <div
@@ -445,6 +445,7 @@ const FirstGarden = () => {
                         setSelectedState(state);
                         setHardinessZone(info.zone);
                         setHardinessSubZone(info.subZone);
+                        setStep(4);
                       }}
                       className="text-left px-3 py-3 min-h-11 rounded-lg text-base transition-all truncate"
                       style={{

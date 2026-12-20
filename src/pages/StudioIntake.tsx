@@ -57,7 +57,7 @@ const StudioIntake = () => {
     'Where do you live?',
   ];
 
-  const handleFinish = () => {
+  const handleFinish = (zone = hardinessZone, subZone = hardinessSubZone) => {
     // Map goals to zone hz values
     const selectedZoneHz = goals.map(g => GOAL_OPTIONS.find(opt => opt.id === g)!.hz);
 
@@ -66,8 +66,8 @@ const StudioIntake = () => {
         fromIntake: true,
         environment: space,
         zoneHz: selectedZoneHz,
-        hardinessZone,
-        hardinessSubZone,
+        hardinessZone: zone,
+        hardinessSubZone: subZone,
         sun,
       },
     });
@@ -128,7 +128,7 @@ const StudioIntake = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                Tap one.
+                Tap one to go to the next question.
               </motion.p>
 
               <div className="wizard-choice-grid grid grid-cols-2 gap-3">
@@ -137,7 +137,7 @@ const StudioIntake = () => {
                   return (
                     <button
                       key={opt.id}
-                      onClick={() => setSpace(opt.id)}
+                      onClick={() => { setSpace(opt.id); setStep(1); }}
                       className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(var(--card))' : 'hsl(var(--card))',
@@ -194,7 +194,7 @@ const StudioIntake = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                Tap one.
+                Tap one to go to the next question.
               </motion.p>
 
               <div className="wizard-choice-grid grid grid-cols-2 gap-3">
@@ -203,7 +203,7 @@ const StudioIntake = () => {
                   return (
                     <button
                       key={opt.id}
-                      onClick={() => setSun(opt.id)}
+                      onClick={() => { setSun(opt.id); setStep(2); }}
                       className="wizard-choice flex flex-col items-start gap-2 p-3 min-h-28 rounded-2xl text-left transition-all duration-300"
                       style={{
                         background: isSelected ? 'hsl(var(--card))' : 'hsl(var(--card))',
@@ -254,7 +254,7 @@ const StudioIntake = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  Pick as many as you like.
+                  Pick as many as you like. Then press Next.
                 </motion.p>
                 {goals.length > 0 && (
                   <span
@@ -328,7 +328,7 @@ const StudioIntake = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                Ask a grown-up to help. You can skip this.
+                Ask a grown-up to help. Tap your state to see your plan, or skip this.
               </motion.p>
 
               {/* State selector */}
@@ -356,7 +356,7 @@ const StudioIntake = () => {
 
                 {showStateDropdown && (
                   <div
-                    className="absolute z-20 w-full mt-2 rounded-xl overflow-hidden"
+                    className="relative w-full mt-2 rounded-xl overflow-hidden"
                     style={{
                       background: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
@@ -403,6 +403,7 @@ const StudioIntake = () => {
                               }
                               setShowStateDropdown(false);
                               setStateSearch('');
+                              handleFinish(zoneData?.zone ?? null, zoneData?.subZone || null);
                             }}
                             className="w-full flex items-center justify-between px-4 py-3 min-h-11 text-left text-base transition-colors"
                             style={{
@@ -426,7 +427,7 @@ const StudioIntake = () => {
 
               {/* Skip note */}
               <p className="text-center text-base mt-4" style={{ color: 'hsl(var(--foreground))' }}>
-                Ready? Tap "Make My Plan".
+                Picking your state opens your plan.
               </p>
             </motion.div>
           )}
@@ -445,7 +446,7 @@ const StudioIntake = () => {
               Back
             </button>
           )}
-          <motion.button
+          {step >= 2 && <motion.button
             onClick={handleNext}
             disabled={!canAdvance}
             className="flex flex-1 max-w-xs ml-auto items-center justify-center gap-2 px-8 py-3 min-h-11 rounded-xl font-bold text-lg transition-all duration-300"
@@ -466,14 +467,14 @@ const StudioIntake = () => {
             } : {}}
             transition={{ boxShadow: { duration: 2, repeat: 0, ease: 'easeInOut' } }}
           >
-            {step === 3 ? 'Make My Plan' : 'Next'}
+            {step === 3 ? 'Skip and make my plan' : 'Next'}
             <motion.span
               animate={canAdvance ? { x: [0, 4, 0] } : {}}
               transition={{ duration: 1.2, repeat: 0, ease: 'easeInOut' }}
             >
               <ArrowRight className="w-6 h-6" />
             </motion.span>
-          </motion.button>
+          </motion.button>}
           </div>
 
           {!canAdvance && (
