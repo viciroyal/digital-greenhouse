@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, Leaf, Shield, Flower2, Check } from 'lucide-react';
+import { Picture, type PictureName } from '@/components/layout/gardenPictures';
+import { PictureButton, PictureLine } from '@/components/layout/toolParts';
 import type { MasterCrop } from '@/hooks/useMasterCrops';
 import { bugHelperInfo, simplePlantName } from './bugHelperInfo';
 
@@ -55,9 +56,9 @@ const classifySpecies = (
 };
 
 const TIERS = [
-  { key: 'culinary' as const, label: 'Herbs with strong smells', icon: Leaf, description: 'Learn about herbs and their smells. Smells do not keep every bug away.' },
-  { key: 'pest' as const, label: 'Plants to explore for garden protection', icon: Shield, description: 'Read what we know. Ask a grown-up to check before using any plant.' },
-  { key: 'fragrance' as const, label: 'Flowers and other helpers', icon: Flower2, description: 'Some flowers bring helpful insects. Other plants help cover the soil.' },
+  { key: 'culinary' as const, label: 'Herbs with strong smells', picture: 'plants' as PictureName, description: 'Learn about herbs and their smells. Smells do not keep every bug away.' },
+  { key: 'pest' as const, label: 'Plants to explore for garden protection', picture: 'scent' as PictureName, description: 'Read what we know. Ask a grown-up to check before you use any plant.' },
+  { key: 'fragrance' as const, label: 'Flowers and other helpers', picture: 'garden' as PictureName, description: 'Some flowers bring helpful insects. Other plants help cover the soil.' },
 ];
 
 const ScentCorridorPanel = ({ frequencyHz, chordCrops, allCrops }: ScentCorridorPanelProps) => {
@@ -80,21 +81,20 @@ const ScentCorridorPanel = ({ frequencyHz, chordCrops, allCrops }: ScentCorridor
       <div className="space-y-2">
         <p className="font-semibold text-lg">Meet your garden helpers</p>
         <p className="text-base leading-relaxed">Some bugs help our garden. Helper plants do not keep every bug away.</p>
-        <p className="text-sm text-muted-foreground">{aromatics.length} plants to explore. Learning about a plant does not add it to your garden.</p>
+        <p>{aromatics.length} plants to explore. Learning about a plant does not add it to your garden.</p>
       </div>
       {TIERS.map(tier => {
         const items = aromatics.filter(a => a.tier === tier.key);
         const isOpen = openTiers.has(tier.key);
         const showAll = expandedTiers.has(tier.key);
-        const Icon = tier.icon;
         return (
           <section key={tier.key} aria-label={tier.label} className="rounded-xl border border-border p-3 sm:p-4">
             <h4>
-              <button onClick={() => toggle(setOpenTiers, tier.key)} aria-expanded={isOpen}
+              <button type="button" onClick={() => toggle(setOpenTiers, tier.key)} aria-expanded={isOpen}
                 aria-controls={`bug-group-${tier.key}`} className="flex min-h-14 w-full items-center gap-3 text-left font-semibold text-lg">
-                <Icon aria-hidden="true" className="h-8 w-8 shrink-0 text-primary" />
+                <Picture name={tier.picture} className="h-8 w-8 text-primary" />
                 <span className="flex-1">{tier.label}</span>
-                <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                <Picture name={isOpen ? 'shut' : 'open'} /><span className="text-base font-normal">{isOpen ? 'Close' : 'Open'}</span>
               </button>
             </h4>
             <div id={`bug-group-${tier.key}`} hidden={!isOpen}>
@@ -107,24 +107,23 @@ const ScentCorridorPanel = ({ frequencyHz, chordCrops, allCrops }: ScentCorridor
                     const learning = learningIds.has(item.crop.id);
                     return (
                       <article key={item.crop.id} aria-label={name} className="rounded-xl border border-border bg-card p-4 space-y-3">
-                        <Icon aria-hidden="true" className="h-8 w-8 text-primary" />
+                        <Picture name={tier.picture} className="h-8 w-8 text-primary" />
                         <h5 className="text-xl font-semibold break-words">{name}</h5>
-                        {item.inRecipe && <p className="flex items-center gap-2 text-sm font-semibold"><Check aria-hidden="true" className="w-5 h-5" />Already in your garden</p>}
+                        {item.inRecipe && <PictureLine picture="done" className="font-semibold">Already in your garden</PictureLine>}
                         <p className="text-base leading-relaxed"><strong>How it helps: </strong>{info.help}</p>
-                        <button aria-expanded={learning} aria-controls={`bug-learn-${item.crop.id}`}
-                          onClick={() => toggle(setLearningIds, item.crop.id)}
-                          className="min-h-11 w-full rounded-xl border border-primary px-3 py-3 text-left font-semibold">
+                        <PictureButton picture={learning ? 'shut' : 'learn'} className="w-full" aria-expanded={learning} aria-controls={`bug-learn-${item.crop.id}`}
+                          onClick={() => toggle(setLearningIds, item.crop.id)}>
                           {learning ? `Close learning about ${name}` : `Learn about ${name}`}
-                        </button>
+                        </PictureButton>
                         <div id={`bug-learn-${item.crop.id}`} hidden={!learning} className="space-y-3">
                           <p><strong>Try this: </strong>{info.activity}</p>
                           <details className="rounded-lg bg-secondary p-3">
-                            <summary className="min-h-11 cursor-pointer py-2 font-semibold">For grown-ups — plant details</summary>
+                            <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 font-semibold"><Picture name="grownup" />For grown-ups: plant details</summary>
                             <div className="space-y-2 pt-2">
                               <p><strong>Full plant name: </strong>{item.crop.common_name || item.crop.name}</p>
                               {item.crop.scientific_name && <p><strong>Scientific name: </strong>{item.crop.scientific_name}</p>}
                               <p><strong>Garden notes: </strong>{item.crop.library_note || 'No plant notes yet.'}</p>
-                              <p>These notes are not instructions for making sprays or mixtures. Check local growing advice and the plant label before planting.</p>
+                              <p>These notes do not tell you how to make sprays or mixtures. Check local growing advice and the plant label before planting.</p>
                             </div>
                           </details>
                         </div>
@@ -133,10 +132,10 @@ const ScentCorridorPanel = ({ frequencyHz, chordCrops, allCrops }: ScentCorridor
                   })}
                 </div>
               )}
-              {items.length > 3 && <button className="mt-4 min-h-11 rounded-xl border border-border px-4 py-3 font-semibold"
+              {items.length > 3 && <PictureButton picture={showAll ? 'shut' : 'open'} className="mt-4"
                 aria-expanded={showAll} onClick={() => toggle(setExpandedTiers, tier.key)}>
                 {showAll ? 'Show fewer plants' : `See more plants (${items.length - 3} more)`}
-              </button>}
+              </PictureButton>}
             </div>
           </section>
         );

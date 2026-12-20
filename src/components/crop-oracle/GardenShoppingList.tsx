@@ -1,4 +1,5 @@
 import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
+import { Picture } from '@/components/layout/gardenPictures';
 import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -63,25 +64,25 @@ export default function GardenShoppingList({ tool, estimate }: { tool: keyof typ
       </ul>
       {ready.length === items.length && <p className="mt-4 rounded-xl bg-primary/10 p-3 text-base font-semibold">Your supplies are ready! Show your list to a grown-up. Check together before you plant.</p>}
       {tool === 'propagation' && <details className="mt-4 rounded-xl border border-border p-3">
-        <summary className="min-h-11 flex items-center cursor-pointer text-base font-semibold">How many seeds do I need?</summary>
+        <summary className="min-h-11 flex items-center gap-2 cursor-pointer text-base font-semibold"><Picture name="open" />How many seeds do I need?</summary>
         <ol className="mt-2 list-decimal pl-6 space-y-2 text-base leading-relaxed">
           <li>Measure your bed with a grown-up. Leave space for paths and each kind of plant.</li>
           <li>Read the packet’s plant spacing and row spacing. Mark the planting spots together. Count the spots for each plant.</li>
           <li>Follow the packet for how many seeds to sow. Some seeds will not sprout. A grown-up can help plan extras and remove extra seedlings later.</li>
           <li>Check how many seeds a packet holds before buying. Trees and some garden plants start as small plants, slips, or cloves — not seeds.</li>
         </ol>
-        <p className="mt-3 text-sm leading-relaxed">{seedNotice} The bed calculator uses equal strips and the plan’s spacing. Check packet row spacing with a grown-up; it may need more room.</p>
+        <p className="mt-3 text-base leading-relaxed">{seedNotice} The bed count uses equal strips and the plan’s spacing. Check the row spacing on the packet with a grown-up. The plants may need more room.</p>
       </details>}
       <div className="mt-4 rounded-xl bg-secondary p-3 text-base leading-relaxed">
-        <h5 className="font-semibold">My helping job</h5>
+        <h5 className="flex items-center gap-2 font-semibold"><Picture name="outside" />My helping job</h5>
         <p className="mt-1">{tool === 'propagation'
           ? 'Write the plant labels. Count your pots. With a grown-up, follow the seed packet for planting depth, water, and light.'
           : 'Write a label with your tree’s name. Gather your gloves and watering can. Help water only when the grown-up says it is safe.'}</p>
       </div>
-      <p className="mt-3 text-sm leading-relaxed">{tool === 'propagation'
+      <p className="mt-3 text-base leading-relaxed">{tool === 'propagation'
         ? 'A grow light or heat mat is not on this basic list. Ask a grown-up if your seeds need one. Only a grown-up sets up electrical equipment or mixes ingredients.'
         : 'Do not buy soil powders, fertilizer, or tree supports unless a grown-up checks that this tree needs them. Only a grown-up digs, lifts the tree, or mixes soil ingredients.'}</p>
-      <p className="mt-3 text-sm leading-relaxed">{list.save.isError ? list.save.error.message : list.load.isError ? list.load.error.message : list.save.isPending ? "Saving shopping list…" : "Your ticks are saved as you change them. Check quantities again if your bed changes."}</p>
+      <p className="mt-3 text-base leading-relaxed">{list.save.isError ? list.save.error.message : list.load.isError ? list.load.error.message : list.save.isPending ? "Saving shopping list…" : "Your ticks are saved as you change them. Check quantities again if your bed changes."}</p>
     </section>
   );
 }

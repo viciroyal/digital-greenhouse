@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Droplets, FlaskConical, Bug, Shovel, ExternalLink, Globe, Leaf } from 'lucide-react';
+import { Picture, type PictureName } from '@/components/layout/gardenPictures';
+import { OpenCloseButton, PictureButton, PictureLine } from '@/components/layout/toolParts';
 
 interface ProSuppliersPanelProps {
   zoneColor: string;
@@ -9,207 +9,102 @@ interface ProSuppliersPanelProps {
 
 type Category = 'gaLocal' | 'seeds' | 'coverCrops' | 'irrigation' | 'soilLabs' | 'inputs' | 'biocontrol';
 
-const CATEGORIES: { id: Category; label: string; icon: React.ReactNode; color: string }[] = [
-  { id: 'gaLocal', label: 'GA LOCAL', icon: <Globe className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
-  { id: 'seeds', label: 'SEEDS & STARTS', icon: <Shovel className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
-  { id: 'coverCrops', label: 'COVER CROPS', icon: <Leaf className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
-  { id: 'irrigation', label: 'IRRIGATION & DRIP', icon: <Droplets className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
-  { id: 'soilLabs', label: 'SOIL TESTING LABS', icon: <FlaskConical className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
-  { id: 'inputs', label: 'ORGANIC INPUTS', icon: <Shovel className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
-  { id: 'biocontrol', label: 'BIOCONTROL & IPM', icon: <Bug className="w-3.5 h-3.5" />, color: 'hsl(var(--muted-foreground))' },
+const CATEGORIES: { id: Category; label: string; picture: PictureName; about: string }[] = [
+  { id: 'gaLocal', label: 'Helpers in Georgia', picture: 'shop', about: 'Groups and shops in the state of Georgia.' },
+  { id: 'seeds', label: 'Seeds and small plants', picture: 'propagation', about: 'Places that sell seeds.' },
+  { id: 'coverCrops', label: 'Plants that cover soil', picture: 'cover', about: 'Cover plants grow over bare soil to protect it.' },
+  { id: 'irrigation', label: 'Watering tools', picture: 'watering', about: 'Drip watering sends water slowly to plant roots.' },
+  { id: 'soilLabs', label: 'Soil tests', picture: 'test', about: 'A soil test shows what is in the soil.' },
+  { id: 'inputs', label: 'Plant food and tools', picture: 'goods', about: 'Things a grown-up may add to soil, and garden tools.' },
+  { id: 'biocontrol', label: 'Helpful bugs', picture: 'scent', about: 'Some bugs eat the bugs that hurt plants.' },
 ];
 
-const SUPPLIERS: Record<Category, { name: string; url?: string; note: string; specialty: string }[]> = {
+/** `does` and `good` are plain-word notes for families. Names and links are the shops' own. */
+const SUPPLIERS: Record<Category, { name: string; url?: string; does: string; good: string }[]> = {
   gaLocal: [
-    { name: 'Georgia Organics', url: 'https://georgiaorganics.org', note: 'Farmer services, grants, accelerator program & local food network', specialty: 'GA farmer hub' },
-    { name: 'Rodale Institute SE', url: 'https://rodaleinstitute.org/about/facilities-and-campuses/regional-resource-centers/southeast-organic-center/', note: 'Southeast Organic Center in Chattahoochee Hills — research & education', specialty: 'Organic research' },
-    { name: 'EcoGEM Atlanta', url: 'https://www.eco-gem.com/gypsum-atlanta-ga/', note: 'OMRI-certified gypsum, soil conditioner for regenerative & organic ag', specialty: 'Gypsum & calcium' },
-    { name: 'Food Well Alliance', url: 'https://www.foodwellalliance.org', note: 'Community garden grants, compost deliveries, workshops in metro ATL', specialty: 'ATL gardens' },
-    { name: 'UGA Extension', url: 'https://extension.uga.edu', note: 'Free soil testing, pest ID, and county-specific growing guides for GA', specialty: 'Free soil tests' },
-    { name: 'Levity Farms', url: 'https://www.levityfarms.com', note: 'Local GA farm offering CSA shares — support regenerative land stewards', specialty: 'GA CSA' },
-    { name: 'Standard Feed & Seed', note: '2339 Brannen Rd SE, Atlanta GA 30316 • (404) 241-6922 — local farm supply store', specialty: 'Local farm supply' },
-    { name: 'Gangstas to Growers', url: 'https://www.gangstastogrowers.com', note: 'Worker-owned cooperatives — agriculture opportunities for at-risk & formerly incarcerated youth', specialty: 'Youth ag co-ops' },
-    { name: 'BluRoots Foundation', url: 'https://blurootsfoundation.org', note: 'Community gardening, food access & wellness education through local partnerships', specialty: 'Wellness & gardens' },
-    { name: 'Athens Land Trust', url: 'https://athenslandtrust.org', note: 'Farmer network, community gardens & CNG-certified farm support across GA', specialty: 'Land conservation' },
-    { name: 'West GA Farmers Co-op', url: 'https://growwestga.coop', note: 'Founded 1966 — sustainable agriculture cooperative serving West Georgia', specialty: 'Farmer co-op' },
-    { name: 'The Common Market GA', url: 'https://www.thecommonmarket.org', note: 'Values-based food distribution connecting local farms to Atlanta institutions', specialty: 'Food hub' },
-    { name: 'USDA NRCS', url: 'https://www.nrcs.usda.gov', note: 'Conservation programs, soil surveys, EQIP grants & technical assistance for farmers', specialty: 'Federal conservation' },
+    { name: 'Georgia Organics', url: 'https://georgiaorganics.org', does: 'Helps Georgia farmers with learning, grants and local food.', good: 'Georgia farmers' },
+    { name: 'Rodale Institute SE', url: 'https://rodaleinstitute.org/about/facilities-and-campuses/regional-resource-centers/southeast-organic-center/', does: 'A research and learning center for organic farming in Chattahoochee Hills.', good: 'Organic farming research' },
+    { name: 'EcoGEM Atlanta', url: 'https://www.eco-gem.com/gypsum-atlanta-ga/', does: 'Sells gypsum, a mineral some growers add to soil. Listed for organic use.', good: 'Gypsum and calcium' },
+    { name: 'Food Well Alliance', url: 'https://www.foodwellalliance.org', does: 'Gives garden grants, compost and classes around Atlanta.', good: 'Atlanta community gardens' },
+    { name: 'UGA Extension', url: 'https://extension.uga.edu', does: 'Offers soil tests, bug and plant help, and growing guides for each Georgia county.', good: 'Soil tests and growing guides' },
+    { name: 'Levity Farms', url: 'https://www.levityfarms.com', does: 'A Georgia farm. Families can sign up for a share of its harvest.', good: 'Farm food shares' },
+    { name: 'Standard Feed & Seed', does: 'A local farm supply store. 2339 Brannen Rd SE, Atlanta GA 30316. Phone (404) 241-6922.', good: 'Local farm supplies' },
+    { name: 'Gangstas to Growers', url: 'https://www.gangstastogrowers.com', does: 'Worker-owned groups that give farming jobs to young people, including young people leaving prison.', good: 'Youth farm jobs' },
+    { name: 'BluRoots Foundation', url: 'https://blurootsfoundation.org', does: 'Teaches community gardening, food access and wellness with local partners.', good: 'Gardens and wellness' },
+    { name: 'Athens Land Trust', url: 'https://athenslandtrust.org', does: 'Supports farmers and community gardens across Georgia.', good: 'Protecting land' },
+    { name: 'West GA Farmers Co-op', url: 'https://growwestga.coop', does: 'A farmers’ group in West Georgia. It started in 1966.', good: 'Farmers working together' },
+    { name: 'The Common Market GA', url: 'https://www.thecommonmarket.org', does: 'Brings food from local farms to Atlanta organizations.', good: 'Local food delivery' },
+    { name: 'USDA NRCS', url: 'https://www.nrcs.usda.gov', does: 'A United States government service. It gives soil maps, grants and advice to farmers.', good: 'Government help for land care' },
   ],
   seeds: [
-    { name: 'Georgia Seed & Garden', url: 'https://georgiaseeds.com', note: 'GA-specific growing instructions with heirloom & open-pollinated seed', specialty: 'GA heirloom' },
-    { name: 'Southern Exposure Seed Exchange', url: 'https://www.southernexposure.com', note: 'Heritage & heirloom varieties bred for the South — seed saving focus', specialty: 'Southern heritage' },
-    { name: 'Sow True Seed', url: 'https://sowtrueseed.com', note: 'Appalachian-based, open-pollinated & organic seed for SE climate', specialty: 'SE organic seed' },
-    { name: 'Seed Savers Exchange', url: 'https://www.seedsavers.org', note: 'Heirloom seed library — preserving 20,000+ rare & heritage varieties', specialty: 'Seed sovereignty' },
-    { name: 'Fruition Seeds', url: 'https://www.fruitionseeds.com', note: 'Organic seeds with detailed growing guides & variety trial data', specialty: 'Growing guides' },
+    { name: 'Georgia Seed & Garden', url: 'https://georgiaseeds.com', does: 'Sells heirloom seeds with growing steps for Georgia. Heirloom seeds are old kinds saved by families.', good: 'Georgia seeds' },
+    { name: 'Southern Exposure Seed Exchange', url: 'https://www.southernexposure.com', does: 'Sells heirloom seeds grown for the South. Teaches seed saving.', good: 'Southern seeds' },
+    { name: 'Sow True Seed', url: 'https://sowtrueseed.com', does: 'Sells organic seeds for the Southeast. Based in the Appalachian mountains.', good: 'Southeast organic seeds' },
+    { name: 'Seed Savers Exchange', url: 'https://www.seedsavers.org', does: 'Keeps and shares more than 20,000 rare heirloom seed kinds.', good: 'Saving seeds' },
+    { name: 'Fruition Seeds', url: 'https://www.fruitionseeds.com', does: 'Sells organic seeds with detailed growing guides.', good: 'Growing guides' },
   ],
   irrigation: [
-    { name: 'DripWorks', url: 'https://www.dripworks.com', note: 'Full drip irrigation kits, timers & fittings', specialty: 'Drip systems' },
-    { name: 'Drip Depot', url: 'https://www.dripdepot.com', note: 'Affordable drip tape, emitters & micro-sprinklers', specialty: 'Budget drip' },
-    { name: 'Jain Irrigation', url: 'https://www.jainsusa.com', note: 'Commercial-grade drip tape & micro-irrigation', specialty: 'Farm scale' },
-    { name: 'Netafim', url: 'https://www.netafimusa.com', note: 'Precision drip irrigation for high tunnel & field', specialty: 'Precision ag' },
+    { name: 'DripWorks', url: 'https://www.dripworks.com', does: 'Sells drip watering kits, timers and parts.', good: 'Drip watering kits' },
+    { name: 'Drip Depot', url: 'https://www.dripdepot.com', does: 'Sells lower-cost drip tape and small sprinklers.', good: 'Lower-cost drip watering' },
+    { name: 'Jain Irrigation', url: 'https://www.jainsusa.com', does: 'Sells drip watering tape made for farms.', good: 'Farm-size watering' },
+    { name: 'Netafim', url: 'https://www.netafimusa.com', does: 'Sells exact drip watering for covered growing tunnels and fields.', good: 'Exact watering' },
   ],
   soilLabs: [
-    { name: 'Logan Labs', url: 'https://www.loganlabs.com', note: 'Standard & Mehlich-3 soil tests, tissue analysis', specialty: 'Mineral balancing' },
-    { name: 'A&L Great Lakes', url: 'https://www.algreatlakes.com', note: 'Comprehensive soil, plant tissue & water testing', specialty: 'Full spectrum' },
-    { name: 'Earthfort (formerly SFI)', url: 'https://earthfort.com', note: 'Soil food web / biological assay — bacteria, fungi ratios', specialty: 'Biology testing' },
-    { name: 'Ward Labs', url: 'https://www.wardlab.com', note: 'Affordable baseline soil & water tests', specialty: 'Budget testing' },
+    { name: 'Logan Labs', url: 'https://www.loganlabs.com', does: 'Tests soil and plant leaves for minerals.', good: 'Mineral tests' },
+    { name: 'A&L Great Lakes', url: 'https://www.algreatlakes.com', does: 'Tests soil, plant leaves and water.', good: 'Many kinds of tests' },
+    { name: 'Earthfort (formerly SFI)', url: 'https://earthfort.com', does: 'Tests the tiny living things in soil, such as bacteria and fungi.', good: 'Soil life tests' },
+    { name: 'Ward Labs', url: 'https://www.wardlab.com', does: 'Lower-cost basic soil and water tests.', good: 'Lower-cost tests' },
   ],
   inputs: [
-    { name: 'Seven Springs Farm', url: 'https://www.7springsfarm.com', note: 'Minerals, foliar sprays, bio-stimulants, fish hydrolysate', specialty: 'Mineral programs' },
-    { name: 'Build-A-Soil', url: 'https://www.buildasoil.com', note: 'Living soil kits, worm castings, cover crop seed, amendments', specialty: 'Living soil' },
-    { name: 'Fedco OGS', url: 'https://www.fedcoseeds.com/ogs', note: 'OMRI-listed organic fertilizers & amendments, bulk pricing', specialty: 'Northeast supply' },
-    { name: 'KIS Organics', url: 'https://www.kisorganics.com', note: 'Biochar, nutrient packs, water-only soil mixes', specialty: 'No-till soil' },
-    { name: 'Redmond Minerals', url: 'https://www.redmond.life', note: 'Real Salt, volcanic conditioner, trace mineral clay', specialty: 'Trace minerals' },
-    { name: 'Neversink Tools', url: 'https://neversinktools.com', note: 'No-till market garden tools — tilthers, broadforks, bed prep & harvest gear', specialty: 'No-till tools' },
+    { name: 'Seven Springs Farm', url: 'https://www.7springsfarm.com', does: 'Sells minerals, leaf sprays and fish-based plant food.', good: 'Minerals' },
+    { name: 'Build-A-Soil', url: 'https://www.buildasoil.com', does: 'Sells soil kits, worm castings and cover seed. Worm castings are worm droppings that feed soil.', good: 'Living soil' },
+    { name: 'Fedco OGS', url: 'https://www.fedcoseeds.com/ogs', does: 'Sells organic plant food in large amounts. Items are listed for organic use.', good: 'Northeast supplies' },
+    { name: 'KIS Organics', url: 'https://www.kisorganics.com', does: 'Sells biochar and soil mixes that only need water. Biochar is charcoal made for soil.', good: 'Soil mixes' },
+    { name: 'Redmond Minerals', url: 'https://www.redmond.life', does: 'Sells salt, volcanic soil conditioner and mineral clay.', good: 'Minerals needed in small amounts' },
+    { name: 'Neversink Tools', url: 'https://neversinktools.com', does: 'Sells hand tools for growing without digging up the soil.', good: 'No-dig tools' },
   ],
   biocontrol: [
-    { name: 'Arbico Organics', url: 'https://www.arbico-organics.com', note: 'Beneficial insects, nematodes, organic pest control', specialty: 'Full IPM catalog' },
-    { name: 'Koppert Biological', url: 'https://www.koppert.com', note: 'Commercial biocontrol — predatory mites, parasitic wasps', specialty: 'Commercial IPM' },
-    { name: 'Insect Lore / BIOLINE', url: 'https://www.biolineagrosciences.com', note: 'Greenhouse-grade biocontrol for high tunnel production', specialty: 'High tunnel IPM' },
-    { name: 'Peaceful Valley (PVFS)', url: 'https://www.groworganic.com', note: 'Beneficial insects, organic sprays, cover crop seed', specialty: 'Organic supply' },
+    { name: 'Arbico Organics', url: 'https://www.arbico-organics.com', does: 'Sells helpful insects and organic bug control.', good: 'Helpful insects' },
+    { name: 'Koppert Biological', url: 'https://www.koppert.com', does: 'Sells helpful mites and tiny wasps for large growers.', good: 'Large growers' },
+    { name: 'Insect Lore / BIOLINE', url: 'https://www.biolineagrosciences.com', does: 'Sells helpful insects for greenhouses and growing tunnels.', good: 'Greenhouses' },
+    { name: 'Peaceful Valley (PVFS)', url: 'https://www.groworganic.com', does: 'Sells helpful insects, organic sprays and cover seed.', good: 'Organic supplies' },
   ],
   coverCrops: [
-    { name: 'Green Cover Seed', url: 'https://www.greencoverseed.com', note: 'Multi-species cover crop mixes, soil health blends & SmartMix calculator', specialty: 'Custom mixes' },
-    { name: 'Southern Cover Crops', url: 'https://southerncovercrops.com', note: 'SE-adapted cover crop seed — crimson clover, sunn hemp, cowpeas & more', specialty: 'Southern varieties' },
-    { name: 'Albert Lea Seed', url: 'https://www.alseed.com', note: 'Cover crop seed, pollinator mixes & organic options with bulk pricing', specialty: 'Bulk cover seed' },
-    { name: 'Welter Seed & Honey', url: 'https://www.welterseed.com', note: 'Cover crops, native grasses & wildflower mixes for pollinator habitat', specialty: 'Pollinator habitat' },
-    { name: 'King\'s AgriSeeds', url: 'https://www.kingsagriseeds.com', note: 'High-performance cover crop blends, forage mixes & no-till solutions', specialty: 'No-till blends' },
+    { name: 'Green Cover Seed', url: 'https://www.greencoverseed.com', does: 'Sells mixes of cover plants and has a mix calculator.', good: 'Custom mixes' },
+    { name: 'Southern Cover Crops', url: 'https://southerncovercrops.com', does: 'Sells cover seed for the Southeast, such as crimson clover, sunn hemp and cowpeas.', good: 'Southern cover plants' },
+    { name: 'Albert Lea Seed', url: 'https://www.alseed.com', does: 'Sells cover seed and flower mixes for bees, with organic choices.', good: 'Large amounts of seed' },
+    { name: 'Welter Seed & Honey', url: 'https://www.welterseed.com', does: 'Sells cover plants, native grasses and wildflower mixes.', good: 'Homes for bees and butterflies' },
+    { name: 'King\'s AgriSeeds', url: 'https://www.kingsagriseeds.com', does: 'Sells cover plant and animal-feed mixes.', good: 'No-dig mixes' },
   ],
 };
 
-const ProSuppliersPanel = ({ zoneColor, zoneName }: ProSuppliersPanelProps) => {
+const ProSuppliersPanel = (_props: ProSuppliersPanelProps) => {
   const [open, setOpen] = useState(true);
   const [activeCategory, setActiveCategory] = useState<Category>('irrigation');
+  const category = CATEGORIES.find(c => c.id === activeCategory)!;
 
   return (
-    <div
-      className="rounded-xl overflow-hidden"
-      style={{
-        background: 'hsl(var(--card))',
-        border: '1px solid hsl(var(--border))',
-      }}
-    >
-      {/* Header */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full px-4 py-3 flex items-center gap-2 text-left"
-      >
-        <Shovel className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
-        <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
-          Get supplies with a grown-up
-        </span>
-        <ChevronDown
-          className="w-3 h-3 ml-auto transition-transform"
-          style={{
-            color: 'hsl(var(--muted-foreground))',
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
-        />
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 pb-4 space-y-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
-
-              {/* Category tabs */}
-              <div className="flex flex-wrap gap-1.5 pt-3">
-                {CATEGORIES.map(cat => {
-                  const isActive = activeCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => setActiveCategory(cat.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-body tracking-wide transition-all"
-                      style={{
-                        background: isActive ? `${cat.color}15` : 'hsl(var(--card))',
-                        border: `1.5px solid ${isActive ? cat.color : 'hsl(var(--foreground))'}`,
-                        color: isActive ? cat.color : 'hsl(var(--muted-foreground))',
-                        boxShadow: isActive ? `0 0 10px ${cat.color}15` : 'none',
-                      }}
-                    >
-                      {cat.icon}
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Supplier cards */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeCategory}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.15 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-                >
-                  {SUPPLIERS[activeCategory].map(supplier => {
-                    const catColor = CATEGORIES.find(c => c.id === activeCategory)?.color || 'hsl(var(--foreground))';
-                    const Wrapper = supplier.url ? 'a' : 'div';
-                    const linkProps = supplier.url ? { href: supplier.url, target: '_blank' as const, rel: 'noopener noreferrer' } : {};
-                    return (
-                      <Wrapper
-                        key={supplier.name}
-                        {...linkProps}
-                        className="group px-3 py-2.5 rounded-lg transition-all hover:scale-[1.01]"
-                        style={{
-                          background: 'hsl(var(--card))',
-                          border: '1px solid hsl(var(--border))',
-                        }}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-body font-bold" style={{ color: catColor }}>
-                            {supplier.name}
-                          </span>
-                          {supplier.url && (
-                            <ExternalLink
-                              className="w-2.5 h-2.5 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
-                              style={{ color: 'hsl(var(--muted-foreground))' }}
-                            />
-                          )}
-                        </div>
-                        <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          {supplier.note}
-                        </p>
-                        <span
-                          className="inline-block mt-1 px-1.5 py-0.5 rounded text-sm font-body"
-                          style={{
-                            background: `${catColor}10`,
-                            color: `${catColor}`,
-                            border: `1px solid ${catColor}25`,
-                          }}
-                        >
-                          {supplier.specialty}
-                        </span>
-                      </Wrapper>
-                    );
-                  })}
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Pro tip */}
-              <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                <span className="text-sm font-body tracking-widest block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  💡 PRO TIP
-                </span>
-                <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  Get a soil test from Logan Labs or Earthfort <span className="font-bold">before</span> ordering amendments.
-                  Match your inputs to actual deficiencies — not guesswork. A $30 test can save $300 in wrong amendments.
-                </p>
-              </div>
-
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-base leading-relaxed">
+      <OpenCloseButton open={open} name="the shop list" onClick={() => setOpen(!open)} />
+      {open && <div className="space-y-3">
+        <p>Choose one kind of supply. Then read the list.</p>
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map(cat => <PictureButton key={cat.id} picture={cat.picture} chosen={activeCategory === cat.id} onClick={() => setActiveCategory(cat.id)}>{cat.label}</PictureButton>)}
+        </div>
+        <section aria-label={category.label} className="space-y-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name={category.picture} />{category.label}</h5>
+          <p>{category.about}</p>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {SUPPLIERS[activeCategory].map(supplier => <li key={supplier.name} className="space-y-1 rounded-xl border border-border p-3">
+              <p className="font-semibold">{supplier.name}</p>
+              <p><strong>What it does:</strong> {supplier.does}</p>
+              <p><strong>Good for:</strong> {supplier.good}</p>
+              {supplier.url && <a className="inline-flex min-h-11 items-center gap-2 text-primary underline" href={supplier.url} target="_blank" rel="noopener noreferrer"><Picture name="link" />Open the {supplier.name} website</a>}
+            </li>)}
+          </ul>
+        </section>
+        <PictureLine picture="test" className="rounded-xl bg-secondary p-3">Get a soil test before you buy anything to add to the soil. Logan Labs and Earthfort are two test labs. Buy only what the test shows the soil needs.</PictureLine>
+      </div>}
     </div>
   );
 };

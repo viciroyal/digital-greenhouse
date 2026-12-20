@@ -58,7 +58,7 @@ describe('Seed and tree shopping lists', () => {
     render(<GardenToolLesson tool="propagation" onClose={() => {}}>Details</GardenToolLesson>);
     const seeds = await screen.findByRole('checkbox', { name: 'Seed packets' });
     fireEvent.click(seeds);
-    fireEvent.click(screen.getByText('For grown-ups — more details'));
+    fireEvent.click(screen.getByText('Open the grown-up details'));
     await waitFor(() => expect(seeds).toBeChecked());
     expect(screen.getByRole('status')).toHaveTextContent('1 of 6 items ready');
   });

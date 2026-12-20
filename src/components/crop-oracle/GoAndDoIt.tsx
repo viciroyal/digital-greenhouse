@@ -1,9 +1,12 @@
 import { JOURNEY_STEPS, type JourneyStepId } from '@/lib/gardenJourney';
 import { Picture } from '@/components/layout/gardenPictures';
 
-/** One real garden job for the step: leave the screen, do it, come back. */
-export default function GoAndDoIt({ step, className = '' }: { step: JourneyStepId; className?: string }) {
-  const job = JOURNEY_STEPS.find(item => item.id === step)!.job;
+export interface GardenJob { text: string; bring: string; feel?: string; grownUp?: boolean; back: string }
+
+/** One real garden job: leave the screen, do it, come back. Give a step, or a tool's own job. */
+export default function GoAndDoIt({ step, job: ownJob, className = '' }: { step?: JourneyStepId; job?: GardenJob; className?: string }) {
+  const job: GardenJob | undefined = ownJob ?? JOURNEY_STEPS.find(item => item.id === step)?.job;
+  if (!job) return null;
   return (
     <section className={`go-do ${className}`} aria-label="Go and do it">
       <h3 className="flex items-center gap-2 text-xl font-bubble"><Picture name="outside" className="h-6 w-6" />Go and do it</h3>

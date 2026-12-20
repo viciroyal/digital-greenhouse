@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Sprout, Droplets, Thermometer, Sun, Clock, Leaf, Snowflake, CalendarDays, Beaker } from 'lucide-react';
 import EcoParadigmCard from '@/components/community/EcoParadigmCard';
 import GACommunityResources from '@/components/community/GACommunityResources';
 import PropagationReadiness from '@/components/crop-oracle/PropagationReadiness';
+import { Picture, type PictureName } from '@/components/layout/gardenPictures';
+import { OpenCloseButton, PictureButton, PictureLine } from '@/components/layout/toolParts';
 
 interface PropagationPanelProps {
   zoneColor: string;
@@ -42,130 +42,93 @@ const FIRST_FROST_BY_ZONE: Record<number, { month: number; day: number; label: s
   13: { month: 12, day: 31, label: 'Year-round' },
 };
 
-/* ─── Seed starting timeline entries (weeks before last frost) ─── */
+/* ─── Weeks before the last frost to start seeds indoors. Numbers are the working values. ─── */
 const SEED_TIMING = [
-  { crop: 'Peppers & Eggplant', weeksBefore: 10, icon: '🫑', tray: '50-cell', category: 'warm' },
+  { crop: 'Peppers and eggplant', weeksBefore: 10, icon: '🫑', tray: '50-cell', category: 'warm' },
   { crop: 'Tomatoes', weeksBefore: 8, icon: '🍅', tray: '50-cell', category: 'warm' },
-  { crop: 'Broccoli & Cabbage', weeksBefore: 8, icon: '🥦', tray: '72-cell', category: 'cool' },
-  { crop: 'Lettuce & Greens', weeksBefore: 6, icon: '🥬', tray: '72-cell', category: 'cool' },
-  { crop: 'Squash & Cucumbers', weeksBefore: 4, icon: '🥒', tray: '50-cell', category: 'warm' },
-  { crop: 'Herbs (Basil, Cilantro)', weeksBefore: 6, icon: '🌿', tray: '72-cell', category: 'warm' },
-  { crop: 'Onions & Leeks', weeksBefore: 12, icon: '🧅', tray: '128-cell', category: 'cool' },
-  { crop: 'Flowers & Pollinators', weeksBefore: 8, icon: '🌸', tray: '128-cell', category: 'warm' },
+  { crop: 'Broccoli and cabbage', weeksBefore: 8, icon: '🥦', tray: '72-cell', category: 'cool' },
+  { crop: 'Lettuce and greens', weeksBefore: 6, icon: '🥬', tray: '72-cell', category: 'cool' },
+  { crop: 'Squash and cucumbers', weeksBefore: 4, icon: '🥒', tray: '50-cell', category: 'warm' },
+  { crop: 'Herbs (basil, cilantro)', weeksBefore: 6, icon: '🌿', tray: '72-cell', category: 'warm' },
+  { crop: 'Onions and leeks', weeksBefore: 12, icon: '🧅', tray: '128-cell', category: 'cool' },
+  { crop: 'Flowers', weeksBefore: 8, icon: '🌸', tray: '128-cell', category: 'warm' },
 ];
 
-/* ─── Fall/winter crop timing (weeks before first frost) ─── */
+/* ─── Weeks before the first frost for fall and winter plants ─── */
 const FALL_TIMING = [
-  { crop: 'Garlic (Hardneck)', weeksBefore: 4, icon: '🧄', method: 'Direct sow cloves', note: '4–6 wk before first frost, 4" deep, mulch heavy' },
-  { crop: 'Cover Crop (Crimson Clover)', weeksBefore: 6, icon: '🌾', method: 'Broadcast seed', note: '6–8 wk before frost — fixes nitrogen, protects soil' },
-  { crop: 'Cover Crop (Winter Rye)', weeksBefore: 4, icon: '🌿', method: 'Broadcast seed', note: 'Scavenges nutrients, prevents erosion through winter' },
-  { crop: 'Fall Brassicas (Kale, Collards)', weeksBefore: 12, icon: '🥬', method: '72-cell transplant', note: 'Start indoors 12 wk before frost, transplant at 8 wk' },
-  { crop: 'Fall Lettuce & Greens', weeksBefore: 8, icon: '🥗', method: '72-cell or direct', note: 'Succession sow every 2 weeks for continuous harvest' },
-  { crop: 'Overwintering Onions', weeksBefore: 8, icon: '🧅', method: '128-cell or sets', note: 'Plant sets or starts 8 wk before frost for spring bulbs' },
-  { crop: 'Daikon Radish (Tillage)', weeksBefore: 6, icon: '🥕', method: 'Direct sow', note: 'Bio-drills compacted soil — dies in freeze, no removal needed' },
-  { crop: 'Fava Beans (N-Fixer)', weeksBefore: 4, icon: '🫘', method: 'Direct sow', note: 'Hardy to 10°F — fixes nitrogen, edible tops & beans' },
-  { crop: 'Austrian Winter Peas', weeksBefore: 6, icon: '🟢', method: 'Direct sow', note: 'Cold-hardy N-fixer — sow 6–8 wk before frost, inoculate with rhizobium for max fixation' },
-  { crop: 'Hairy Vetch', weeksBefore: 6, icon: '🌱', method: 'Broadcast seed', note: 'Premier N-fixer, up to 200 lb N/acre — mix with winter rye for best results, mow in spring' },
+  { crop: 'Garlic (hardneck)', weeksBefore: 4, icon: '🧄', method: 'Plant cloves in the ground', note: 'Plant 4–6 weeks before first frost, 4 inches deep. Cover with thick mulch.' },
+  { crop: 'Crimson clover (cover plant)', weeksBefore: 6, icon: '🌾', method: 'Scatter seed', note: 'Sow 6–8 weeks before frost. Adds nitrogen and protects soil.' },
+  { crop: 'Winter rye (cover plant)', weeksBefore: 4, icon: '🌿', method: 'Scatter seed', note: 'Holds plant food in the soil. Stops soil washing away in winter.' },
+  { crop: 'Kale and collards for fall', weeksBefore: 12, icon: '🥬', method: '72-cell tray, then plant outside', note: 'Start indoors 12 weeks before frost. Move outside at 8 weeks.' },
+  { crop: 'Fall lettuce and greens', weeksBefore: 8, icon: '🥗', method: '72-cell tray or seeds in the ground', note: 'Plant a few more every 2 weeks to keep picking.' },
+  { crop: 'Onions that stay over winter', weeksBefore: 8, icon: '🧅', method: '128-cell tray or small bulbs', note: 'Plant 8 weeks before frost for spring bulbs.' },
+  { crop: 'Daikon radish', weeksBefore: 6, icon: '🥕', method: 'Seeds in the ground', note: 'Its long root loosens hard soil. Frost kills it, so it does not need pulling.' },
+  { crop: 'Fava beans', weeksBefore: 4, icon: '🫘', method: 'Seeds in the ground', note: 'Lives through cold down to 10°F. Adds nitrogen. Tops and beans can be eaten.' },
+  { crop: 'Austrian winter peas', weeksBefore: 6, icon: '🟢', method: 'Seeds in the ground', note: 'Sow 6–8 weeks before frost. Adds nitrogen. Coat the seed with rhizobium, a helpful bacteria, first.' },
+  { crop: 'Hairy vetch', weeksBefore: 6, icon: '🌱', method: 'Scatter seed', note: 'Adds up to 200 lb of nitrogen per acre. Mix with winter rye. Mow in spring.' },
 ];
 
 const TRAY_SIZES = [
-  {
-    cells: 50,
-    label: '50-Cell',
-    cellSize: '2"×2"',
-    bestFor: 'Large transplants — tomatoes, peppers, eggplant, squash. Ideal for farm & high tunnel.',
-    weeksInTray: '4–6 weeks',
-    rootDepth: 'Deep taproot crops',
-    icon: '🫑',
-  },
-  {
-    cells: 72,
-    label: '72-Cell',
-    cellSize: '1.5"×1.5"',
-    bestFor: 'Standard transplants — brassicas, herbs, lettuce, chard. Great all-around choice.',
-    weeksInTray: '3–5 weeks',
-    rootDepth: 'Medium root crops',
-    icon: '🥬',
-  },
-  {
-    cells: 128,
-    label: '128-Cell',
-    cellSize: '1"×1"',
-    bestFor: 'Micro starts — onions, leeks, flowers, microgreens. Perfect for containers & windowsills.',
-    weeksInTray: '2–4 weeks',
-    rootDepth: 'Shallow / fibrous roots',
-    icon: '🌿',
-  },
+  { cells: 50, label: '50-cell tray', cellSize: '2 inches × 2 inches', bestFor: 'Big plants: tomatoes, peppers, eggplant, squash.', weeksInTray: '4–6 weeks', rootDepth: 'Plants with deep roots' },
+  { cells: 72, label: '72-cell tray', cellSize: '1.5 inches × 1.5 inches', bestFor: 'Most plants: cabbage family, herbs, lettuce, chard.', weeksInTray: '3–5 weeks', rootDepth: 'Plants with medium roots' },
+  { cells: 128, label: '128-cell tray', cellSize: '1 inch × 1 inch', bestFor: 'Tiny starts: onions, leeks, flowers. Good for pots and windowsills.', weeksInTray: '2–4 weeks', rootDepth: 'Plants with shallow roots' },
 ];
 
 const GERMINATION_MIX = {
-  name: 'Seed Starting Mix (Germination-Grade)',
-  note: 'Sterile, fine-textured, low-nutrient — seedlings need structure, not food. Heavy feeds cause damping-off.',
+  name: 'Seed-starting mix',
+  note: 'Use a clean, fine mix with little plant food. Too much food can make seedlings rot.',
   recipe: [
-    { part: '2 parts', ingredient: 'Coco Coir (fine)', purpose: 'Moisture retention without compaction' },
-    { part: '1 part', ingredient: 'Perlite (#3 grade)', purpose: 'Aeration & drainage — prevents damping-off' },
-    { part: '1 part', ingredient: 'Vermiculite (fine)', purpose: 'Holds moisture at seed contact zone' },
-    { part: '¼ part', ingredient: 'Worm Castings (sifted)', purpose: 'Gentle biology — not heavy feeding' },
-    { part: '1 tbsp/gal', ingredient: 'Mycorrhizal Inoculant', purpose: 'Colonize roots from day one' },
+    { part: '2 parts', ingredient: 'Coco Coir (fine)', purpose: 'Coconut fiber. Holds water without packing down.' },
+    { part: '1 part', ingredient: 'Perlite (#3 grade)', purpose: 'Light white bits. They let air and water through.' },
+    { part: '1 part', ingredient: 'Vermiculite (fine)', purpose: 'Holds water near the seed.' },
+    { part: '¼ part', ingredient: 'Worm Castings (sifted)', purpose: 'Worm droppings. A gentle food.' },
+    { part: '1 tbsp/gal', ingredient: 'Mycorrhizal Inoculant', purpose: 'Helpful fungi for roots.' },
   ],
-  doNot: 'Do NOT use garden compost, potting soil, or raw amendments — too hot for germination. No fertilizer until first true leaves.',
+  doNot: 'Do not use garden compost, potting soil or strong plant food to start seeds. Give no fertilizer until the first true leaves.',
 };
 
-const PROPAGATION_STEPS = [
-  {
-    step: 1,
-    label: 'MIX & MOISTEN',
-    desc: 'Use a fine germination mix (see recipe below). Pre-moisten until it holds shape when squeezed — no dripping. Never use garden soil or heavy compost for seed starting.',
-    icon: <Droplets className="w-3 h-3" />,
-    color: 'hsl(var(--muted-foreground))',
-  },
-  {
-    step: 2,
-    label: 'SOW AT DEPTH',
-    desc: 'Rule of thumb: plant 2× the seed diameter deep. Tiny seeds (lettuce, basil) surface-sow with light press.',
-    icon: <Sprout className="w-3 h-3" />,
-    color: 'hsl(var(--muted-foreground))',
-  },
-  {
-    step: 3,
-    label: 'DOME & WARM',
-    desc: 'Cover with humidity dome. Keep 70–80°F for warm crops (peppers, tomatoes) or 60–70°F for cool crops (brassicas).',
-    icon: <Thermometer className="w-3 h-3" />,
-    color: 'hsl(var(--destructive))',
-  },
-  {
-    step: 4,
-    label: 'LIGHT ON EMERGENCE',
-    desc: 'Remove dome at first sprout. Provide 14–16hrs light. Keep 2–4" from seedlings to prevent leggy growth.',
-    icon: <Sun className="w-3 h-3" />,
-    color: 'hsl(var(--muted-foreground))',
-  },
-  {
-    step: 5,
-    label: 'HARDEN OFF',
-    desc: '7–10 days before transplant: move trays outside 2hrs/day, increasing daily. Builds wind and UV tolerance.',
-    icon: <Leaf className="w-3 h-3" />,
-    color: 'hsl(var(--muted-foreground))',
-  },
-  {
-    step: 6,
-    label: 'TRANSPLANT',
-    desc: 'Water tray 1hr before. Transplant in evening or overcast day. Bury to first true leaves for tomatoes.',
-    icon: <Clock className="w-3 h-3" />,
-    color: 'hsl(var(--muted-foreground))',
-  },
+const PROPAGATION_STEPS: { label: string; desc: string; picture: PictureName }[] = [
+  { label: 'Mix and wet', picture: 'mix', desc: 'Use a fine seed-starting mix. Wet it until it holds its shape when squeezed, with no dripping. Do not use garden soil or heavy compost.' },
+  { label: 'Plant the seed', picture: 'propagation', desc: 'Plant a seed 2 times as deep as the seed is wide. Press tiny seeds, such as lettuce and basil, onto the top.' },
+  { label: 'Cover and keep warm', picture: 'goods', desc: 'Put a clear cover on the tray. Keep 70–80°F for warm plants, such as peppers and tomatoes. Keep 60–70°F for cool plants, such as cabbage.' },
+  { label: 'Give light', picture: 'learn', desc: 'Take the cover off at the first sprout. Give 14–16 hours of light. Keep the light 2–4 inches above the seedlings.' },
+  { label: 'Get used to outside', picture: 'outside', desc: 'Start 7–10 days before planting outside. Put trays outside for 2 hours. Add more time each day.' },
+  { label: 'Plant outside', picture: 'plant', desc: 'Water the tray 1 hour before. Plant in the evening or on a cloudy day. Bury tomatoes up to their first true leaves.' },
 ];
 
 const SEED_SOURCES = [
-  { name: 'Baker Creek Heirloom', type: 'Heirloom / Open-Pollinated', note: 'Non-GMO, rare varieties' },
-  { name: 'Johnny\'s Selected Seeds', type: 'Professional / Organic', note: 'Trialed for performance' },
-  { name: 'High Mowing Organic', type: '100% Organic', note: 'Northeast-adapted varieties' },
-  { name: 'Seed Savers Exchange', type: 'Heritage / Community', note: 'Preservation-focused' },
-  { name: 'Southern Exposure', type: 'Regional / Heat-adapted', note: 'Southern climate varieties' },
-  { name: 'Local Seed Library', type: 'Community', note: 'Locally-adapted, free exchange' },
+  { name: 'Baker Creek Heirloom', type: 'Heirloom seeds', note: 'Rare kinds. Not genetically modified.' },
+  { name: 'Johnny\'s Selected Seeds', type: 'Organic and farm seeds', note: 'Tested for how well they grow.' },
+  { name: 'High Mowing Organic', type: 'All organic', note: 'Kinds suited to the Northeast.' },
+  { name: 'Seed Savers Exchange', type: 'Old family seeds', note: 'Works to keep old kinds alive.' },
+  { name: 'Southern Exposure', type: 'Seeds for hot places', note: 'Kinds suited to the South.' },
+  { name: 'Local Seed Library', type: 'Community', note: 'Seeds from near you, shared for free.' },
 ];
 
-const PropagationPanel = ({ zoneColor, zoneName, environment, hardinessZone }: PropagationPanelProps) => {
+const TIPS = [
+  'A heat mat under the tray can make warm-plant seeds sprout 30–50% faster.',
+  'Label every tray: plant kind, date planted, date to plant outside.',
+  'Water from below so seedlings do not rot.',
+  'Keep 1 seedling in each cell once the first true leaves show.',
+  'After the 2nd set of true leaves, feed with fish plant food at ¼ strength.',
+  'Keep a notebook. Write how many seeds sprout.',
+];
+
+type Timing = { crop: string; icon: string; weeksBefore: number; startLabel: string; daysUntil: number; status: 'passed' | 'now' | 'soon' | 'upcoming'; tray?: string; method?: string; note?: string };
+const statusWords = (t: Timing) => t.status === 'now' ? 'Start now' : t.status === 'soon' ? 'Coming soon' : t.status === 'passed' ? 'This time has passed' : `${t.daysUntil} days away`;
+
+function TimingList({ timings, frost }: { timings: Timing[]; frost: string }) {
+  return <ul className="space-y-2">
+    {timings.map(t => <li key={t.crop} className={`space-y-1 rounded-xl border p-3 ${t.status === 'now' ? 'border-primary bg-secondary' : 'border-border'}`}>
+      <p className="font-semibold"><span aria-hidden="true">{t.icon} </span>{t.crop}</p>
+      <p>Start about {t.startLabel}. <strong>{statusWords(t)}.</strong></p>
+      <p>{t.weeksBefore} weeks before the {frost} frost. {t.tray ? `Use a ${t.tray} tray.` : `${t.method}.`}</p>
+      {t.note && <p>{t.note}</p>}
+    </li>)}
+  </ul>;
+}
+
+const PropagationPanel = ({ zoneColor, environment, hardinessZone }: PropagationPanelProps) => {
   const [open, setOpen] = useState(true);
   const defaultTray = environment === 'pot' ? 2 : (environment === 'farm' || environment === 'high-tunnel') ? 0 : 1;
   const [selectedTray, setSelectedTray] = useState(defaultTray);
@@ -226,404 +189,77 @@ const PropagationPanel = ({ zoneColor, zoneName, environment, hardinessZone }: P
     return { frostLabel: frost.label, firstFrostDate, timings };
   }, [hardinessZone]);
 
+  const zone = hardinessZone ? Math.floor(hardinessZone) : null;
+  const tray = TRAY_SIZES[selectedTray];
+
   return (
-    <div
-      className="rounded-xl overflow-hidden"
-      style={{
-        background: 'hsl(var(--card))',
-        border: '1px solid hsl(var(--border))',
-      }}
-    >
-      {/* Header */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full px-4 py-3 flex items-center gap-2 text-left"
-      >
-        <Sprout className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
-        <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
-          Start my seeds
-        </span>
-        <ChevronDown
-          className="w-3 h-3 ml-auto transition-transform"
-          style={{
-            color: 'hsl(var(--muted-foreground))',
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
-        />
-      </button>
+    <div className="space-y-4 rounded-xl border border-border bg-card p-4 text-base leading-relaxed">
+      <OpenCloseButton open={open} name="seed-starting details" onClick={() => setOpen(!open)} />
+      {open && <div className="space-y-6">
+        <section aria-label="Choose a tray size" className="space-y-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="goods" />Choose a tray size</h5>
+          <p>A seed tray has many small cups. Each cup is called a cell.</p>
+          <div className="flex flex-wrap gap-2">
+            {TRAY_SIZES.map((item, i) => <PictureButton key={item.cells} picture="propagation" chosen={selectedTray === i} onClick={() => setSelectedTray(i)}>{item.label}</PictureButton>)}
+          </div>
+          <ul className="space-y-1 rounded-xl bg-secondary p-3">
+            <li><strong>Cell size:</strong> {tray.cellSize}</li>
+            <li><strong>Good for:</strong> {tray.bestFor}</li>
+            <li><strong>Time in the tray:</strong> {tray.weeksInTray}</li>
+            <li><strong>Roots:</strong> {tray.rootDepth}</li>
+          </ul>
+        </section>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 pb-4 space-y-4" style={{ borderTop: '1px solid hsl(var(--border))' }}>
+        {frostData && <section aria-label="When to start seeds indoors" className="space-y-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="calendar" />When to start seeds indoors</h5>
+          <p>Last frost in zone {zone}: about {frostData.frostLabel}. Dates are estimates. Check your local frost dates.</p>
+          <TimingList timings={frostData.timings} frost="last" />
+        </section>}
 
-              {/* ─── TRAY SIZE SELECTOR ─── */}
-              <div className="pt-3">
-                <span className="text-sm font-body tracking-widest block mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  SELECT TRAY SIZE
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {TRAY_SIZES.map((tray, i) => {
-                    const isActive = selectedTray === i;
-                    return (
-                      <button
-                        key={tray.cells}
-                        onClick={() => setSelectedTray(i)}
-                        className="p-3 rounded-xl text-left transition-all"
-                        style={{
-                          background: isActive ? `${zoneColor}12` : 'hsl(var(--card))',
-                          border: `1.5px solid ${isActive ? zoneColor : 'hsl(var(--border))'}`,
-                          boxShadow: isActive ? `0 0 12px ${zoneColor}15` : 'none',
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <span className="text-lg">{tray.icon}</span>
-                          <span className="text-xs font-body font-bold" style={{ color: isActive ? zoneColor : 'hsl(var(--muted-foreground))' }}>
-                            {tray.label}
-                          </span>
-                        </div>
-                        <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          {tray.cellSize} cells
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+        {fallData && <section aria-label="When to plant for fall and winter" className="space-y-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="calendar" />When to plant for fall and winter</h5>
+          <p>First frost in zone {zone}: about {fallData.frostLabel}. Count back from the first frost.</p>
+          <TimingList timings={fallData.timings} frost="first" />
+        </section>}
 
-                {/* Selected tray detail */}
-                <div
-                  className="mt-2 p-3 rounded-lg"
-                  style={{ background: `${zoneColor}08`, border: `1px solid ${zoneColor}20` }}
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-body font-bold" style={{ color: zoneColor }}>
-                        BEST FOR:
-                      </span>
-                      <span className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>
-                        {TRAY_SIZES[selectedTray].bestFor}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                        <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          {TRAY_SIZES[selectedTray].weeksInTray}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Sprout className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                        <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          {TRAY_SIZES[selectedTray].rootDepth}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+        {!frostData && <PictureLine picture="details" className="rounded-xl border border-border p-3">Choose your growing zone to see seed-starting dates.</PictureLine>}
 
-              {/* ─── SEED STARTING TIMELINE (frost-date based) ─── */}
-              {frostData && (
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Snowflake className="w-3.5 h-3.5" style={{ color: 'hsl(var(--foreground))' }} />
-                    <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      SEED STARTING TIMELINE
-                    </span>
-                  </div>
-                  <div
-                    className="p-2.5 rounded-lg mb-2"
-                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <CalendarDays className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                      <span className="text-sm font-body font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-                        Last Frost: ~{frostData.frostLabel}
-                      </span>
-                      <span className="text-sm font-body ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        Zone {Math.floor(hardinessZone!)}
-                      </span>
-                    </div>
-                    <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Dates are approximate — check local extension office for precise frost dates.
-                    </p>
-                  </div>
+        <section aria-label="Six steps to start seeds" className="space-y-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="steps" />Six steps to start seeds</h5>
+          <p>True leaves are the leaves that come after the first two seed leaves.</p>
+          <ol className="space-y-2">
+            {PROPAGATION_STEPS.map((s, i) => <li key={s.label} className="flex items-start gap-3 rounded-xl border border-border p-3">
+              <Picture name={s.picture} className="mt-1 h-6 w-6" />
+              <div><p className="font-semibold">{i + 1}. {s.label}</p><p>{s.desc}</p></div>
+            </li>)}
+          </ol>
+        </section>
 
-                  <div className="space-y-1">
-                    {frostData.timings.map(t => {
-                      const statusColor =
-                        t.status === 'now' ? 'hsl(var(--muted-foreground))' :
-                        t.status === 'soon' ? 'hsl(var(--muted-foreground))' :
-                        t.status === 'passed' ? 'hsl(var(--muted-foreground))' :
-                        'hsl(var(--muted-foreground))';
-                      const statusBg =
-                        t.status === 'now' ? 'hsl(var(--muted-foreground))' :
-                        t.status === 'soon' ? 'hsl(var(--muted-foreground))' :
-                        'transparent';
-                      const statusLabel =
-                        t.status === 'now' ? '🔥 START NOW' :
-                        t.status === 'soon' ? '⏳ COMING UP' :
-                        t.status === 'passed' ? '⏪ WINDOW PASSED' :
-                        `${t.daysUntil}d away`;
+        <section aria-label={GERMINATION_MIX.name} className="space-y-3 rounded-xl border border-border p-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="mix" />{GERMINATION_MIX.name}</h5>
+          <p>{GERMINATION_MIX.note}</p>
+          <ul className="space-y-2">
+            {GERMINATION_MIX.recipe.map(r => <li key={r.ingredient} className="rounded-xl bg-secondary p-3"><p className="font-semibold">{r.part} of {r.ingredient}</p><p>{r.purpose}</p></li>)}
+          </ul>
+          <PictureLine picture="grownup" className="font-semibold">{GERMINATION_MIX.doNot}</PictureLine>
+        </section>
 
-                      return (
-                        <div
-                          key={t.crop}
-                          className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
-                          style={{
-                            background: statusBg || 'hsl(var(--card))',
-                            border: `1px solid ${t.status === 'now' ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
-                            opacity: t.status === 'passed' ? 0.5 : 1,
-                          }}
-                        >
-                          <span className="text-sm shrink-0">{t.icon}</span>
-                          <div className="flex-1 min-w-0">
-                            <span className="text-sm font-body font-bold block" style={{ color: statusColor }}>
-                              {t.crop}
-                            </span>
-                            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                              {t.weeksBefore}wk before frost · {t.tray}
-                            </span>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="text-sm font-body font-bold block" style={{ color: statusColor }}>
-                              {t.startLabel}
-                            </span>
-                            <span className="text-sm font-body" style={{ color: statusColor }}>
-                              {statusLabel}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+        <section aria-label="Places to get seeds" className="space-y-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="shop" />Places to get seeds</h5>
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {SEED_SOURCES.map(src => <li key={src.name} className="rounded-xl border border-border p-3"><p className="font-semibold">{src.name}</p><p>{src.type}</p><p>{src.note}</p></li>)}
+          </ul>
+        </section>
 
-              {/* ─── FALL/WINTER CROP TIMELINE (first frost based) ─── */}
-              {fallData && (
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Leaf className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                    <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      FALL & WINTER PLANTING TIMELINE
-                    </span>
-                  </div>
-                  <div
-                    className="p-2.5 rounded-lg mb-2"
-                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <CalendarDays className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                      <span className="text-sm font-body font-bold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        First Frost: ~{fallData.frostLabel}
-                      </span>
-                      <span className="text-sm font-body ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        Zone {Math.floor(hardinessZone!)}
-                      </span>
-                    </div>
-                    <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Count backwards from first frost to time garlic, cover crops & fall transplants.
-                    </p>
-                  </div>
+        <section aria-label="Good to know" className="space-y-2 rounded-xl border border-border p-3">
+          <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="learn" />Good to know</h5>
+          <ul className="list-disc space-y-1 pl-6">{TIPS.map(tip => <li key={tip}>{tip}</li>)}</ul>
+        </section>
 
-                  <div className="space-y-1">
-                    {fallData.timings.map(t => {
-                      const statusColor =
-                        t.status === 'now' ? 'hsl(var(--muted-foreground))' :
-                        t.status === 'soon' ? 'hsl(var(--muted-foreground))' :
-                        t.status === 'passed' ? 'hsl(var(--muted-foreground))' :
-                        'hsl(var(--muted-foreground))';
-                      const statusBg =
-                        t.status === 'now' ? 'hsl(var(--muted-foreground))' :
-                        t.status === 'soon' ? 'hsl(var(--muted-foreground))' :
-                        'transparent';
-                      const statusLabel =
-                        t.status === 'now' ? '🔥 START NOW' :
-                        t.status === 'soon' ? '⏳ COMING UP' :
-                        t.status === 'passed' ? '⏪ WINDOW PASSED' :
-                        `${t.daysUntil}d away`;
-
-                      return (
-                        <div
-                          key={t.crop}
-                          className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
-                          style={{
-                            background: statusBg || 'hsl(var(--card))',
-                            border: `1px solid ${t.status === 'now' ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}`,
-                            opacity: t.status === 'passed' ? 0.5 : 1,
-                          }}
-                        >
-                          <span className="text-sm shrink-0">{t.icon}</span>
-                          <div className="flex-1 min-w-0">
-                            <span className="text-sm font-body font-bold block" style={{ color: statusColor }}>
-                              {t.crop}
-                            </span>
-                            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                              {t.weeksBefore}wk before frost · {t.method}
-                            </span>
-                            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                              {t.note}
-                            </span>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="text-sm font-body font-bold block" style={{ color: statusColor }}>
-                              {t.startLabel}
-                            </span>
-                            <span className="text-sm font-body" style={{ color: statusColor }}>
-                              {statusLabel}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {!frostData && (
-                <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                  <div className="flex items-center gap-2">
-                    <Snowflake className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                    <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Set your USDA Hardiness Zone above to see personalized seed starting dates
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* ─── PROPAGATION STEPS ─── */}
-              <div>
-                <span className="text-sm font-body tracking-widest block mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  PROPAGATION PROTOCOL
-                </span>
-                <div className="space-y-0">
-                  {PROPAGATION_STEPS.map((s, i) => (
-                    <div key={s.step} className="flex items-stretch gap-0">
-                      <div className="flex flex-col items-center w-7 shrink-0">
-                        <div
-                          className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                          style={{ background: `${s.color}25`, color: s.color, border: `1px solid ${s.color}40` }}
-                        >
-                          {s.icon}
-                        </div>
-                        {i < PROPAGATION_STEPS.length - 1 && (
-                          <div className="w-px flex-1 min-h-[8px]" style={{ background: 'hsl(var(--card))' }} />
-                        )}
-                      </div>
-                      <div className="flex-1 pb-1.5">
-                        <div className="px-2 py-1.5 rounded-lg" style={{ background: `${s.color}06`, border: `1px solid ${s.color}15` }}>
-                          <span className="text-sm font-body font-bold tracking-wide block" style={{ color: s.color }}>
-                            {s.label}
-                          </span>
-                          <p className="text-sm font-body leading-relaxed mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                            {s.desc}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* ─── GERMINATION MIX RECIPE ─── */}
-              <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <Beaker className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                  <span className="text-sm font-body font-bold tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    {GERMINATION_MIX.name}
-                  </span>
-                </div>
-                <p className="text-sm font-body mb-2 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  {GERMINATION_MIX.note}
-                </p>
-                <div className="space-y-0.5 mb-2">
-                  {GERMINATION_MIX.recipe.map((r, i) => (
-                    <div key={i} className="flex items-start gap-2 px-2 py-1 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
-                      <span className="text-sm font-body font-bold shrink-0 w-20" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {r.part}
-                      </span>
-                      <span className="text-sm font-body font-bold shrink-0 w-36" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {r.ingredient}
-                      </span>
-                      <span className="text-sm font-body flex-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {r.purpose}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    ⚠️ {GERMINATION_MIX.doNot}
-                  </span>
-                </div>
-              </div>
-
-              {/* ─── SEED SOURCING ─── */}
-              <div>
-                <span className="text-sm font-body tracking-widest block mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  TRUSTED SEED SOURCES
-                </span>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {SEED_SOURCES.map(src => (
-                    <div
-                      key={src.name}
-                      className="px-2.5 py-2 rounded-lg"
-                      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-                    >
-                      <span className="text-sm font-body font-bold block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {src.name}
-                      </span>
-                      <span className="text-sm font-body block mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {src.type}
-                      </span>
-                      <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {src.note}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* ─── QUICK TIPS ─── */}
-              <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                <span className="text-sm font-body tracking-widest block mb-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  💡 KEY CONSIDERATIONS
-                </span>
-                <ul className="space-y-1">
-                  {[
-                    'Bottom heat mats speed germination 30–50% for warm crops',
-                    'Label every tray: variety, date sown, expected transplant date',
-                    'Water from below (bottom-watering) to prevent damping-off disease',
-                    'Thin to 1 seedling per cell once first true leaves appear',
-                    'Feed with dilute fish emulsion (1/4 strength) after 2nd true leaf set',
-                    'Keep a propagation journal — track germination rates by variety',
-                  ].map((tip, i) => (
-                    <li key={i} className="text-sm font-body leading-relaxed flex items-start gap-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      <span style={{ color: 'hsl(var(--muted-foreground))' }}>•</span>
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* ─── READINESS CHECK ─── */}
-              <PropagationReadiness zoneColor={zoneColor} />
-
-              {/* ─── ECO-PARADIGM & GA COMMUNITY ─── */}
-              <EcoParadigmCard variant="inline" />
-              <GACommunityResources variant="compact" />
-
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <PropagationReadiness zoneColor={zoneColor} />
+        <EcoParadigmCard variant="inline" />
+        <GACommunityResources variant="compact" />
+      </div>}
     </div>
   );
 };

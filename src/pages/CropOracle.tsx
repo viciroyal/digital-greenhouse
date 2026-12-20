@@ -3791,16 +3791,8 @@ const CropOracle = () => {
               {!activeToolPanel && <button className="scene-button w-full justify-start mb-4" onClick={() => setSceneTask('more')}><Picture name="more" className="h-5 w-5 mr-2" />Weather, growing zone, music and more</button>}
               {activeToolPanel && <GardenToolLesson storyShown tool={activeToolPanel} bed={bedProps} onEditBed={() => setSceneTask('bed')} onClose={() => { setActiveToolPanel(null); }}>
               {/* ═══ Inline Tool Panels ═══ */}
-              <Suspense fallback={<PageLoading compact />}><AnimatePresence mode="wait">
+              <Suspense fallback={<PageLoading compact />}>
                 {activeToolPanel === 'soil' && (
-                  <motion.div
-                    key="soil-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <SoilLinkPanel
                       bedWidth={Number(currentBed.width)} bedLength={Number(currentBed.length)}
                       frequencyHz={selectedZone.hz}
@@ -3808,46 +3800,19 @@ const CropOracle = () => {
                       zoneColor={selectedZone.color}
                       zoneName={selectedZone.name}
                     />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'calendar' && chordCard.length > 0 && (
-                  <motion.div
-                    key="calendar-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <PlantingCalendar
                       crops={chordCard.map(s => s.crop || null)}
                       labels={chordCard.map(s => s.label)}
                       zoneColor={selectedZone.color}
                       hardinessZone={hardinessZone}
                     />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'modal' && (
-                  <motion.div
-                    key="modal-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <ModalReference />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'scent' && allCrops && (
-                  <motion.div
-                    key="scent-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <ScentCorridorPanel
                       frequencyHz={selectedZone.hz}
                       zoneColor={selectedZone.color}
@@ -3855,69 +3820,32 @@ const CropOracle = () => {
                       chordCrops={chordCard.map(s => s.crop || null)}
                       allCrops={allCrops}
                     />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'propagation' && (
-                  <motion.div
-                    key="propagation-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <PropagationPanel
                       zoneColor={selectedZone.color}
                       zoneName={selectedZone.name}
                       environment={environment || undefined}
                       hardinessZone={hardinessZone}
                     />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'hole' && (
-                  <motion.div
-                    key="hole-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <FoodForestHoleProtocol zoneColor={selectedZone.color} />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'suppliers' && (
-                  <motion.div
-                    key="suppliers-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <ProSuppliersPanel
                       zoneColor={selectedZone.color}
                       zoneName={selectedZone.name}
                     />
-                  </motion.div>
                 )}
                 {activeToolPanel === 'pairing' && (
-                  <motion.div
-                    key="pairing-panel"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mb-2"
-                  >
                     <CustomPairingPanel
                       zoneColor={selectedZone.color}
                       zoneName={selectedZone.name}
                       availableCrops={recipeCrops}
                     />
-                  </motion.div>
                 )}
-              </AnimatePresence></Suspense>
+              </Suspense>
               </GardenToolLesson>}
               </section>
 

@@ -1,8 +1,7 @@
 import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { CheckCircle2, Circle, Lightbulb, Cloud, Loader2, RotateCcw } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { useState } from 'react';
+import { Picture } from '@/components/layout/gardenPictures';
+import { PictureButton, PictureLine } from '@/components/layout/toolParts';
 
 interface SupplyItem {
   id: string;
@@ -13,125 +12,33 @@ interface SupplyItem {
   alternatives: string;
 }
 
+/** Ids and weights are the saved record and the score. Only the words are plain. */
 const SUPPLY_CHECKLIST: SupplyItem[] = [
-  {
-    id: 'seeds',
-    label: 'Quality Seeds (Open-Pollinated / Heirloom)',
-    emoji: '🌰',
-    weight: 12,
-    tip: 'Open-pollinated & heirloom varieties let you save seeds year after year — building sovereignty. Check packed date for viability.',
-    alternatives: 'Seed libraries, swaps, and orgs like Southern Exposure Seed Exchange offer locally-adapted, heritage varieties for free or low cost.',
-  },
-  {
-    id: 'trays',
-    label: 'Seed Starting Trays / Soil Blocks',
-    emoji: '🫘',
-    weight: 12,
-    tip: 'Soil blocks eliminate plastic waste and air-prune roots naturally. Cell trays work too — less transplant shock than open flats.',
-    alternatives: 'A soil block maker pays for itself fast. DIY: newspaper pots, egg cartons, or toilet paper rolls.',
-  },
-  {
-    id: 'mix',
-    label: 'Living Seed Starting Mix',
-    emoji: '🌱',
-    weight: 15,
-    tip: 'A biologically active mix with compost, worm castings & mycorrhizae gives seedlings a microbial head start — not just structure.',
-    alternatives: 'DIY: 1 part sifted compost, 1 part coco coir, 1 part vermiculite + a handful of worm castings.',
-  },
-  {
-    id: 'compost',
-    label: 'Compost / Worm Castings',
-    emoji: '🪱',
-    weight: 18,
-    tip: 'The foundation of regen ag. Feeds soil biology, builds structure, and holds moisture. Vermicompost is liquid gold for seedlings.',
-    alternatives: 'Start a worm bin ($30) or compost pile. Many cities offer free compost — check Food Well Alliance in ATL.',
-  },
-  {
-    id: 'cover_crop',
-    label: 'Cover Crop Seed (Clover, Rye, Vetch)',
-    emoji: '🌾',
-    weight: 14,
-    tip: 'Cover crops fix nitrogen, prevent erosion, and feed mycorrhizal networks between seasons. Never leave soil bare.',
-    alternatives: 'Crimson clover is cheap and easy. Daikon radish breaks compacted soil. Mix species for maximum benefit.',
-  },
-  {
-    id: 'inoculant',
-    label: 'Mycorrhizal Inoculant',
-    emoji: '🍄',
-    weight: 12,
-    tip: 'Mycorrhizae extend root reach 100–1000x, unlocking phosphorus and water. Apply at transplant directly on roots.',
-    alternatives: 'Collect forest soil from under healthy trees for a free, diverse inoculant. Avoid tilling to preserve existing networks.',
-  },
-  {
-    id: 'mulch',
-    label: 'Organic Mulch (Straw, Leaves, Woodchips)',
-    emoji: '🍂',
-    weight: 14,
-    tip: 'Mulch mimics the forest floor — suppresses weeds, retains moisture, feeds fungi, and moderates soil temperature.',
-    alternatives: 'Free: fallen leaves, grass clippings, cardboard. Arborists often give away woodchips — check ChipDrop.',
-  },
-  {
-    id: 'biochar',
-    label: 'Biochar / Terra Preta Amendments',
-    emoji: '🔥',
-    weight: 8,
-    tip: 'Charged biochar acts as a coral reef for soil microbes — holds nutrients and water for centuries. Charge it in compost tea first.',
-    alternatives: 'DIY biochar from a top-lit updraft (TLUD) stove. Never apply raw — always charge with compost or urine first.',
-  },
-  {
-    id: 'foliar',
-    label: 'Foliar Spray (Compost Tea / Kelp / Fish)',
-    emoji: '🐟',
-    weight: 8,
-    tip: 'Foliar feeds bypass root limitations. Kelp provides growth hormones, fish emulsion feeds biology, compost tea inoculates leaf surfaces.',
-    alternatives: 'Brew aerated compost tea in a 5-gal bucket with an aquarium pump — costs under $15 to set up.',
-  },
-  {
-    id: 'refractometer',
-    label: 'Refractometer (Brix Meter)',
-    emoji: '🔬',
-    weight: 10,
-    tip: 'Measures dissolved sugars (Brix) in plant sap — a direct indicator of nutrient density and pest resistance. Higher Brix = healthier plants.',
-    alternatives: 'A basic optical refractometer costs ~$20 online. Essential tool for the regen steward.',
-  },
-  {
-    id: 'soil_test',
-    label: 'Soil Test Kit / Lab Access',
-    emoji: '🧪',
-    weight: 10,
-    tip: 'Know your soil before amending. Test for pH, organic matter, CEC, and micronutrients. Retest annually to track improvement.',
-    alternatives: 'Your local extension office often offers free or low-cost soil testing. DIY: jar test for texture, vinegar/baking soda for pH.',
-  },
-  {
-    id: 'broadfork',
-    label: 'Broadfork / No-Till Tools',
-    emoji: '⛏️',
-    weight: 8,
-    tip: 'A broadfork aerates without inverting soil layers — preserving fungal networks, worm tunnels, and soil structure.',
-    alternatives: 'Tarps and cardboard sheet-mulching can open new beds with zero tillage. A digging fork works in a pinch.',
-  },
-  {
-    id: 'rain_harvest',
-    label: 'Rain Barrel / Water Harvesting',
-    emoji: '🌧️',
-    weight: 7,
-    tip: 'Rainwater is naturally soft, chlorine-free, and slightly acidic — perfect for soil biology. 1 inch of rain on 1,000 sq ft = 623 gallons.',
-    alternatives: 'A single 55-gal barrel on a downspout is a great start. Swales and berms harvest rain passively on larger land.',
-  },
+  { id: 'seeds', label: 'Good seeds (heirloom kinds)', emoji: '🌰', weight: 12, tip: 'Heirloom seeds are old kinds. You can save their seeds for next year. Check the packed date on the packet.', alternatives: 'Seed libraries and seed swaps share seeds for free or a low cost.' },
+  { id: 'trays', label: 'Seed trays or soil blocks', emoji: '🫘', weight: 12, tip: 'A soil block is a pressed cube of soil. It needs no plastic. Cell trays work too.', alternatives: 'You can make pots from newspaper, egg cartons or paper rolls.' },
+  { id: 'mix', label: 'Seed-starting mix with compost', emoji: '🌱', weight: 15, tip: 'A mix with compost and worm castings brings helpful soil life to seedlings.', alternatives: 'To make it: 1 part sifted compost, 1 part coco coir, 1 part vermiculite and a handful of worm castings.' },
+  { id: 'compost', label: 'Compost or worm castings', emoji: '🪱', weight: 18, tip: 'Compost feeds soil life, loosens soil and holds water.', alternatives: 'Start a worm bin (about $30) or a compost pile. Some cities give compost away. In Atlanta, ask Food Well Alliance.' },
+  { id: 'cover_crop', label: 'Cover plant seed (clover, rye, vetch)', emoji: '🌾', weight: 14, tip: 'Cover plants add nitrogen and stop soil washing away. Try not to leave soil bare.', alternatives: 'Crimson clover is cheap and easy. Daikon radish loosens hard soil. Mixing kinds works well.' },
+  { id: 'inoculant', label: 'Helpful root fungi (mycorrhizal inoculant)', emoji: '🍄', weight: 12, tip: 'These fungi help roots reach more water and phosphorus. Put them right on the roots when planting.', alternatives: 'Some growers use a little soil from under healthy trees. Ask who owns the land first. Digging less keeps the fungi in your soil alive.' },
+  { id: 'mulch', label: 'Mulch (straw, leaves, woodchips)', emoji: '🍂', weight: 14, tip: 'Mulch covers soil like a forest floor. It slows weeds, holds water and feeds fungi.', alternatives: 'Free mulch: fallen leaves, grass cuttings, cardboard. Tree workers often give away woodchips. Look up ChipDrop.' },
+  { id: 'biochar', label: 'Biochar (charcoal for soil)', emoji: '🔥', weight: 8, tip: 'Biochar holds plant food and water for a very long time. Soak it in compost before use.', alternatives: 'Never add plain biochar. Making biochar uses fire. It is a grown-up job.' },
+  { id: 'foliar', label: 'Leaf spray (compost tea, kelp, fish)', emoji: '🐟', weight: 8, tip: 'A leaf spray feeds a plant through its leaves.', alternatives: 'A grown-up can brew compost tea in a 5-gallon bucket with an aquarium pump. Setup costs under $15.' },
+  { id: 'refractometer', label: 'Sugar meter (refractometer)', emoji: '🔬', weight: 10, tip: 'It measures the sugar in plant juice. This number is called Brix. Some growers use it to check plant health.', alternatives: 'A basic one costs about $20 online.' },
+  { id: 'soil_test', label: 'Soil test kit or lab', emoji: '🧪', weight: 10, tip: 'Test the soil before adding anything. Test again each year.', alternatives: 'A local extension office often tests soil for a low cost.' },
+  { id: 'broadfork', label: 'Broadfork or no-dig tools', emoji: '⛏️', weight: 8, tip: 'A broadfork is a wide fork. It loosens soil without turning it over.', alternatives: 'Tarps and cardboard can start a new bed with no digging. A digging fork also works.' },
+  { id: 'rain_harvest', label: 'Rain barrel', emoji: '🌧️', weight: 7, tip: 'Rainwater has no chlorine. 1 inch of rain on 1,000 square feet is 623 gallons.', alternatives: 'One 55-gallon barrel under a downspout is a good start.' },
 ];
-
 
 interface PropagationReadinessProps {
   zoneColor: string;
 }
 
-const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
+const PropagationReadiness = (_props: PropagationReadinessProps) => {
   const record = useGardenToolRecord<string[]>('readiness', []);
   const checkedItems = new Set(record.value);
   const [expandedTip, setExpandedTip] = useState<string | null>(null);
   const loaded = record.load.isSuccess;
   const syncing = record.save.isPending;
-  const userId = record.owner;
   const setCheckedItems = (update: Set<string> | ((prev: Set<string>) => Set<string>)) => {
     const next = typeof update === 'function' ? update(checkedItems) : update;
     record.save.mutate([...next]);
@@ -159,164 +66,52 @@ const PropagationReadiness = ({ zoneColor }: PropagationReadinessProps) => {
   const topMissing = missing.sort((a, b) => b.weight - a.weight).slice(0, 3);
 
   const vibeLabel =
-    score >= 90 ? 'Ready to Grow' :
-    score >= 65 ? 'Solid Foundation' :
-    score >= 40 ? 'Getting There' :
-    score > 0 ? 'Just Starting Out' :
-    'Check What You Have';
-
-  const vibeColor =
-    score >= 90 ? 'hsl(var(--foreground))' :
-    score >= 65 ? 'hsl(var(--foreground))' :
-    score >= 40 ? 'hsl(var(--foreground))' :
-    'hsl(var(--foreground))';
+    score >= 90 ? 'Ready to grow' :
+    score >= 65 ? 'A good start' :
+    score >= 40 ? 'Getting there' :
+    score > 0 ? 'Just starting' :
+    'Tick what you have';
+  const saveWords = record.load.isError || record.save.isError ? 'Not saved.' : !loaded ? 'Loading your ticks.' : syncing ? 'Saving your ticks.' : record.device ? 'Your ticks are saved on this device.' : 'Your ticks are saved in your account.';
 
   return (
-    <div>
+    <section aria-label="What do you have?" className="space-y-3 text-base leading-relaxed">
       {(record.load.isError || record.save.isError) && <p role="alert">{record.load.error?.message || record.save.error?.message}</p>}
-      <div className="flex items-center gap-2 mb-2">
-        <Lightbulb className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-        <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          READINESS CHECK — WHAT DO YOU HAVE?
-        </span>
-        {userId && (
-          <span className="ml-auto flex items-center gap-1 text-sm font-body" style={{ color: syncing ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}>
-            {syncing ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <Cloud className="w-2.5 h-2.5" />}
-            {record.load.isError || record.save.isError ? 'not saved' : !loaded ? 'loading…' : syncing ? 'saving…' : record.device ? 'on this device' : 'in your account'}
-          </span>
-        )}
-        {checkedItems.size > 0 && (
-          <button
-            disabled={record.save.isPending || record.load.isError}
-            onClick={resetAll}
-            className="flex items-center gap-1 text-sm font-body px-1.5 py-0.5 rounded transition-colors hover:opacity-80"
-            style={{ color: 'hsl(var(--destructive))', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-          >
-            <RotateCcw className="w-2.5 h-2.5" />
-            reset
-          </button>
-        )}
-      </div>
+      <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="jobs" />What do you have?</h5>
+      <p>This list is a guide. You can start with less. Tick what you already have.</p>
+      <PictureLine picture="save">{saveWords}</PictureLine>
+      {checkedItems.size > 0 && <PictureButton picture="clear" disabled={record.save.isPending || record.load.isError} onClick={resetAll}>Clear all ticks</PictureButton>}
 
-      <p className="text-sm font-body mb-3 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        This is a guide, not a law — check off what you already have and we'll suggest what might help most. You can absolutely start with less.
-      </p>
-
-      {/* Checklist */}
-      <div className="space-y-1 mb-3">
+      <ul className="space-y-3">
         {SUPPLY_CHECKLIST.map(item => {
           const checked = checkedItems.has(item.id);
           const isExpanded = expandedTip === item.id;
-
           return (
-            <div key={item.id}>
-              <div className="flex items-center gap-2">
-              <button
-                disabled={!record.load.isSuccess || record.save.isPending}
-                onClick={() => toggle(item.id)}
-                aria-pressed={checked}
-                className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all"
-                style={{
-                  background: checked ? `${zoneColor}10` : 'hsl(var(--card))',
-                  border: `1px solid ${checked ? `${zoneColor}40` : 'hsl(var(--border))'}`,
-                }}
-              >
-                {checked ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: zoneColor }} />
-                ) : (
-                  <Circle className="w-3.5 h-3.5 shrink-0" style={{ color: 'hsl(var(--foreground))' }} />
-                )}
-                <span className="text-sm shrink-0">{item.emoji}</span>
-                <span
-                  className="text-sm font-body flex-1"
-                  style={{ color: checked ? zoneColor : 'hsl(var(--muted-foreground))' }}
-                >
-                  {item.label}
-                </span>
-              </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedTip(isExpanded ? null : item.id);
-                  }}
-                  className="text-sm font-body shrink-0 px-1.5 py-0.5 rounded"
-                  style={{
-                    color: 'hsl(var(--muted-foreground))',
-                    background: 'hsl(var(--card))',
-                  }}
-                >
-                  {isExpanded ? 'less' : 'tips'}
-                </button>
-              </div>
-
-              {isExpanded && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="ml-6 mt-1 mb-1 px-2.5 py-2 rounded-lg"
-                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-                >
-                  <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    {item.tip}
-                  </p>
-                  <p className="text-sm font-body leading-relaxed mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    💡 {item.alternatives}
-                  </p>
-                </motion.div>
-              )}
-            </div>
+            <li key={item.id} className="space-y-2 rounded-xl border border-border p-3">
+              <PictureButton picture="done" className="w-full" chosen={checked} chosenWord="I have this" disabled={!record.load.isSuccess || record.save.isPending} onClick={() => toggle(item.id)}>
+                <span aria-hidden="true">{item.emoji} </span>{item.label}
+              </PictureButton>
+              <PictureButton picture={isExpanded ? 'shut' : 'learn'} aria-expanded={isExpanded} aria-label={`${isExpanded ? 'Close' : 'Open'} tips for ${item.label}`} onClick={() => setExpandedTip(isExpanded ? null : item.id)}>
+                {isExpanded ? 'Close tips' : 'Open tips'}
+              </PictureButton>
+              {isExpanded && <div className="space-y-2 rounded-xl bg-secondary p-3">
+                <p><strong>What it is for: </strong>{item.tip}</p>
+                <p><strong>Other ways: </strong>{item.alternatives}</p>
+              </div>}
+            </li>
           );
         })}
+      </ul>
+
+      <div className="space-y-2 rounded-xl border border-border p-3" role="status">
+        <p className="font-semibold">{vibeLabel}: {score} out of 100.</p>
+        <div className="h-3 overflow-hidden rounded-full bg-secondary" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${score}%` }} /></div>
+        {topMissing.length > 0 && score < 90 && <div>
+          <p>{score >= 65 ? 'Good to get next:' : 'These would help most:'}</p>
+          <ul className="list-disc pl-6">{topMissing.map(item => <li key={item.id}><span aria-hidden="true">{item.emoji} </span>{item.label}</li>)}</ul>
+        </div>}
+        {score >= 90 && <p>You have most things. It is time to plant seeds.</p>}
       </div>
-
-      {/* Score bar */}
-      <div
-        className="p-2.5 rounded-lg"
-        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-      >
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-sm font-body font-bold" style={{ color: vibeColor }}>
-            {vibeLabel}
-          </span>
-          <span className="text-sm font-body font-bold" style={{ color: vibeColor }}>
-            {score}%
-          </span>
-        </div>
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'hsl(var(--card))' }}>
-          <motion.div
-            className="h-full rounded-full"
-            initial={{ width: 0 }}
-            animate={{ width: `${score}%` }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            style={{ background: vibeColor }}
-          />
-        </div>
-
-        {/* Suggestions for missing high-impact items */}
-        {topMissing.length > 0 && score < 90 && (
-          <div className="mt-2 space-y-1">
-            <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {score >= 65 ? 'Nice to have next:' : 'Would help most:'}
-            </span>
-            {topMissing.map(item => (
-              <div key={item.id} className="flex items-center gap-1.5">
-                <span className="text-sm">{item.emoji}</span>
-                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  {item.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {score >= 90 && (
-          <p className="text-sm font-body mt-2 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            🌿 You're well-equipped — time to sow some seeds!
-          </p>
-        )}
-      </div>
-    </div>
+    </section>
   );
 };
 

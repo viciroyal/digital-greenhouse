@@ -27,7 +27,7 @@ describe('Practical garden tool lessons', () => {
   it('returns to the garden plan when the child chooses Back', () => {
     const onClose = vi.fn();
     render(<GardenToolLesson tool="pairing" onClose={onClose}><p>Plant neighbors</p></GardenToolLesson>);
-    fireEvent.click(screen.getByRole('button', { name: '← Back to my garden plan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to my garden plan' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

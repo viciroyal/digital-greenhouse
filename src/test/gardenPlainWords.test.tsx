@@ -33,7 +33,7 @@ describe('Readable planting information', () => {
   });
   it('shows seasons, not local months, without a zone', async () => {
     render(<PlantingCalendar crops={[crop('Lettuce', { planting_season: ['Spring'], harvest_days: 60 })]} labels={['The Star']} zoneColor="green" hardinessZone={null} />);
-    await waitFor(() => expect(screen.getByText('Planting seasons: Spring')).toBeVisible());
+    await waitFor(() => expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Planting seasons: Spring')).toBeVisible());
     expect(within(screen.getByRole('article')).getByText('About 2 months (60 days)', { exact: false })).toBeVisible();
     expect(screen.queryByText('The Star', { exact: false })).not.toBeInTheDocument();
   });
@@ -41,7 +41,7 @@ describe('Readable planting information', () => {
     const windows = getZoneAwarePlantingWindows(['Spring'], 8);
     expect(windows).toEqual([{ season: 'Spring', window: 'Mar–May' }]);
     render(<PlantingCalendar crops={[crop('Lettuce', { planting_season: ['Spring'], propagation_method: 'direct_sow' })]} labels={[]} zoneColor="green" hardinessZone={8} />);
-    await waitFor(() => expect(screen.getByText('When to plant (estimated): Spring: Mar–May')).toBeVisible());
+    await waitFor(() => expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === 'When to plant (estimate): Spring: Mar–May')).toBeVisible());
     expect(screen.getByText('Put seeds in the soil outside.')).toBeVisible();
   });
 });
@@ -92,6 +92,6 @@ describe('Practice plant neighbors', () => {
     pairing();
     fireEvent.click(within(space(1)).getByRole('button', { name: 'Choose a plant' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Find a plant for space 1' }), { target: { value: 'not-a-plant' } });
-    expect(screen.getByText('No plants found. Try another name. Some choices may be hidden to avoid poor neighbors.')).toBeInTheDocument();
+    expect(screen.getByText('No plants found. Try another name. Some plants are left out of this list.')).toBeInTheDocument();
   });
 });

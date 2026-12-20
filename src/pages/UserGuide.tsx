@@ -61,7 +61,7 @@ const UserGuide = () => {
           <p>This app is built to be calm and predictable for autistic children and for every child.</p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Calm screens.</strong> Nothing moves, flashes or plays sound by itself. Things change only when a button is pressed. Messages appear in one place at the bottom and stay until <strong>OK</strong> is pressed.</li>
-            <li><strong>Pictures with words.</strong> One picture always means one thing. The four steps, pop-up buttons and tool lists show a picture beside the word.</li>
+            <li><strong>Pictures with words.</strong> One picture always means one thing. The four steps, pop-up buttons, tool lists and the buttons inside each tool show a picture beside the word. A chosen button also says <strong>Chosen</strong>.</li>
             <li><strong>Read it to me.</strong> The button is in the same place on every page and pop-up. It uses the voice built into your device, so the voice can sound different on another device. It is not shown if the device has no voice.</li>
             <li><strong>First, then.</strong> Every garden screen and pop-up starts with what to do first and what comes after. Every pop-up ends with <strong>What happens next</strong>.</li>
             <li><strong>The same order every time.</strong> A tool pop-up always shows: the farming story, First and Then, the job, What happens next, Close.</li>
@@ -226,6 +226,7 @@ const UserGuide = () => {
         <div className="scene-topic-grid">
         <Section title="Practical garden tools" emoji="🧰">
           <p>Each garden step shows the tools that help with it. To see every tool, tap <strong>More tools</strong>. Tap a big tool button and follow its short steps.</p>
+          <p>Every tool has the same four parts in the same order: <strong>What this is</strong>, <strong>What to do</strong>, <strong>Go and do it</strong> and <strong>For grown-ups</strong>. Amounts, recipes and shop links stay closed inside For grown-ups.</p>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
             <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. ‘When it may be ready’ is an estimate.</li>

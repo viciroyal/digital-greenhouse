@@ -1,4 +1,5 @@
 import { useGardenToolRecord } from '@/hooks/useGardenToolRecord';
+import { Picture } from '@/components/layout/gardenPictures';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Save, Trash2, FolderOpen, X } from 'lucide-react';
@@ -68,21 +69,21 @@ const SavedSoilConfigs = ({
   return <section aria-label="Saved soil settings" className="mt-4 space-y-3 rounded-xl border border-border bg-card p-3 text-base text-foreground">
     {store.load.isError && <p role="alert">{store.load.error.message}</p>}
     <div className="flex flex-wrap gap-2">
-      <button className="scene-button" onClick={() => setIsOpen(!isOpen)}>My saved soil settings ({configs.length})</button>
-      <button className="scene-button" disabled={isSaving || store.load.isError} onClick={() => setShowNameInput(true)}>Save soil settings</button>
+      <button className="scene-button gap-2" onClick={() => setIsOpen(!isOpen)}><Picture name="open" />My saved soil settings ({configs.length})</button>
+      <button className="scene-button gap-2" disabled={isSaving || store.load.isError} onClick={() => setShowNameInput(true)}><Picture name="save" />Save soil settings</button>
     </div>
     {showNameInput && <div className="space-y-2">
       <label className="block">Soil settings name<input aria-label="Soil settings name" value={saveName} maxLength={80} onChange={e => setSaveName(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-background px-3" /></label>
-      <button className="scene-button scene-primary" disabled={isSaving || store.load.isError} onClick={handleSave}>Save named soil settings</button>
-      <button className="scene-button" onClick={() => setShowNameInput(false)}>Cancel soil save</button>
+      <button className="scene-button scene-primary gap-2" disabled={isSaving || store.load.isError} onClick={handleSave}><Picture name="save" />Save named soil settings</button>
+      <button className="scene-button gap-2" onClick={() => setShowNameInput(false)}><Picture name="close" />Cancel soil save</button>
     </div>}
     {isOpen && <ul className="space-y-2">{configs.map(config => <li key={config.id} className="rounded-xl border border-border p-3 space-y-2">
-      <button className="scene-button" disabled={isSaving} onClick={() => { onLoad(config); toast.success(`Loaded "${config.name}"`); }}>Load soil settings {config.name}</button>
+      <button className="scene-button gap-2" disabled={isSaving} onClick={() => { onLoad(config); toast.success(`Loaded "${config.name}"`); }}><Picture name="open" />Load soil settings {config.name}</button>
       <p>{envLabel(config.environment)}{config.bed_width && config.bed_length ? ` · ${config.bed_width} × ${config.bed_length} ft` : ''}{config.container_size ? ` · ${config.container_size}` : ''}{config.frequency_hz ? ` · ${hzLabel(config.frequency_hz)}` : ''}</p>
-      <button className="scene-button" disabled={isSaving} onClick={() => handleDelete(config.id, config.name)}>Remove soil settings {config.name}</button>
+      <button className="scene-button gap-2" disabled={isSaving} onClick={() => handleDelete(config.id, config.name)}><Picture name="remove" />Remove soil settings {config.name}</button>
     </li>)}</ul>}
     {isOpen && !configs.length && !store.load.isLoading && <p>No saved soil settings yet.</p>}
-    <p className="text-sm text-muted-foreground">{store.device ? 'Soil settings stay on this device.' : 'Soil settings stay in your account.'}</p>
+    <p>{store.device ? 'Soil settings stay on this device.' : 'Soil settings stay in your account.'}</p>
   </section>;
 };
 

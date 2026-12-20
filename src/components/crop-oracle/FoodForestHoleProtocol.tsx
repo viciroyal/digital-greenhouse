@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { TreePine, Shovel, ChevronDown, ChevronUp, Ruler, Droplets, Leaf } from 'lucide-react';
+import { OpenCloseButton, PictureButton, PictureLine } from '@/components/layout/toolParts';
 
-/* ─── Food Forest Layers with hole sizing + soil recipes ─── */
+/* Hole sizes, fill shares and amounts are the working numbers. Only the words around them are plain. */
 interface LayerProtocol {
   layer: string;
   emoji: string;
@@ -16,118 +15,69 @@ interface LayerProtocol {
 }
 
 const LAYER_PROTOCOLS: LayerProtocol[] = [
-  {
-    layer: 'Canopy',
-    emoji: '🌳',
-    label: 'Canopy Tree (Fruit / Nut)',
-    holeWidth: 3,
-    holeDepth: 2,
-    backfillRatio: { native: 70, amendment: 30 },
+  { layer: 'Canopy', emoji: '🌳', label: 'Tall tree (fruit or nut)', holeWidth: 3, holeDepth: 2, backfillRatio: { native: 70, amendment: 30 },
     soilRecipe: [
-      { ingredient: 'Aged Compost', amount: '5 gal', purpose: 'Biological foundation' },
-      { ingredient: 'Mycorrhizal Inoculant', amount: '2 tbsp', purpose: 'Root network extension — apply directly on roots' },
-      { ingredient: 'Biochar (charged)', amount: '1 gal', purpose: 'Long-term carbon sponge for microbes' },
-      { ingredient: 'Rock Phosphate', amount: '1 cup', purpose: 'Root establishment & fruit set' },
-      { ingredient: 'Kelp Meal', amount: '½ cup', purpose: 'Growth hormones & trace minerals' },
+      { ingredient: 'Aged Compost', amount: '5 gal', purpose: 'Feeds the life in the soil.' },
+      { ingredient: 'Mycorrhizal Inoculant', amount: '2 tbsp', purpose: 'Helpful fungi for roots. Put it right on the roots.' },
+      { ingredient: 'Biochar (charged)', amount: '1 gal', purpose: 'Charcoal made for soil. It holds water and soil life.' },
+      { ingredient: 'Rock Phosphate', amount: '1 cup', purpose: 'Helps roots and fruit get started.' },
+      { ingredient: 'Kelp Meal', amount: '½ cup', purpose: 'Dried seaweed. Adds minerals plants need in small amounts.' },
     ],
-    tips: 'Dig wide, not deep — 3× the root ball width. Score the sides of the hole to prevent glazing. Backfill with 70% native soil to encourage roots to push outward into native ground. Water deeply, mulch 4–6" out to the drip line.',
-    minContainerGal: 25,
-  },
-  {
-    layer: 'Understory',
-    emoji: '🫐',
-    label: 'Understory Shrub (Berry / Small Tree)',
-    holeWidth: 2,
-    holeDepth: 1.5,
-    backfillRatio: { native: 60, amendment: 40 },
+    tips: 'Dig wide, not deep. Make the hole 3 times as wide as the root ball. Scratch the sides of the hole so roots can push through. Fill with 70% soil from the hole. Water deeply. Mulch 4–6 inches, out to the edge of the branches.',
+    minContainerGal: 25 },
+  { layer: 'Understory', emoji: '🫐', label: 'Bush or small tree (berries)', holeWidth: 2, holeDepth: 1.5, backfillRatio: { native: 60, amendment: 40 },
     soilRecipe: [
-      { ingredient: 'Compost', amount: '3 gal', purpose: 'Biology & structure' },
-      { ingredient: 'Worm Castings', amount: '1 qt', purpose: 'Microbial inoculant & gentle nutrition' },
-      { ingredient: 'Mycorrhizal Inoculant', amount: '1 tbsp', purpose: 'Hyphal network connection to canopy' },
-      { ingredient: 'Sulfur (for blueberries)', amount: '½ cup', purpose: 'Acidify to pH 4.5–5.5 if needed' },
-      { ingredient: 'Pine Bark Mulch', amount: '2 gal', purpose: 'Slow acidification & fungal food' },
+      { ingredient: 'Compost', amount: '3 gal', purpose: 'Feeds soil life and loosens soil.' },
+      { ingredient: 'Worm Castings', amount: '1 qt', purpose: 'Worm droppings. A gentle plant food.' },
+      { ingredient: 'Mycorrhizal Inoculant', amount: '1 tbsp', purpose: 'Helpful fungi that link roots.' },
+      { ingredient: 'Sulfur (for blueberries)', amount: '½ cup', purpose: 'Makes soil more acid, to pH 4.5–5.5. Use only if a soil test shows the need.' },
+      { ingredient: 'Pine Bark Mulch', amount: '2 gal', purpose: 'Slowly makes soil more acid. Feeds fungi.' },
     ],
-    tips: 'Understory shrubs benefit from the canopy\'s leaf litter. Plant at the drip line of canopy trees, not directly under. Blueberries need acidic soil — test pH first.',
-    minContainerGal: 15,
-  },
-  {
-    layer: 'Nitrogen Fixer',
-    emoji: '🌿',
-    label: 'Nitrogen Fixer (Support Species)',
-    holeWidth: 1.5,
-    holeDepth: 1.5,
-    backfillRatio: { native: 50, amendment: 50 },
+    tips: 'Fallen leaves from tall trees help these bushes. Plant at the edge of the tall tree’s branches, not right under it. Blueberries need acid soil. Test the soil pH first.',
+    minContainerGal: 15 },
+  { layer: 'Nitrogen Fixer', emoji: '🌿', label: 'Helper plant that adds nitrogen', holeWidth: 1.5, holeDepth: 1.5, backfillRatio: { native: 50, amendment: 50 },
     soilRecipe: [
-      { ingredient: 'Compost', amount: '2 gal', purpose: 'Kickstart biology' },
-      { ingredient: 'Rhizobium Inoculant', amount: '1 tbsp', purpose: 'Ensure nodulation for N-fixation' },
-      { ingredient: 'Rock Dust (Azomite)', amount: '½ cup', purpose: 'Trace minerals for robust fixation' },
+      { ingredient: 'Compost', amount: '2 gal', purpose: 'Starts soil life.' },
+      { ingredient: 'Rhizobium Inoculant', amount: '1 tbsp', purpose: 'Helpful bacteria. They help roots take nitrogen from the air.' },
+      { ingredient: 'Rock Dust (Azomite)', amount: '½ cup', purpose: 'Minerals plants need in small amounts.' },
     ],
-    tips: 'N-fixers are the guild\'s engine — they feed the whole system. Chop-and-drop prunings as mulch to release nitrogen. Plant 1 fixer for every 2–3 productive plants.',
-    minContainerGal: 10,
-  },
-  {
-    layer: 'Pollinator',
-    emoji: '🌸',
-    label: 'Pollinator / Herb Layer',
-    holeWidth: 1,
-    holeDepth: 1,
-    backfillRatio: { native: 50, amendment: 50 },
+    tips: 'These plants add nitrogen to the soil. Nitrogen is a plant food. Cut some branches and leave them on the soil as mulch. Plant 1 helper for every 2 to 3 food plants.',
+    minContainerGal: 10 },
+  { layer: 'Pollinator', emoji: '🌸', label: 'Flowers and herbs', holeWidth: 1, holeDepth: 1, backfillRatio: { native: 50, amendment: 50 },
     soilRecipe: [
-      { ingredient: 'Compost', amount: '1 gal', purpose: 'Light feeding — herbs prefer lean soil' },
-      { ingredient: 'Sand / Perlite', amount: '1 qt', purpose: 'Drainage for Mediterranean herbs' },
-      { ingredient: 'Worm Castings', amount: '1 cup', purpose: 'Gentle biology boost' },
+      { ingredient: 'Compost', amount: '1 gal', purpose: 'A little food. Herbs like soil that is not rich.' },
+      { ingredient: 'Sand / Perlite', amount: '1 qt', purpose: 'Helps water drain away.' },
+      { ingredient: 'Worm Castings', amount: '1 cup', purpose: 'Worm droppings. A gentle plant food.' },
     ],
-    tips: 'Many herbs and pollinators prefer well-drained, less fertile soil. Lavender, rosemary, and thyme thrive in lean conditions. Don\'t over-amend.',
-    minContainerGal: 3,
-  },
-  {
-    layer: 'Root Layer',
-    emoji: '🥕',
-    label: 'Root / Tuber Layer (Subterranean)',
-    holeWidth: 1,
-    holeDepth: 1.5,
-    backfillRatio: { native: 40, amendment: 60 },
+    tips: 'Many herbs and flowers like soil that drains well and is not rich. Lavender, rosemary and thyme grow well this way. Do not add too much.',
+    minContainerGal: 3 },
+  { layer: 'Root Layer', emoji: '🥕', label: 'Root plants', holeWidth: 1, holeDepth: 1.5, backfillRatio: { native: 40, amendment: 60 },
     soilRecipe: [
-      { ingredient: 'Compost', amount: '2 gal', purpose: 'Loose structure for root expansion' },
-      { ingredient: 'Sand', amount: '1 gal', purpose: 'Prevent compaction around tubers' },
-      { ingredient: 'Wood Ash', amount: '¼ cup', purpose: 'Potassium for tuber development' },
-      { ingredient: 'Kelp Meal', amount: '¼ cup', purpose: 'Trace minerals & growth regulators' },
+      { ingredient: 'Compost', amount: '2 gal', purpose: 'Loose soil so roots can grow.' },
+      { ingredient: 'Sand', amount: '1 gal', purpose: 'Keeps soil from packing down.' },
+      { ingredient: 'Wood Ash', amount: '¼ cup', purpose: 'Adds potassium, a plant food.' },
+      { ingredient: 'Kelp Meal', amount: '¼ cup', purpose: 'Dried seaweed. Adds minerals.' },
     ],
-    tips: 'Comfrey and daikon radish are dynamic accumulators — they mine deep minerals and bring them to the surface. Plant these between trees as nutrient pumps.',
-    minContainerGal: 5,
-  },
-  {
-    layer: 'Fungal Net',
-    emoji: '🍄',
-    label: 'Fungal Network / Mycelial Layer',
-    holeWidth: 1,
-    holeDepth: 0.5,
-    backfillRatio: { native: 30, amendment: 70 },
+    tips: 'Comfrey and daikon radish grow deep roots. Gardeners plant them between trees. Their deep roots may bring minerals up.',
+    minContainerGal: 5 },
+  { layer: 'Fungal Net', emoji: '🍄', label: 'Mushroom bed', holeWidth: 1, holeDepth: 0.5, backfillRatio: { native: 30, amendment: 70 },
     soilRecipe: [
-      { ingredient: 'Hardwood Woodchips', amount: '3 gal', purpose: 'Primary fungal food source' },
-      { ingredient: 'Mushroom Spawn (King Stropharia)', amount: '1 qt', purpose: 'Establish saprophytic network' },
-      { ingredient: 'Aged Leaf Mold', amount: '2 gal', purpose: 'Fungal-dominant biology' },
-      { ingredient: 'Cardboard (wetted)', amount: '2–3 layers', purpose: 'Moisture retention & fungal substrate' },
+      { ingredient: 'Hardwood Woodchips', amount: '3 gal', purpose: 'Food for fungi.' },
+      { ingredient: 'Mushroom Spawn (King Stropharia)', amount: '1 qt', purpose: 'Starts the mushrooms growing.' },
+      { ingredient: 'Aged Leaf Mold', amount: '2 gal', purpose: 'Old, crumbly leaves full of fungi.' },
+      { ingredient: 'Cardboard (wetted)', amount: '2–3 layers', purpose: 'Holds water. Fungi grow on it.' },
     ],
-    tips: 'Don\'t dig a traditional hole — create a layered bed on the surface. Woodchips → spawn → leaf mold → cardboard → more woodchips. King Stropharia connects to tree roots and breaks down mulch into humus.',
-    minContainerGal: null,
-  },
-  {
-    layer: 'Vine Layer',
-    emoji: '🍇',
-    label: 'Vine / Aerial Layer (Climbing)',
-    holeWidth: 1.5,
-    holeDepth: 1.5,
-    backfillRatio: { native: 60, amendment: 40 },
+    tips: 'Do not dig a hole. Make layers on top of the soil: woodchips, spawn, leaf mold, cardboard, then more woodchips. The fungi break mulch down into dark soil. Never eat a mushroom unless an expert says it is safe.',
+    minContainerGal: null },
+  { layer: 'Vine Layer', emoji: '🍇', label: 'Climbing vines', holeWidth: 1.5, holeDepth: 1.5, backfillRatio: { native: 60, amendment: 40 },
     soilRecipe: [
-      { ingredient: 'Compost', amount: '3 gal', purpose: 'Rich feeding for vigorous growth' },
-      { ingredient: 'Mycorrhizal Inoculant', amount: '1 tbsp', purpose: 'Connect to canopy network' },
-      { ingredient: 'Bone Meal', amount: '½ cup', purpose: 'Phosphorus for fruiting' },
-      { ingredient: 'Calcium (Gypsum)', amount: '½ cup', purpose: 'Cell wall strength for climbing stems' },
+      { ingredient: 'Compost', amount: '3 gal', purpose: 'Rich food for fast growth.' },
+      { ingredient: 'Mycorrhizal Inoculant', amount: '1 tbsp', purpose: 'Helpful fungi that link roots.' },
+      { ingredient: 'Bone Meal', amount: '½ cup', purpose: 'Adds phosphorus, a plant food for fruit.' },
+      { ingredient: 'Calcium (Gypsum)', amount: '½ cup', purpose: 'Helps stems grow strong.' },
     ],
-    tips: 'Plant vines at the base of established trees or on dedicated trellises. Kiwi and grape need strong support — don\'t let them strangle young trees. Passionflower is vigorous but frost-tender below Zone 7.',
-    minContainerGal: 15,
-  },
+    tips: 'Plant vines at the base of grown trees or on a strong frame. Kiwi and grape need strong support. Do not let them wrap around young trees. Passionflower grows fast. Frost can hurt it in zones colder than Zone 7.',
+    minContainerGal: 15 },
 ];
 
 /* ─── Custom Hole Calculator ─── */
@@ -149,7 +99,7 @@ interface FoodForestHoleProtocolProps {
   zoneColor: string;
 }
 
-const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
+const FoodForestHoleProtocol = (_props: FoodForestHoleProtocolProps) => {
   const [expandedLayer, setExpandedLayer] = useState<string | null>(null);
   const [customHole, setCustomHole] = useState<HoleDimensions>({ width: 3, depth: 2 });
   const [showCalculator, setShowCalculator] = useState(false);
@@ -165,206 +115,65 @@ const FoodForestHoleProtocol = ({ zoneColor }: FoodForestHoleProtocolProps) => {
     amendment: (customVolume.gal * 0.3).toFixed(1),
   }), [customVolume]);
 
+  const field = 'min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2';
+
   return (
-    <div className="space-y-3">
-      {/* Header */}
-      <div className="flex items-center gap-2 mb-1">
-        <TreePine className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-        <span className="text-sm font-body tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Plant a tree with a grown-up
-        </span>
-      </div>
+    <div className="space-y-4 text-base leading-relaxed">
+      <p>Each kind of plant needs a different hole and a different soil mix.</p>
+      <p>Soil dug from the hole is called native soil. Things mixed into it are called additions.</p>
 
-      <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        Each layer of the food forest needs a different hole size, backfill ratio, and soil recipe.
-        Tree holes get more native soil to encourage outward root growth. Surface layers get more amendment.
-      </p>
+      <OpenCloseButton open={showCalculator} name="the hole size calculator" onClick={() => setShowCalculator(!showCalculator)} />
+      {showCalculator && <div className="space-y-3 rounded-xl border border-border p-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block space-y-1"><span>Hole width in feet</span>
+            <input type="number" min={0.5} max={10} step={0.5} value={customHole.width} className={field}
+              onChange={e => setCustomHole(prev => ({ ...prev, width: parseFloat(e.target.value) || 1 }))} /></label>
+          <label className="block space-y-1"><span>Hole depth in feet</span>
+            <input type="number" min={0.5} max={6} step={0.5} value={customHole.depth} className={field}
+              onChange={e => setCustomHole(prev => ({ ...prev, depth: parseFloat(e.target.value) || 1 }))} /></label>
+        </div>
+        <ul className="space-y-1" role="status">
+          <li>Space inside the hole: {customVolume.cuFt.toFixed(1)} cubic feet.</li>
+          <li>That is about {customVolume.gal.toFixed(1)} gallons.</li>
+          <li>To fill it with 70% native soil and 30% additions: {customBackfill.native} gallons of native soil and {customBackfill.amendment} gallons of additions.</li>
+        </ul>
+      </div>}
 
-      {/* Custom Hole Calculator */}
-      <button
-        onClick={() => setShowCalculator(!showCalculator)}
-        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left"
-        style={{
-          background: showCalculator ? `${zoneColor}10` : 'hsl(var(--card))',
-          border: `1px solid ${showCalculator ? `${zoneColor}30` : 'hsl(var(--border))'}`,
-        }}
-      >
-        <Ruler className="w-3 h-3" style={{ color: zoneColor }} />
-        <span className="text-sm font-body font-bold flex-1" style={{ color: showCalculator ? zoneColor : 'hsl(var(--muted-foreground))' }}>
-          CUSTOM HOLE CALCULATOR
-        </span>
-        {showCalculator ? <ChevronUp className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} /> : <ChevronDown className="w-3 h-3" style={{ color: 'hsl(var(--muted-foreground))' }} />}
-      </button>
-
-      <AnimatePresence>
-        {showCalculator && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="p-2.5 rounded-lg space-y-2" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-sm font-body block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>HOLE WIDTH (ft)</label>
-                  <input
-                    type="number"
-                    min={0.5}
-                    max={10}
-                    step={0.5}
-                    value={customHole.width}
-                    onChange={e => setCustomHole(prev => ({ ...prev, width: parseFloat(e.target.value) || 1 }))}
-                    className="w-full px-2 py-1 rounded text-sm font-body bg-transparent"
-                    style={{ border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-body block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>HOLE DEPTH (ft)</label>
-                  <input
-                    type="number"
-                    min={0.5}
-                    max={6}
-                    step={0.5}
-                    value={customHole.depth}
-                    onChange={e => setCustomHole(prev => ({ ...prev, depth: parseFloat(e.target.value) || 1 }))}
-                    className="w-full px-2 py-1 rounded text-sm font-body bg-transparent"
-                    style={{ border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-                  />
-                </div>
-              </div>
-
-              {/* Results */}
-              <div className="grid grid-cols-3 gap-2">
-                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))' }}>
-                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>VOLUME</span>
-                  <span className="text-sm font-body font-bold" style={{ color: zoneColor }}>{customVolume.cuFt.toFixed(1)} ft³</span>
-                </div>
-                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))' }}>
-                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>≈ GALLONS</span>
-                  <span className="text-sm font-body font-bold" style={{ color: zoneColor }}>{customVolume.gal.toFixed(1)} gal</span>
-                </div>
-                <div className="p-1.5 rounded" style={{ background: 'hsl(var(--card))' }}>
-                  <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>BACKFILL (70/30)</span>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    {customBackfill.native}g native · {customBackfill.amendment}g amend
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Layer-by-layer protocols */}
-      <div className="space-y-1">
+      <ul className="space-y-3">
         {LAYER_PROTOCOLS.map(layer => {
           const isExpanded = expandedLayer === layer.layer;
           const vol = calcHoleVolumeGal(layer.holeWidth, layer.holeDepth);
-
           return (
-            <div key={layer.layer}>
-              <button
-                onClick={() => setExpandedLayer(isExpanded ? null : layer.layer)}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left transition-all"
-                style={{
-                  background: isExpanded ? `${zoneColor}08` : 'hsl(var(--card))',
-                  border: `1px solid ${isExpanded ? `${zoneColor}30` : 'hsl(var(--border))'}`,
-                }}
-              >
-                <span className="text-base shrink-0">{layer.emoji}</span>
-                <div className="flex-1 min-w-0">
-                  <span className="text-sm font-body font-bold block" style={{ color: isExpanded ? zoneColor : 'hsl(var(--muted-foreground))' }}>
-                    {layer.label}
-                  </span>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    {layer.holeWidth}ft × {layer.holeDepth}ft deep · {layer.backfillRatio.native}/{layer.backfillRatio.amendment} backfill
-                    {layer.minContainerGal && ` · Min pot: ${layer.minContainerGal} gal`}
-                  </span>
+            <li key={layer.layer} className="space-y-3 rounded-xl border border-border p-3">
+              <h5 className="text-lg font-semibold"><span aria-hidden="true">{layer.emoji} </span>{layer.label}</h5>
+              <PictureLine picture="bed">Hole: {layer.holeWidth} feet wide and {layer.holeDepth} feet deep.</PictureLine>
+              <PictureButton picture={isExpanded ? 'shut' : 'open'} aria-expanded={isExpanded} onClick={() => setExpandedLayer(isExpanded ? null : layer.layer)}>
+                {isExpanded ? `Close ${layer.label} details` : `Open ${layer.label} details`}
+              </PictureButton>
+              {isExpanded && <div className="space-y-3">
+                <PictureLine picture="hole">The hole holds about {vol.toFixed(1)} gallons.</PictureLine>
+                <PictureLine picture="soil">Fill it with {layer.backfillRatio.native}% native soil and {layer.backfillRatio.amendment}% additions.</PictureLine>
+                {layer.minContainerGal && <PictureLine picture="goods">Smallest pot: {layer.minContainerGal} gallons.</PictureLine>}
+                <div>
+                  <h6 className="font-semibold">What to mix in</h6>
+                  <ul className="mt-1 space-y-2">
+                    {layer.soilRecipe.map(r => <li key={r.ingredient} className="rounded-xl bg-secondary p-3">
+                      <p className="font-semibold">{r.amount} of {r.ingredient}</p>
+                      <p>{r.purpose}</p>
+                    </li>)}
+                  </ul>
                 </div>
-                {isExpanded ? <ChevronUp className="w-3 h-3 shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} /> : <ChevronDown className="w-3 h-3 shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />}
-              </button>
-
-              <AnimatePresence>
-                {isExpanded && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="ml-4 mt-1 mb-1 p-2.5 rounded-lg space-y-2" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                      {/* Hole stats */}
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <div className="flex items-center gap-1">
-                          <Shovel className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                            Hole: {layer.holeWidth}′W × {layer.holeDepth}′D = {vol.toFixed(1)} gal
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Droplets className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                          <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                            {layer.backfillRatio.native}% native soil · {layer.backfillRatio.amendment}% amendment
-                          </span>
-                        </div>
-                        {layer.minContainerGal && (
-                          <div className="flex items-center gap-1">
-                            <Leaf className="w-2.5 h-2.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                            <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                              Min container: {layer.minContainerGal} gal
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Soil recipe table */}
-                      <div>
-                        <span className="text-sm font-body tracking-wider block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          AMENDMENT RECIPE
-                        </span>
-                        <div className="space-y-0.5">
-                          {layer.soilRecipe.map((r, i) => (
-                            <div key={i} className="flex items-start gap-2 px-2 py-1 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
-                              <span className="text-sm font-body font-bold shrink-0 w-20" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                {r.amount}
-                              </span>
-                              <span className="text-sm font-body font-bold shrink-0 w-36" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                {r.ingredient}
-                              </span>
-                              <span className="text-sm font-body flex-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                {r.purpose}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Planting tip */}
-                      <div className="p-2 rounded" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                        <span className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          🌱 {layer.tips}
-                        </span>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                <PictureLine picture="learn"><strong>How to plant: </strong>{layer.tips}</PictureLine>
+              </div>}
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      {/* Backfill philosophy note */}
-      <div className="p-2.5 rounded-lg" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-        <span className="text-sm font-body tracking-wider block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          WHY BACKFILL RATIOS MATTER
-        </span>
-        <p className="text-sm font-body leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Trees planted in 100% amended soil often develop "container syndrome" — roots circle within the rich pocket and never reach native ground.
-          Using 60–70% native soil forces roots outward, building long-term resilience. Amendments go in the top 6 inches where biology is most active.
-          Think of it as <span style={{ color: 'hsl(var(--muted-foreground))' }}>tuning the landing zone</span>, not replacing the soil.
-        </p>
+      <div className="space-y-2 rounded-xl border border-border p-3">
+        <h5 className="font-semibold">Why use soil from the hole</h5>
+        <p>A tree planted in only rich mix may keep its roots in that small pocket.</p>
+        <p>Using 60–70% native soil helps roots grow outward. Put additions in the top 6 inches.</p>
       </div>
     </div>
   );

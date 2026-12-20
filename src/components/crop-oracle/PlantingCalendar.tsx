@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Calendar } from 'lucide-react';
+import { Picture } from '@/components/layout/gardenPictures';
+import { OpenCloseButton, PictureLine } from '@/components/layout/toolParts';
 import { MasterCrop } from '@/hooks/useMasterCrops';
 import { getZoneAwarePlantingWindows } from '@/lib/frostDates';
 import { harvestDuration, howToStart } from './gardenPlainWords';
@@ -73,172 +73,58 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
 
   const currentMonth = new Date().getMonth();
 
+  const cell = 'flex min-h-11 items-center justify-center rounded-sm border text-sm';
+  const marks = [['🏠', 'Start seeds indoors'], ['🌰', 'Plant seeds outside'], ['🌱', 'Move small plants outside'], ['🌾', 'May be ready to pick']];
+
   return (
-    <div
-      className="rounded-xl overflow-hidden"
-      style={{
-        background: 'hsl(var(--card))',
-        border: '1px solid hsl(var(--border))',
-      }}
-    >
-      <button
-        onClick={() => setOpen(!open)}
-        aria-expanded={open} className="w-full min-h-14 px-4 py-3 flex items-center gap-2 text-left"
-      >
-        <Calendar className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
-        <span className="text-base font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
-          When to plant
-        </span>
-        {hardinessZone && (
-          <span className="text-sm font-body px-1.5 py-0.5 rounded" style={{
-            background: 'hsl(var(--card))',
-            color: 'hsl(var(--muted-foreground))',
-          }}>
-            ZONE {hardinessZone}
-          </span>
-        )}
-        <ChevronDown
-          className="w-3 h-3 ml-auto transition-transform"
-          style={{
-            color: 'hsl(var(--muted-foreground))',
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
-        />
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="px-3 pb-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
-              <p className="text-base py-3 text-foreground">These are estimates, not a promise that it is safe to plant today. Ask a grown-up to check the seed packet and local weather. Plants may be ready sooner or later.</p>
-              <div className="space-y-3">
-                {rows.map(row => (
-                  <article key={row.name} className="rounded-xl border border-border p-3 text-foreground">
-                    <h4 className="font-semibold text-base">{row.name}</h4>
-                    <p className="text-base mt-1">{hardinessZone ? 'When to plant (estimated):' : 'Planting seasons:'} {row.seasons.length ? (hardinessZone ? getZoneAwarePlantingWindows(row.seasons, hardinessZone).map(w => `${w.season}: ${w.window}`).join(' · ') : row.seasons.join(', ')) : 'Not listed — check the seed packet.'}</p>
-                    <p className="text-base mt-2"><strong>How to start: </strong>{howToStart(row.sourcePropagation)}</p>
-                    <p className="text-base mt-2"><strong>When it may be ready: </strong>{harvestDuration(row.harvestDays)}</p>
-                  </article>
-                ))}
-              </div>
-              <details className="mt-4">
-                <summary className="min-h-11 py-3 cursor-pointer font-semibold text-foreground">For grown-ups — estimated calendar</summary>
-                <p className="text-sm text-foreground mb-2">This chart uses general season estimates, not local frost dates or a forecast. Its indoor starting times are not plant-specific instructions. Scroll sideways to see every month.</p>
-                <div className="overflow-x-auto"><div className="min-w-[900px]">
-              {/* Month header row */}
-              <div className="grid gap-px pt-2 pb-1" style={{ gridTemplateColumns: '180px repeat(12, minmax(54px, 1fr))' }}>
-                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Plant</span>
-                {MONTHS.map((m, i) => (
-                  <span
-                    key={m}
-                    className="text-sm font-body text-center"
-                    style={{
-                      color: i === currentMonth ? zoneColor : 'hsl(var(--muted-foreground))',
-                      fontWeight: i === currentMonth ? 'bold' : 'normal',
-                    }}
-                  >
-                    {m}
-                  </span>
-                ))}
-              </div>
-
-              {/* Crop rows */}
-              {rows.map((row, ri) => (
-                <div
-                  key={ri}
-                  className="grid gap-px py-0.5"
-                  style={{ gridTemplateColumns: '180px repeat(12, minmax(54px, 1fr))' }}
-                >
-                  <div className="flex flex-col pr-1">
-                    <span className="text-sm font-body truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      {row.name}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {row.harvestDays ? harvestDuration(row.harvestDays) : 'Timing not listed'}
-                      </span>
-                      <span className="text-sm font-body px-1 rounded" style={{
-                        background: row.propagation === 'direct_sow' ? 'hsl(var(--card))'
-                          : row.propagation === 'transplant' ? 'hsl(var(--card))'
-                          : 'hsl(var(--card))',
-                        color: row.propagation === 'direct_sow' ? 'hsl(var(--muted-foreground))'
-                          : row.propagation === 'transplant' ? 'hsl(var(--muted-foreground))'
-                          : 'hsl(var(--muted-foreground))',
-                      }}>
-                        {row.propagation === 'direct_sow' ? 'Seeds outside' : row.propagation === 'transplant' ? 'Small plants outside' : 'Check seed packet'}
-                      </span>
-                    </div>
-                  </div>
-                  {MONTHS.map((_, mi) => {
-                    const isPlant = row.plantMonths.has(mi);
-                    const isHarvest = row.harvestMonths.has(mi);
-                    const isSeedStart = row.seedStartMonths.has(mi) && !isPlant;
-                    const isCurrent = mi === currentMonth;
-                    return (
-                      <div
-                        key={mi}
-                        className="flex items-center justify-center min-h-11 rounded-sm"
-                        style={{
-                          background: isHarvest
-                            ? 'hsl(var(--secondary) / 0.2)'
-                            : isSeedStart
-                              ? 'hsl(var(--secondary) / 0.15)'
-                              : isPlant
-                                ? `${zoneColor}15`
-                                : isCurrent
-                                  ? 'hsl(var(--card))'
-                                  : 'transparent',
-                          border: isCurrent ? `1px solid ${zoneColor}30` : '1px solid transparent',
-                        }}
-                      >
-                        {isHarvest ? (
-                          <span className="text-sm">🌾</span>
-                        ) : isSeedStart ? (
-                          <span className="text-sm">🏠</span>
-                        ) : isPlant ? (
-                          <span className="text-sm">{row.propagation === 'direct_sow' ? '🌰' : row.propagation === 'transplant' ? '🌱' : '●'}</span>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-
-              {/* Legend */}
-              <div className="flex items-center gap-3 mt-2 pt-2 flex-wrap" style={{ borderTop: '1px solid hsl(var(--border))' }}>
-                <div className="flex items-center gap-1">
-                  <span className="text-sm">🏠</span>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Start seeds indoors</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-sm">🌰</span>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Plant seeds outside</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-sm">🌱</span>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>Move small plants outside</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-sm">🌾</span>
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>May be ready to pick</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 rounded-sm" style={{ border: `1px solid ${zoneColor}30`, background: 'hsl(var(--card))' }} />
-                  <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>This month</span>
-                </div>
-              </div>
-                </div></div>
-              </details>
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-base leading-relaxed text-foreground">
+      <OpenCloseButton open={open} name="the planting times" onClick={() => setOpen(!open)} />
+      {hardinessZone && <PictureLine picture="details">Your growing zone is {hardinessZone}.</PictureLine>}
+      {open && <div className="space-y-3">
+        <p>These times are estimates. They do not say it is safe to plant today. Plants may be ready sooner or later.</p>
+        {rows.map(row => (
+          <article key={row.name} className="space-y-2 rounded-xl border border-border p-3">
+            <h4 className="flex items-center gap-2 text-lg font-semibold"><Picture name="plants" />{row.name}</h4>
+            <PictureLine picture="calendar"><strong>{hardinessZone ? 'When to plant (estimate): ' : 'Planting seasons: '}</strong>{row.seasons.length ? (hardinessZone ? getZoneAwarePlantingWindows(row.seasons, hardinessZone).map(w => `${w.season}: ${w.window}`).join(' · ') : row.seasons.join(', ')) : 'Not listed. Check the seed packet.'}</PictureLine>
+            <PictureLine picture="propagation"><strong>How to start: </strong>{howToStart(row.sourcePropagation)}</PictureLine>
+            <PictureLine picture="harvest"><strong>When it may be ready: </strong>{harvestDuration(row.harvestDays)}</PictureLine>
+          </article>
+        ))}
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 font-semibold"><Picture name="grownup" />For grown-ups: month chart</summary>
+          <p className="mb-2">This chart uses general season estimates. It does not use local frost dates or a weather forecast. Scroll sideways to see every month.</p>
+          <div className="overflow-x-auto"><div className="min-w-[900px]">
+            <div className="grid gap-px pb-1 pt-2" style={{ gridTemplateColumns: '180px repeat(12, minmax(54px, 1fr))' }}>
+              <span>Plant</span>
+              {MONTHS.map((m, i) => <span key={m} className={`text-center ${i === currentMonth ? 'font-bold underline' : ''}`}>{m}</span>)}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {rows.map((row, ri) => (
+              <div key={ri} className="grid gap-px py-0.5" style={{ gridTemplateColumns: '180px repeat(12, minmax(54px, 1fr))' }}>
+                <div className="pr-1">
+                  <p className="font-semibold">{row.name}</p>
+                  <p>{row.harvestDays ? harvestDuration(row.harvestDays) : 'Timing not listed'}</p>
+                  <p>{row.propagation === 'direct_sow' ? 'Seeds outside' : row.propagation === 'transplant' ? 'Small plants outside' : 'Check seed packet'}</p>
+                </div>
+                {MONTHS.map((_, mi) => {
+                  const isPlant = row.plantMonths.has(mi);
+                  const isHarvest = row.harvestMonths.has(mi);
+                  const isSeedStart = row.seedStartMonths.has(mi) && !isPlant;
+                  return (
+                    <div key={mi} className={`${cell} ${isHarvest || isSeedStart || isPlant ? 'bg-secondary' : ''} ${mi === currentMonth ? 'border-primary' : 'border-transparent'}`}>
+                      {isHarvest ? '🌾' : isSeedStart ? '🏠' : isPlant ? (row.propagation === 'direct_sow' ? '🌰' : row.propagation === 'transplant' ? '🌱' : '●') : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-2">
+              {marks.map(([mark, words]) => <li key={words} className="flex items-center gap-1"><span aria-hidden="true">{mark}</span>{words}</li>)}
+              <li className="flex items-center gap-1"><span aria-hidden="true">●</span>Check the seed packet for how to start</li>
+              <li className="flex items-center gap-1"><span aria-hidden="true" className="inline-block h-3 w-3 rounded-sm border border-primary" />This month</li>
+            </ul>
+          </div></div>
+        </details>
+      </div>}
     </div>
   );
 };

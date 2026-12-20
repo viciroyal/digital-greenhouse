@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Reorder } from 'framer-motion';
-import { Sprout } from 'lucide-react';
+import { Picture } from '@/components/layout/gardenPictures';
+import { PictureButton, PictureLine } from '@/components/layout/toolParts';
 import type { MasterCrop } from '@/hooks/useMasterCrops';
 import { isAntagonist, isExplicitCompanion } from '@/lib/companionScoring';
 import { neighborNote } from './gardenPlainWords';
@@ -87,63 +88,62 @@ const CustomPairingPanel = ({ availableCrops }: CustomPairingPanelProps) => {
       return next;
     });
   };
-  const buttonClass = 'min-h-11 rounded-xl border border-border px-3 py-2 text-sm font-semibold disabled:opacity-40';
 
   return (
     <div className="rounded-2xl border border-border bg-background p-4 space-y-4 text-foreground">
-      <p className="text-base">This is a practice list. It does not change your garden plan.</p>
+      <PictureLine picture="about">This is a practice list. It does not change your garden plan.</PictureLine>
       <p className="font-semibold">{filledCount} of {slots.length} plants chosen</p>
-      <p>Some plants are left out because our notes say they may not grow well with your choices.</p>
+      <p>Some plants are left out. Our notes say they may not grow well with your choices.</p>
       <Reorder.Group axis="y" values={slots} onReorder={setSlots} className="space-y-4">
         {slots.map((slot, index) => (
           <Reorder.Item key={slot.id} value={slot} className="rounded-xl border border-border bg-card p-4 space-y-3"
             style={{ touchAction: 'pan-y' }}>
             <section aria-label={`Plant space ${index + 1}`} className="space-y-3">
-              <h4 className="text-lg font-semibold flex items-center gap-2"><Sprout aria-hidden="true" className="w-6 h-6" />Plant space {index + 1}</h4>
+              <h4 className="text-lg font-semibold flex items-center gap-2"><Picture name="plant" className="h-6 w-6" />Plant space {index + 1}</h4>
               {slot.crop ? <>
                 <p className="text-lg font-semibold break-words">{slot.crop.common_name || slot.crop.name}</p>
                 <p>{neighborNote(slot.crop, placedCrops)}</p>
                 <div className="flex flex-wrap gap-2">
-                  <button className={buttonClass} onClick={() => openSearch(slot.id)}>Change plant</button>
-                  <button className={buttonClass} onClick={() => clearSlot(slot.id)}>Remove plant</button>
+                  <PictureButton picture="change" onClick={() => openSearch(slot.id)}>Change plant</PictureButton>
+                  <PictureButton picture="clear" onClick={() => clearSlot(slot.id)}>Remove plant</PictureButton>
                 </div>
                 <details>
-                  <summary className="min-h-11 py-3 cursor-pointer font-semibold">For grown-ups — plant details</summary>
+                  <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 font-semibold"><Picture name="grownup" />For grown-ups: plant details</summary>
                   <p>Full plant name: {slot.crop.common_name || slot.crop.name}</p>
                   {slot.crop.scientific_name && <p>Scientific name: {slot.crop.scientific_name}</p>}
                   <p>Plant group: {slot.crop.category}</p>
                   {slot.crop.chord_interval && <p>Music group: {slot.crop.chord_interval}</p>}
-                  <p>Check sunlight, water, and room to grow. A neighbor note is not a promise that the plants will grow well.</p>
+                  <p>Check sunlight, water, and room to grow. A neighbor note is not a promise.</p>
                 </details>
-              </> : <button className={`${buttonClass} w-full text-left`} onClick={() => openSearch(slot.id)}>Choose a plant</button>}
+              </> : <PictureButton picture="search" className="w-full" onClick={() => openSearch(slot.id)}>Choose a plant</PictureButton>}
               {searchSlotId === slot.id && <div className="rounded-xl border border-border bg-secondary p-3 space-y-3">
                 <label htmlFor={`plant-search-${slot.id}`} className="block font-semibold">Find a plant for space {index + 1}</label>
                 <input id={`plant-search-${slot.id}`} type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Type a plant name" autoFocus className="w-full min-h-11 rounded-xl border border-border bg-background px-3 py-2" />
-                <p className="text-sm">Plants with a neighbor note appear first. Read the note with a grown-up.</p>
+                <p>Plants with a neighbor note come first. Read the note with a grown-up.</p>
                 <div className="max-h-80 overflow-y-auto space-y-2">
-                  {filteredCrops.length === 0 ? <p>No plants found. Try another name. Some choices may be hidden to avoid poor neighbors.</p> : filteredCrops.map(entry => (
+                  {filteredCrops.length === 0 ? <p>No plants found. Try another name. Some plants are left out of this list.</p> : filteredCrops.map(entry => (
                     <button key={entry.crop.id} onClick={() => assignCrop(slot.id, entry.crop)}
-                      className="min-h-14 w-full rounded-xl border border-border bg-card p-3 text-left space-y-1">
-                      <span className="block font-semibold break-words">{entry.crop.common_name || entry.crop.name}</span>
-                      <span className="block text-sm">{neighborNote(entry.crop, placedCrops)}</span>
+                      className="flex min-h-14 w-full items-start gap-2 rounded-xl border border-border bg-card p-3 text-left">
+                      <Picture name="plants" className="mt-1 h-5 w-5" /><span className="min-w-0"><span className="block font-semibold break-words">{entry.crop.common_name || entry.crop.name}</span>
+                      <span className="block">{neighborNote(entry.crop, placedCrops)}</span></span>
                     </button>
                   ))}
                 </div>
-                <button className={buttonClass} onClick={() => setSearchSlotId(null)}>Close plant search</button>
+                <PictureButton picture="close" onClick={() => setSearchSlotId(null)}>Close plant search</PictureButton>
               </div>}
               <div className="flex flex-wrap gap-2">
-                <button aria-label={`Move plant space ${index + 1} up`} className={buttonClass} disabled={index === 0} onClick={() => moveSlot(index, -1)}>Move up</button>
-                <button aria-label={`Move plant space ${index + 1} down`} className={buttonClass} disabled={index === slots.length - 1} onClick={() => moveSlot(index, 1)}>Move down</button>
-                <button className={buttonClass} disabled={slots.length <= 2} onClick={() => removeSlot(slot.id)}>Remove plant space</button>
+                <PictureButton picture="up" aria-label={`Move plant space ${index + 1} up`} disabled={index === 0} onClick={() => moveSlot(index, -1)}>Move up</PictureButton>
+                <PictureButton picture="down" aria-label={`Move plant space ${index + 1} down`} disabled={index === slots.length - 1} onClick={() => moveSlot(index, 1)}>Move down</PictureButton>
+                <PictureButton picture="remove" disabled={slots.length <= 2} onClick={() => removeSlot(slot.id)}>Remove plant space</PictureButton>
               </div>
-              <p className="text-sm">Remove plant clears the plant. Remove plant space takes away this whole space.</p>
+              <p>Remove plant takes the plant out of this space. Remove plant space takes away the whole space.</p>
             </section>
           </Reorder.Item>
         ))}
       </Reorder.Group>
-      <button onClick={addSlot} disabled={slots.length >= 13} className={buttonClass}>Add plant space</button>
-      <p>Use 2 to 13 spaces. Use Move up and Move down to change the order. You can also drag a card.</p>
+      <PictureButton picture="add" onClick={addSlot} disabled={slots.length >= 13}>Add plant space</PictureButton>
+      <p>Use 2 to 13 spaces. Press Move up or Move down to change the order. You can also drag a card.</p>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Picture } from '@/components/layout/gardenPictures';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { bedRulerTicks, buildBedDiagram, buildGardenLayout, canMarkWholeStrip, countMarks, feetAndInches, isMarked, markWholeStrip, measuredSpot, toggleMark, MAX_BED_MARKS, type BedMarks, type BedSpotSelection } from './bedDiagram';
 import { type BedPlant, type BedSettings } from './bedEstimate';
@@ -44,9 +45,9 @@ export default function GardenBedDiagram({ settings, plants, changed = false, mi
       {mode !== 'details' && <TransformWrapper key={JSON.stringify(settings)} minScale={1} maxScale={8} wheel={{ step: 0.08 }} centerZoomedOut>
         {({ zoomIn, zoomOut, resetTransform }) => <>
           <div className={mode === 'scene' ? 'grid grid-cols-3 gap-2 shrink-0' : 'flex flex-wrap gap-2'}>
-            <button className="min-h-11 rounded-xl border border-border px-4" onClick={() => zoomIn()}>Zoom in</button>
-            <button className="min-h-11 rounded-xl border border-border px-4" onClick={() => zoomOut()}>Zoom out</button>
-            <button aria-label="Show whole bed" className="min-h-11 rounded-xl border border-border px-4" onClick={() => resetTransform()}>{mode === 'scene' ? 'Fit bed' : 'Show whole bed'}</button>
+            <button className="scene-button gap-2" onClick={() => zoomIn()}><Picture name="zoomIn" />Zoom in</button>
+            <button className="scene-button gap-2" onClick={() => zoomOut()}><Picture name="zoomOut" />Zoom out</button>
+            <button aria-label="Show whole bed" className="scene-button gap-2" onClick={() => resetTransform()}><Picture name="wholeBed" />{mode === 'scene' ? 'Fit bed' : 'Show whole bed'}</button>
           </div>
           <div className={mode === 'scene' ? 'bed-scene-surface' : 'rounded-xl border border-border overflow-hidden bg-background'} data-testid="bed-diagram-surface">
             <TransformComponent wrapperStyle={{ width: '100%', height: mode === 'scene' ? '100%' : undefined, touchAction: 'none' }} contentStyle={{ width: '100%', height: mode === 'scene' ? '100%' : undefined }}>
@@ -98,27 +99,27 @@ export default function GardenBedDiagram({ settings, plants, changed = false, mi
           </div>
         </>}
       </TransformWrapper>}
-      {mode === 'scene' ? <p className="text-sm text-muted-foreground">{layout.total > 0 ? `${layout.total} ${layout.total === 1 ? 'spot' : 'spots'} marked — tap My garden layout to see which plants go where.` : 'Tap Mark plant spots to choose where each plant goes.'}</p>
+      {mode === 'scene' ? <p>{layout.total > 0 ? `${layout.total} ${layout.total === 1 ? 'spot' : 'spots'} marked — tap My garden layout to see which plants go where.` : 'Tap Mark plant spots to choose where each plant goes.'}</p>
       : mode === 'layout' ? <>
         {layout.total === 0 ? <div className="rounded-xl bg-secondary p-4 space-y-3">
           <p className="text-base">No spots are marked yet. Mark the spots where you want to put plants. Then your layout appears here.</p>
-          {onOpenTask && <button className="scene-button" onClick={() => onOpenTask('details')}>Mark plant spots</button>}
+          {onOpenTask && <button className="scene-button gap-2" onClick={() => onOpenTask('details')}><Picture name="details" />Mark plant spots</button>}
         </div> : <>
           <p role="status" className="font-semibold text-lg">{layout.total} {layout.total === 1 ? 'plant' : 'plants'} to put in your garden</p>
           <ol aria-label="Plants in my garden layout" className="space-y-3">{layout.groups.map(group => <li key={group.strip.plant.id} className="rounded-xl border border-border p-3 text-base leading-relaxed space-y-2">
             <p className="font-semibold">{group.strip.index + 1}. {group.strip.plant.common_name || group.strip.plant.name} — {group.spots.length} {group.spots.length === 1 ? 'spot' : 'spots'}</p>
             {group.spots.length === 0 ? <p>No spots marked for this plant yet.</p> : <details open={group.spots.length <= 12}>
-              <summary className="min-h-11 flex items-center cursor-pointer">Where each one goes</summary>
+              <summary className="min-h-11 flex items-center gap-2 cursor-pointer"><Picture name="open" />Where each one goes</summary>
               <ul className="space-y-1">{group.spots.map(mark => <li key={`${mark.row}-${mark.column}`}>Row {mark.row}, column {mark.column}: <strong>{feetAndInches(mark.x)}</strong> from the left edge, <strong>{feetAndInches(mark.y)}</strong> from the top edge</li>)}</ul>
             </details>}
           </li>)}</ol>
-          {onOpenTask && <button className="scene-button" onClick={() => onOpenTask('details')}>Mark more spots</button>}
+          {onOpenTask && <button className="scene-button gap-2" onClick={() => onOpenTask('details')}><Picture name="details" />Mark more spots</button>}
         </>}
         <p className="text-base leading-relaxed">Take this layout outside with a grown-up and a tape measure. Measure from the bed’s left edge and top edge, and put each plant where the two measurements meet.</p>
-        <p className="text-sm text-muted-foreground">Measurements round to the nearest ⅛ inch. Tap Save bed settings to keep your layout. Check the packet’s spacing, sunlight, and plant neighbors together.</p>
+        <p>Measurements round to the nearest ⅛ inch. Tap Save bed settings to keep your layout. Check the packet’s spacing, sunlight, and plant neighbors together.</p>
       </> : <>
         <div aria-label="Choose a strip" className="flex flex-wrap gap-2">
-          {strips.map(strip => <button key={strip.plant.id} className="scene-button" aria-pressed={active?.plant.id === strip.plant.id} onClick={() => select({ plantId: strip.plant.id, row: 1, column: 1 })}>{strip.index + 1}. {strip.plant.common_name || strip.plant.name}</button>)}
+          {strips.map(strip => <button key={strip.plant.id} className="scene-button gap-2" aria-pressed={active?.plant.id === strip.plant.id} onClick={() => select({ plantId: strip.plant.id, row: 1, column: 1 })}><Picture name="plants" />{strip.index + 1}. {strip.plant.common_name || strip.plant.name}</button>)}
         </div>
         {active && <article aria-label="Measure a planting spot" className="rounded-xl border border-border p-4 space-y-3">
           <h4 className="font-semibold text-lg">{active.index + 1}. {active.plant.common_name || active.plant.name}</h4>
@@ -136,16 +137,16 @@ export default function GardenBedDiagram({ settings, plants, changed = false, mi
               <p>Ask a grown-up to put a plant label where these two measurements meet.</p>
             </div> : <p role="alert">Choose a whole row and column number within the ranges above.</p>}
             <div className="flex flex-wrap gap-2">
-              <button className="scene-button scene-primary" disabled={!spot || (!marked && full)} onClick={() => setMarks(toggleMark(layout.marks, active.plant.id, row, column))}>{marked ? 'Remove this mark' : 'Mark this spot'}</button>
-              <button className="scene-button" disabled={!canMarkWholeStrip(layout.marks, active) || activeMarks === active.spots} onClick={() => setMarks(markWholeStrip(layout.marks, active))}>Mark every spot for this plant</button>
-              <button className="scene-button" disabled={activeMarks === 0} onClick={() => setMarks({ ...layout.marks, [active.plant.id]: [] })}>Clear this plant’s marks</button>
+              <button className="scene-button scene-primary gap-2" disabled={!spot || (!marked && full)} onClick={() => setMarks(toggleMark(layout.marks, active.plant.id, row, column))}><Picture name={marked ? 'clear' : 'details'} />{marked ? 'Remove this mark' : 'Mark this spot'}</button>
+              <button className="scene-button gap-2" disabled={!canMarkWholeStrip(layout.marks, active) || activeMarks === active.spots} onClick={() => setMarks(markWholeStrip(layout.marks, active))}><Picture name="add" />Mark every spot for this plant</button>
+              <button className="scene-button gap-2" disabled={activeMarks === 0} onClick={() => setMarks({ ...layout.marks, [active.plant.id]: [] })}><Picture name="clear" />Clear this plant’s marks</button>
             </div>
             <p role="status" className="font-semibold">{activeMarks} of {active.spots} spots marked for this plant.</p>
             {full && <p role="alert">You have marked {MAX_BED_MARKS} spots, the most one layout can hold. Remove a mark to add another.</p>}
-            {onOpenTask && <button className="scene-button" onClick={() => onOpenTask('layout')}>See my garden layout</button>}
+            {onOpenTask && <button className="scene-button gap-2" onClick={() => onOpenTask('layout')}><Picture name="layout" />See my garden layout</button>}
           </>}
         </article>}
-        <details><summary className="min-h-11 flex items-center cursor-pointer">All rows and columns</summary>
+        <details><summary className="min-h-11 flex items-center gap-2 cursor-pointer"><Picture name="open" />All rows and columns</summary>
           <ol className="space-y-3">{strips.map(strip => <li key={strip.plant.id} className="rounded-xl border border-border p-3 text-base leading-relaxed">
             <p className="font-semibold">{strip.index + 1}. {strip.plant.common_name || strip.plant.name}</p>
             {strip.spots > 0 ? <><p>{strip.columns} columns × {strip.rows} rows · {strip.spots} spots</p>
@@ -153,7 +154,7 @@ export default function GardenBedDiagram({ settings, plants, changed = false, mi
               <p>Add {feetAndInches(strip.spacing)} for each next column or row.</p></> : <p>{strip.spots === null ? 'Check spacing and save again.' : 'No spots fit at this spacing.'}</p>}
           </li>)}</ol>
         </details>
-        <p className="text-sm text-muted-foreground">Measurements round to the nearest ⅛ inch. The grid uses your saved spacing and equal plant strips; it does not add paths. Marking a spot does not change your bed size or spacing. Tap Save bed settings to keep your marks.</p>
+        <p>Measurements round to the nearest ⅛ inch. The grid uses your saved spacing and equal plant strips. It does not add paths. Marking a spot does not change your bed size or spacing. Tap Save bed settings to keep your marks.</p>
         <p className="text-base leading-relaxed">Use a tape measure with a grown-up. Check the packet’s plant and row spacing, sunlight, and room to reach your plants. This simple layout does not check plant neighbors. Trees and fungi need a separate grown-up layout.</p>
       </>}
     </>}

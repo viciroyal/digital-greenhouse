@@ -115,7 +115,7 @@ describe('Shared bed picker and shopping quantities', () => {
     expect(lesson.getByText('Plan for 16 seeds.')).toBeInTheDocument();
     fireEvent.click(lesson.getByRole('button', { name: '4 × 8 feet' }));
     expect(before.getByText('Plan for 32 seeds.')).toBeInTheDocument();
-    fireEvent.click(lesson.getByRole('button', { name: '← Back to my garden plan' }));
+    fireEvent.click(lesson.getByRole('button', { name: 'Back to my garden plan' }));
     expect(before.getByText('Plan for 32 seeds.')).toBeInTheDocument();
     fireEvent.click(screen.getByText('New plan'));
     expect(before.queryByText('Plan for 32 seeds.')).not.toBeInTheDocument();

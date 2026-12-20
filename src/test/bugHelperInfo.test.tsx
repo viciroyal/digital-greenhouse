@@ -55,7 +55,7 @@ describe('Bug helper learning cards', () => {
     render(<ScentCorridorPanel frequencyHz={528} zoneColor="green" zoneName="Energy" allCrops={[crop('bee', { common_name: 'Bee Balm (Scarlet)', library_note: 'Pollinator magnet.' })]} chordCrops={[]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Learn about Bee Balm' }));
     expect(screen.getByText('Look for insects visiting the flowers. Watch without touching.')).toBeVisible();
-    const details = screen.getByText('For grown-ups — plant details').closest('details')!;
+    const details = screen.getByText('For grown-ups: plant details').closest('details')!;
     expect(details).not.toHaveAttribute('open');
     expect(within(details).getByText('Bee Balm (Scarlet)', { exact: false })).toBeInTheDocument();
   });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Picture } from '@/components/layout/gardenPictures';
 import { Checkbox } from '@/components/ui/checkbox';
 import BedSizeCalculator, { type BedCalculatorProps } from './BedSizeCalculator';
 
@@ -50,7 +51,7 @@ export default function BeforePlantingChecklist({ bed, checked, onCheckedChange,
         ))}
       </ul>
       {allDone && <p className="mt-4 rounded-xl bg-primary/10 p-3 text-base font-semibold">Great teamwork! Show your list to a grown-up. Decide together if today is a good day to plant.</p>}
-      <p className="mt-3 text-sm leading-relaxed">{persistenceMessage || 'You can untick a job to try it again. This list is not saved unless opened from your garden plan.'}</p>
+      <p className="mt-3 text-base leading-relaxed">{persistenceMessage || 'You can untick a job to try it again. This list is not saved unless opened from your garden plan.'}</p>
     </section>
   );
 }

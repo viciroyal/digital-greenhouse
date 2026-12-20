@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Beaker, Leaf } from 'lucide-react';
+import { OpenCloseButton, PictureButton, PictureLine } from '@/components/layout/toolParts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import JadamPanel from './JadamPanel';
@@ -36,120 +35,28 @@ const SoilLinkPanel = ({ frequencyHz, environment, zoneColor, zoneName, bedWidth
   const isPot = environment === 'pot';
 
   return (
-    <div
-      className="rounded-xl overflow-hidden"
-      style={{
-        background: 'hsl(var(--card))',
-        border: '1px solid hsl(var(--border))',
-      }}
-    >
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full px-4 py-3 flex items-center gap-2 text-left"
-      >
-        <Beaker className="w-4 h-4" style={{ color: 'hsl(var(--foreground))' }} />
-        <span className="text-sm font-body tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
-          Get the soil ready
-        </span>
-        <ChevronDown
-          className="w-3 h-3 ml-auto transition-transform"
-          style={{
-            color: 'hsl(var(--muted-foreground))',
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
-        />
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 pb-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
-              {/* Tab Switcher */}
-              <div className="flex gap-1 pt-2 mb-3">
-                {[
-                  { id: 'master-mix' as const, label: 'Soil ingredients', icon: <Beaker className="w-3 h-3" /> },
-                  { id: 'jadam' as const, label: 'JADAM mixtures (grown-ups)', icon: <Leaf className="w-3 h-3" /> },
-                ].map(t => (
-                  <button
-                    key={t.id}
-                    onClick={() => setActiveTab(t.id)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-body tracking-wider transition-all flex-1 justify-center"
-                    style={{
-                      background: activeTab === t.id ? `${zoneColor}15` : 'hsl(var(--card))',
-                      border: `1px solid ${activeTab === t.id ? `${zoneColor}40` : 'hsl(var(--border))'}`,
-                      color: activeTab === t.id ? zoneColor : 'hsl(var(--muted-foreground))',
-                    }}
-                  >
-                    {t.icon} {t.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Master Mix Tab */}
-              {activeTab === 'master-mix' && (
-                <div className="space-y-1.5">
-                  <p className="text-sm font-body mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    Reference ingredients — not amounts for your saved bed. Music groups do not decide soil doses.
-                  </p>
-                  {soilRecipe.map(a => (
-                    <div
-                      key={a.id}
-                      className="flex items-center gap-2 py-1.5 px-2 rounded-lg"
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid transparent',
-                      }}
-                    >
-                      <span
-                        className="text-sm font-body flex-1"
-                        style={{ color: 'hsl(var(--foreground))' }}
-                      >
-                        {a.name}
-                      </span>
-                      <span
-                        className="text-sm font-body font-bold"
-                        style={{ color: 'hsl(var(--muted-foreground))' }}
-                      >
-                        Check soil test and product label
-                      </span>
-                      <span
-                        className="text-sm font-body px-1.5 py-0.5 rounded"
-                        style={{
-                          background: 'hsl(var(--card))',
-                          color: 'hsl(var(--muted-foreground))',
-                        }}
-                      >
-                        {a.category}
-                      </span>
-                    </div>
-                  ))}
-                  <p className="text-sm font-body pt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    For grown-ups: match any additive to soil-test results, the actual planting area, and product directions. Do not double an amount because of a music frequency.
-                  </p>
-                </div>
-              )}
-              <SavedSoilConfigs environment={isPot ? 'pot' : 'raised_bed'} bedWidth={bedWidth} bedLength={bedLength} selectedHz={frequencyHz} onLoad={config => { setLoadedConfig(config); setActiveTab('master-mix'); }} />
-              {loadedConfig && <p role="status" className="text-base">Loaded soil reference: {loadedConfig.name}{loadedConfig.bed_width && loadedConfig.bed_length ? ` · ${loadedConfig.bed_width} × ${loadedConfig.bed_length} feet` : ''}. This opens a saved reference; it does not resize your garden bed.</p>}
-
-              {/* JADAM Tab */}
-              {activeTab === 'jadam' && (
-                <JadamPanel
-                  frequencyHz={frequencyHz}
-                  zoneColor={zoneColor}
-                  zoneName={zoneName}
-                  environment={environment}
-                />
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-base leading-relaxed">
+      <OpenCloseButton open={open} name="soil details" onClick={() => setOpen(!open)} />
+      {open && <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <PictureButton picture="soil" chosen={activeTab === 'master-mix'} onClick={() => setActiveTab('master-mix')}>Soil ingredients</PictureButton>
+          <PictureButton picture="mix" chosen={activeTab === 'jadam'} onClick={() => setActiveTab('jadam')}>JADAM mixtures</PictureButton>
+        </div>
+        {activeTab === 'master-mix' && <div className="space-y-3">
+          <p>This is a list to read. It does not give amounts for your bed.</p>
+          <ul className="space-y-2">
+            {soilRecipe.map(a => <li key={a.id} className="rounded-xl border border-border p-3">
+              <p className="font-semibold">{a.name}</p>
+              <p>Kind: {a.category}</p>
+            </li>)}
+          </ul>
+          <PictureLine picture="test">For every item: check a soil test and the product label first.</PictureLine>
+          <p>Match anything you add to the real planting area and the product directions.</p>
+        </div>}
+        <SavedSoilConfigs environment={isPot ? 'pot' : 'raised_bed'} bedWidth={bedWidth} bedLength={bedLength} selectedHz={frequencyHz} onLoad={config => { setLoadedConfig(config); setActiveTab('master-mix'); }} />
+        {loadedConfig && <p role="status">Opened saved soil list: {loadedConfig.name}{loadedConfig.bed_width && loadedConfig.bed_length ? ` · ${loadedConfig.bed_width} × ${loadedConfig.bed_length} feet` : ''}. This does not change the size of your garden bed.</p>}
+        {activeTab === 'jadam' && <JadamPanel frequencyHz={frequencyHz} zoneColor={zoneColor} zoneName={zoneName} environment={environment} />}
+      </div>}
     </div>
   );
 };

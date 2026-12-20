@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JOURNEY_STEPS, TASK_GUIDES, nextGardenAction, type JourneyState } from '@/lib/gardenJourney';
 import { GARDEN_PICTURES, hasPicture } from '@/components/layout/gardenPictures';
 import { GARDEN_TOOL_LESSONS } from '@/components/crop-oracle/GardenToolLesson';
@@ -104,5 +104,64 @@ describe('Read it to me', () => {
     const lines = collectReadableText(page(Array.from({ length: 40 }, (_, i) => `<p>${'word '.repeat(20)}${i}</p>`).join('')));
     expect(lines.join('').length).toBeLessThanOrEqual(READ_LIMIT + lines.length);
     expect(lines.length).toBeLessThan(40);
+  });
+});
+
+import GardenToolLesson from '@/components/crop-oracle/GardenToolLesson';
+import ProSuppliersPanel from '@/components/crop-oracle/ProSuppliersPanel';
+import ModalReference from '@/components/crop-oracle/ModalReference';
+import FoodForestHoleProtocol from '@/components/crop-oracle/FoodForestHoleProtocol';
+import PropagationPanel from '@/components/crop-oracle/PropagationPanel';
+import { renderGarden, resetGardenDevice } from './gardenTestProviders';
+
+vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: null, isLoaded: true }), useUser: () => ({ user: null }) }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: {
+  getSession: async () => ({ data: { session: null } }),
+  onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+} } }));
+import { fireEvent, within } from '@testing-library/react';
+
+const TOOL_IDS = Object.keys(GARDEN_TOOL_LESSONS) as (keyof typeof GARDEN_TOOL_LESSONS)[];
+const GROWN_UP_WORDS = /\b(BACKFILL|HOLE WIDTH|IPM|OMRI|PRO TIP|PROTOCOL|SELECT|TIMELINE)\b|amendment|inoculation|rhizosphere|germination-grade/;
+
+describe('Tools read like the farming cards', () => {
+  beforeEach(resetGardenDevice);
+  it.each(TOOL_IDS)('shows the four parts of %s in the same order', tool => {
+    renderGarden(<GardenToolLesson tool={tool} onClose={() => {}}><p>Tool content</p></GardenToolLesson>);
+    const lesson = screen.getByRole('region', { name: `${GARDEN_TOOL_LESSONS[tool].title} lesson` });
+    const order = ['What this is', 'What to do', 'Go and do it', 'For grown-ups'].map(name => within(lesson).getByRole('region', { name }));
+    for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it.each(TOOL_IDS)('gives %s short steps, an Ask a grown-up line and a job that comes back', tool => {
+    const lesson = GARDEN_TOOL_LESSONS[tool];
+    expect(lesson.safety).toMatch(/^Ask a grown-up/);
+    expect(lesson.go.back).toMatch(/^Come back and /);
+    for (const sentence of [lesson.hint, ...lesson.steps, lesson.go.text].flatMap(text => text.split(/(?<=[.!?])\s+/))) expect(sentence.split(' ').length).toBeLessThanOrEqual(14);
+  });
+  it.each([
+    ['supplies', <ProSuppliersPanel zoneColor="" zoneName="" />],
+    ['music', <ModalReference />],
+    ['tree', <FoodForestHoleProtocol zoneColor="" />],
+    ['seeds', <PropagationPanel zoneColor="" zoneName="" hardinessZone={8} />],
+  ])('gives every button in the %s tool a picture and words, with no grown-up labels', (_name, tool) => {
+    const { container } = renderGarden(tool);
+    for (const button of screen.getAllByRole('button')) {
+      if (button.getAttribute('aria-expanded') === 'false') fireEvent.click(button);
+    }
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button.querySelector('svg')).not.toBeNull();
+      expect(button.textContent?.trim()).toBeTruthy();
+    }
+    expect(container.textContent).not.toMatch(GROWN_UP_WORDS);
+  });
+  it('says Chosen on the chosen kind of supply, not only with colour', () => {
+    renderGarden(<ProSuppliersPanel zoneColor="" zoneName="" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Soil tests' }));
+    const chosen = screen.getByRole('button', { name: 'Soil tests' });
+    expect(chosen).toHaveAttribute('aria-pressed', 'true');
+    expect(chosen).toHaveTextContent('Chosen');
+    expect(screen.getByRole('button', { name: 'Watering tools' })).not.toHaveTextContent('Chosen');
   });
 });

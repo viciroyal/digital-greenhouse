@@ -1,5 +1,6 @@
 import { useRef, useCallback, useState } from 'react';
-import { X, Printer, ChevronDown } from 'lucide-react';
+import { Picture } from '@/components/layout/gardenPictures';
+import { PictureButton, PictureLine } from '@/components/layout/toolParts';
 import { getLunarPhase } from '@/hooks/useLunarPhase';
 import { type JadamProtocol, type JadamRecipeVariant } from '@/data/jadamProtocols';
 
@@ -321,177 +322,58 @@ const BrewCard = ({ protocol, initialVariantIndex = 0, zoneColor, zoneName, freq
     setTimeout(() => printWindow.print(), 300);
   }, [today, lunar, frequencyHz, zoneName, variant, protocol, steps, checklist, fermentRange, isInstant, readyStr, readyMaxStr, isPot]);
 
+  /* Shown in place, inside the tool, so a pop-up never opens on top of a pop-up. */
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.8)' }}>
-      <div
-        ref={cardRef}
-        className="rounded-xl w-full max-w-md max-h-[85vh] overflow-y-auto"
-        style={{ background: 'hsl(var(--card))', border: `1px solid ${protocol.color}30` }}
-      >
-        {/* Header */}
-        <div className="sticky top-0 z-10 px-4 py-3 flex items-center justify-between" style={{ background: 'hsl(var(--card))', borderBottom: `1px solid ${protocol.color}20` }}>
-          <div className="flex items-center gap-2">
-            <span className="text-lg">{protocol.emoji}</span>
-            <div>
-              <span className="text-sm font-body font-bold block" style={{ color: protocol.color }}>
-                {protocol.id} BREW CARD
-              </span>
-              <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                {protocol.koreanName} · {today}
-              </span>
-            </div>
-          </div>
-          <div className="flex gap-1.5">
-            <button
-              onClick={handlePrint}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-body tracking-wider"
-              style={{ background: `${protocol.color}15`, border: `1px solid ${protocol.color}30`, color: protocol.color }}
-            >
-              <Printer className="w-3 h-3" /> PRINT
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
-            >
-              <X className="w-3.5 h-3.5" style={{ color: 'hsl(var(--muted-foreground))' }} />
-            </button>
-          </div>
-        </div>
-
-        <div className="px-4 pb-4 space-y-3 pt-3">
-          {/* Variant Selector (if multiple variants) */}
-          {protocol.variants.length > 1 && (
-            <div>
-              <span className="text-sm font-body tracking-wider block mb-1" style={{ color: protocol.color }}>SELECT VARIANT</span>
-              <div className="space-y-1">
-                {protocol.variants.map((v, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setVariantIndex(i)}
-                    className="w-full text-left rounded-lg px-2.5 py-2 flex items-center gap-2 transition-all"
-                    style={{
-                      background: i === variantIndex ? `${protocol.color}12` : 'hsl(var(--card))',
-                      border: `1px solid ${i === variantIndex ? `${protocol.color}40` : 'hsl(var(--border))'}`,
-                    }}
-                  >
-                    <ChevronDown
-                      className="w-3 h-3 transition-transform"
-                      style={{
-                        color: i === variantIndex ? protocol.color : 'hsl(var(--muted-foreground))',
-                        transform: i === variantIndex ? 'rotate(0deg)' : 'rotate(-90deg)',
-                      }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <span className="text-sm font-body font-bold block" style={{ color: i === variantIndex ? protocol.color : 'hsl(var(--muted-foreground))' }}>
-                        {v.name}
-                      </span>
-                      <span className="text-sm font-body block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {v.primaryFunction}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Environment Badge */}
-          <div
-            className="rounded-lg px-2.5 py-1.5 text-center"
-            style={{
-              background: isPot ? 'hsl(var(--card))' : 'hsl(var(--card))',
-              border: `1px solid ${isPot ? 'hsl(var(--border))' : 'hsl(var(--border))'}`,
-            }}
-          >
-            <span className="text-sm font-body font-bold tracking-wider" style={{ color: isPot ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))' }}>
-              {isPot ? '🪴 SCALED FOR 1-GAL CONTAINER' : '🌱 FULL BATCH (30-GAL)'}
-            </span>
-          </div>
-
-          {/* Lunar + Zone Meta */}
-          <div className="grid grid-cols-3 gap-1.5">
-            {[
-              { label: 'LUNAR PHASE', value: `${lunar.phaseEmoji} ${lunar.phaseLabel}` },
-              { label: 'ZODIAC', value: `${lunar.zodiacSymbol} ${lunar.zodiacSign}` },
-              { label: 'ZONE', value: `${frequencyHz}Hz ${zoneName}` },
-            ].map(m => (
-              <div key={m.label} className="rounded-lg p-2 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>{m.label}</span>
-                <span className="text-sm font-body font-bold block mt-0.5" style={{ color: zoneColor }}>{m.value}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Ingredients */}
-          <div>
-            <span className="text-sm font-body tracking-wider block mb-1" style={{ color: protocol.color }}>
-              INGREDIENTS{isPot ? ' (SCALED 1/30)' : ''}
-            </span>
-            {variant.ingredients.map((ing, i) => (
-              <div key={i}>
-                <div className="flex items-center gap-2 py-1.5 px-2 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
-                  <span className="text-sm font-body flex-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{ing.name}</span>
-                  <span className="text-sm font-body font-bold" style={{ color: protocol.color }}>{scaleQuantity(ing.quantity, isPot)}</span>
-                </div>
-                {ing.note && (
-                  <p className="text-sm font-body italic px-2 pb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>↳ {ing.note}</p>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-1.5">
-            <div className="rounded-lg p-2 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-              <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>RATIO</span>
-              <span className="text-sm font-body font-bold block mt-0.5" style={{ color: protocol.color }}>{variant.ratio}</span>
-            </div>
-            <div className="rounded-lg p-2 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-              <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>{isInstant ? 'PREP' : 'FERMENT'}</span>
-              <span className="text-sm font-body font-bold block mt-0.5" style={{ color: protocol.color }}>
-                {isInstant ? 'Immediate' : `${fermentRange[0]}–${fermentRange[1]}d`}
-              </span>
-            </div>
-            <div className="rounded-lg p-2 text-center" style={{ background: `${protocol.color}08`, border: `1px solid ${protocol.color}20` }}>
-              <span className="text-[6px] font-body tracking-wider block" style={{ color: 'hsl(var(--muted-foreground))' }}>READY BY</span>
-              <span className="text-sm font-body font-bold block mt-0.5" style={{ color: protocol.color }}>
-                {isInstant ? 'Now' : readyStr}
-              </span>
-            </div>
-          </div>
-
-          {/* Brew Steps */}
-          <div>
-            <span className="text-sm font-body tracking-wider block mb-1.5" style={{ color: protocol.color }}>
-              {isInstant ? 'PREPARATION STEPS' : 'BREW STEPS'}
-            </span>
-            {steps.map((step, i) => (
-              <div key={i} className="flex gap-2 py-1 px-2 rounded" style={{ background: i % 2 === 0 ? 'hsl(var(--card))' : 'transparent' }}>
-                <span className="text-sm font-body font-bold" style={{ color: protocol.color }}>{i + 1}.</span>
-                <span className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>{step}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Notes */}
-          {variant.notes && (
-            <div className="rounded-lg px-2.5 py-2" style={{ background: `${protocol.color}06`, border: `1px solid ${protocol.color}15` }}>
-              <span className="text-sm font-body tracking-wider block mb-1" style={{ color: protocol.color }}>📝 NOTES</span>
-              <p className="text-sm font-body" style={{ color: 'hsl(var(--muted-foreground))' }}>{variant.notes}</p>
-            </div>
-          )}
-
-          {/* Safety */}
-          <div className="rounded-lg px-2.5 py-2" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-            <span className="text-sm font-body tracking-wider block mb-1" style={{ color: 'hsl(var(--destructive))' }}>⚠️ SAFETY</span>
-            {protocol.safetyNotes.map((note, i) => (
-              <p key={i} className="text-sm font-body" style={{ color: 'hsl(var(--foreground))' }}>• {note}</p>
-            ))}
-          </div>
-        </div>
+    <section ref={cardRef} aria-label={`${protocol.id} recipe card`} className="space-y-4 rounded-xl border-2 border-primary/50 bg-card p-4 text-base leading-relaxed">
+      <h5 className="flex items-center gap-2 text-lg font-semibold"><Picture name="mix" /><span aria-hidden="true">{protocol.emoji}</span>{protocol.id} recipe card</h5>
+      <p>Korean name: {protocol.koreanName}. Today: {today}.</p>
+      <div className="flex flex-wrap gap-2">
+        <PictureButton picture="print" onClick={handlePrint}>Print this card</PictureButton>
+        <PictureButton picture="close" onClick={onClose}>Close this card</PictureButton>
       </div>
-    </div>
+
+      {protocol.variants.length > 1 && <div className="space-y-2">
+        <p className="font-semibold">Choose one kind</p>
+        {protocol.variants.map((v, i) => <div key={i} className="space-y-1">
+          <PictureButton picture="mix" className="w-full" chosen={i === variantIndex} onClick={() => setVariantIndex(i)}>{v.name}</PictureButton>
+          <p>{v.primaryFunction}</p>
+        </div>)}
+      </div>}
+
+      <PictureLine picture="goods" className="rounded-xl bg-secondary p-3">{isPot ? 'Amounts are made smaller for one 1-gallon pot.' : 'Amounts are for a full batch of 30 gallons.'}</PictureLine>
+      <ul className="space-y-1">
+        <li><strong>Moon today: </strong>{lunar.phaseEmoji} {lunar.phaseLabel}, in {lunar.zodiacSign}</li>
+        <li><strong>Plant group: </strong>{zoneName} ({frequencyHz} Hz)</li>
+      </ul>
+
+      <div>
+        <p className="font-semibold">What goes in</p>
+        <ul className="mt-1 space-y-2">
+          {variant.ingredients.map((ing, i) => <li key={i} className="rounded-xl bg-secondary p-3">
+            <p className="font-semibold">{scaleQuantity(ing.quantity, isPot)} of {ing.name}</p>
+            {ing.note && <p>{ing.note}</p>}
+          </li>)}
+        </ul>
+      </div>
+
+      <ul className="space-y-1">
+        <li><strong>Mix share: </strong>{variant.ratio}</li>
+        <li><strong>{isInstant ? 'Time to make: ' : 'Time to sit and ferment: '}</strong>{isInstant ? 'Use it right away' : `${fermentRange[0]}–${fermentRange[1]} days`}</li>
+        <li><strong>Ready by: </strong>{isInstant ? 'Now' : readyStr}</li>
+      </ul>
+
+      <div>
+        <p className="font-semibold">Steps for the grown-up</p>
+        <ol className="mt-1 list-decimal space-y-1 pl-6">{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+      </div>
+
+      {variant.notes && <PictureLine picture="note">{variant.notes}</PictureLine>}
+
+      <div className="rounded-xl border-2 border-destructive p-3">
+        <p className="flex items-center gap-2 font-semibold"><Picture name="grownup" />Safety for grown-ups</p>
+        <ul className="list-disc space-y-1 pl-6">{protocol.safetyNotes.map((note, i) => <li key={i}>{note}</li>)}</ul>
+      </div>
+    </section>
   );
 };
 

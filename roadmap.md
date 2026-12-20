@@ -15,7 +15,8 @@
 - [x] Read it to me on every page and pop-up.
 - [x] First / Then card, story first, Go and do it, What happens next.
 - [x] Tests, Help page, saved rules, and checks on phone, tablet and desktop.
-- [ ] Pictures on the smaller buttons inside individual tools, and a line-by-line wording pass of the longer tool texts.
+- [x] Pictures on the smaller buttons inside individual tools, and a line-by-line wording pass of the tool texts; every tool shows What this is, What to do, Go and do it, For grown-ups.
+- [ ] Plain-word pass of the JADAM mixture descriptions stored in `src/data/jadamProtocols.ts` (grown-up recipe data shown inside For grown-ups).
 - [x] Rewrite all 17 farming method cards for children with short sentences, consistent sections, and picture-with-word labels.
 
 # Whole-app gap review
