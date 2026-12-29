@@ -21,3 +21,6 @@
 
 # Whole-app gap review
 - [x] Identify the biggest missing pieces from the current code and verified checks; reported family privacy/terms, account deletion, family feedback, remaining tool wording/pictures, and the second-device transfer check without adding unrequested features.
+
+# Plants that fit the planting month
+- [x] My First Garden asks the planting month and shows only plants whose estimated planting window includes it; the month travels into the garden plan and is saved with bed settings.

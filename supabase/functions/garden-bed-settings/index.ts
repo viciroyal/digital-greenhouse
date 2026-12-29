@@ -30,6 +30,8 @@ const planSchema = z.object({
   hardinessZone: z.number().min(1).max(14).nullable(),
   hardinessSubZone: z.string().max(10).nullable(),
   selectedState: z.string().max(100).nullable(),
+  // The month the family chose to plant, 1 = January. Older saved gardens have none.
+  plantingMonth: z.number().int().min(1).max(12).optional(),
   slots: slotsSchema,
   // Marked planting spots per plant, [row, column]; only for plants in this bed.
   marks: marksSchema.optional(),

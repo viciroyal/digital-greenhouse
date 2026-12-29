@@ -341,6 +341,7 @@ const CropOracle = () => {
   const [hardinessZone, setHardinessZone] = useState<number | null>(null);
   const [hardinessSubZone, setHardinessSubZone] = useState<string | null>(null);
   const [selectedState, setSelectedState] = useState<string | null>(null);
+  const [plantingMonth, setPlantingMonth] = useState<number | null>(null);
   const [showZonePicker, setShowZonePicker] = useState(false);
   const [showStateDropdown, setShowStateDropdown] = useState(false);
   const [modalInfoOpen, setModalInfoOpen] = useState(false);
@@ -352,7 +353,7 @@ const CropOracle = () => {
   useEffect(() => {
     if (previousBedOwner.current && previousBedOwner.current !== savedBed.owner) {
       setBedSettings(emptyBed()); setManualOverrides({}); setStep(1); setEnvironment(null); setSelectedZone(null);
-      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({}); setPlantedDrafts({}); setPlaces(null); setPickChoice(false);
+      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({}); setPlantedDrafts({}); setPlaces(null); setPickChoice(false); setPlantingMonth(null);
       arrivedFromIntake.current = false;
     }
     previousBedOwner.current = savedBed.owner;
@@ -1202,7 +1203,7 @@ const CropOracle = () => {
       const marks = cleanMarks(placeMarks, buildBedDiagram(bed, plants).strips);
       return { bed, ...(Object.keys(marks).length ? { marks } : {}) };
     };
-    const shared = { environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState };
+    const shared = { environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, ...(plantingMonth ? { plantingMonth } : {}) };
     if (livePlaces) {
       const [first, ...rest] = livePlaces.map(place => {
         const plants = place.plantIds.flatMap(id => (allCrops ?? []).filter(c => c.id === id).slice(0, 1));
@@ -1213,7 +1214,7 @@ const CropOracle = () => {
       return readSavedBedPlan({ ...firstData, ...shared, proMode: true, firstPlace: { id, kind, name, reason }, ...(rest.length ? { extraPlaces: rest } : {}) });
     }
     return readSavedBedPlan({ ...freeze(currentBed, bedPlants, bedMarks), ...shared, slots: chordCard.map(slot => slot.crop?.id || null) });
-  }, [currentBed, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, chordCard, livePlaces, allCrops]);
+  }, [currentBed, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, plantingMonth, chordCard, livePlaces, allCrops]);
   const bedSignature = JSON.stringify(bedSnapshot);
 
   const toGardenPlace = (place: SavedPlace): GardenPlace => ({ id: place.id, kind: place.kind, name: place.name, reason: place.reason,
@@ -1235,7 +1236,7 @@ const CropOracle = () => {
     // Changing the plant group or growing space clears chosen plants once; skip that for restored plants.
     restoringPlan.current = zones[0] !== selectedZone || plan.environment !== environment;
     setEnvironment(plan.environment); setSelectedZones(zones); setSelectedZone(zones[0]);
-    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState);
+    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState); setPlantingMonth(plan.plantingMonth ?? null);
     if (plan.firstPlace) loadPlaces(planPlaces(plan).map(toGardenPlace), new URLSearchParams(location.search).get('place'));
     else {
       const overrides: Record<number, MasterCrop> = {};
@@ -1262,6 +1263,7 @@ const CropOracle = () => {
     setEnvironment(nextEnvironment); setSelectedZones([zone]); setSelectedZone(zone);
     if (typeof arrival.hardinessZone === 'number') { setHardinessZone(arrival.hardinessZone); setHardinessSubZone(typeof arrival.hardinessSubZone === 'string' ? arrival.hardinessSubZone : null); }
     if (typeof arrival.selectedState === 'string') setSelectedState(arrival.selectedState);
+    if (Number.isInteger(arrival.plantingMonth) && arrival.plantingMonth >= 1 && arrival.plantingMonth <= 12) setPlantingMonth(arrival.plantingMonth);
     setSunNote(({ full: 'Lots of Sun', partial: 'Some Sun', shade: 'Mostly Shade' } as Record<string, string>)[String(arrival.sun)] || '');
     setPickChoice(true); setStep(3);
     loadPlaces(sortIntoPlaces(picks, space), 'main');
@@ -3807,6 +3809,7 @@ const CropOracle = () => {
                       labels={chordCard.map(s => s.label)}
                       zoneColor={selectedZone.color}
                       hardinessZone={hardinessZone}
+                      plantingMonth={plantingMonth}
                     />
                 )}
                 {activeToolPanel === 'modal' && (

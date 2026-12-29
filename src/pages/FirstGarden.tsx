@@ -13,7 +13,7 @@ import { ArrowLeft, ArrowRight, Sprout, Sun, SunMedium, CloudSun, TreePine, Sala
 import { useMasterCrops, type MasterCrop } from '@/hooks/useMasterCrops';
 import { companionScore, getSynergyNotes } from '@/lib/companionScoring';
 import { STATE_HARDINESS_ZONES, US_STATES } from '@/data/stateHardinessZones';
-import { getZoneAwarePlantingWindows, cropFitsZone } from '@/lib/frostDates';
+import { cropFitsZone, cropFitsPlantingMonth, plantingWindowText, MONTH_NAMES } from '@/lib/frostDates';
 
 /* ─── WIZARD OPTIONS ─── */
 type SpaceOption = 'windowsill' | 'patio' | 'small-bed' | 'big-yard';
@@ -181,7 +181,8 @@ const HOME_ROUTINE = [
   { first: 'Pick where your garden will live.', then: 'Pick how much sunshine it gets.' },
   { first: 'Pick how much sunshine it gets.', then: 'Pick what you want to grow.' },
   { first: 'Pick what you want to grow.', then: 'Tell us where you live.' },
-  { first: 'Tell us where you live.', then: 'See your garden.' },
+  { first: 'Tell us where you live.', then: 'Pick the month you will plant.' },
+  { first: 'Pick the month you will plant.', then: 'See your garden.' },
 ];
 
 const FirstGarden = () => {
@@ -198,13 +199,14 @@ const FirstGarden = () => {
     return () => { cancelAnimationFrame(frame); window.removeEventListener('afterprint', done); };
   }, [printing]);
   const { data: allCrops, isLoading } = useMasterCrops();
-  const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goal, 3=zone, 4=result
+  const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goal, 3=zone, 4=month, 5=result
   const [space, setSpace] = useState<SpaceOption | null>(null);
   const [sun, setSun] = useState<SunOption | null>(null);
   const [goals, setGoals] = useState<GoalOption[]>([]);
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [hardinessZone, setHardinessZone] = useState<number | null>(null);
   const [hardinessSubZone, setHardinessSubZone] = useState<string | null>(null);
+  const [plantingMonth, setPlantingMonth] = useState<number | null>(null); // 1 = January
 
   // Filter crops by hardiness zone before recipe generation
   const zonedCrops = useMemo(() => {
@@ -213,16 +215,22 @@ const FirstGarden = () => {
     return allCrops.filter(c => cropFitsZone(c.hardiness_zone_min, c.hardiness_zone_max, hardinessZone));
   }, [allCrops, hardinessZone]);
 
+  // Only plants whose estimated planting window holds the chosen month are offered.
+  const monthCrops = useMemo(() => {
+    if (!plantingMonth) return zonedCrops;
+    return zonedCrops.filter(c => cropFitsPlantingMonth(c.planting_season, plantingMonth, hardinessZone));
+  }, [zonedCrops, plantingMonth, hardinessZone]);
+
   const recipe = useMemo(() => {
-    if (!zonedCrops || zonedCrops.length === 0 || !space || !sun || goals.length === 0) return [];
-    return pickRecipe(zonedCrops, space, sun, goals);
-  }, [zonedCrops, space, sun, goals]);
+    if (monthCrops.length === 0 || !space || !sun || goals.length === 0) return [];
+    return pickRecipe(monthCrops, space, sun, goals);
+  }, [monthCrops, space, sun, goals]);
 
   // Carries these exact picks into the studio, where they are sorted into beds or pots.
-  const planPlaces = () => navigate('/crop-oracle', { state: { fromFirstGarden: true, cropIds: recipe.map(crop => crop.id), space, sun, hardinessZone, hardinessSubZone, selectedState } });
+  const planPlaces = () => navigate('/crop-oracle', { state: { fromFirstGarden: true, cropIds: recipe.map(crop => crop.id), space, sun, hardinessZone, hardinessSubZone, selectedState, plantingMonth } });
 
   const handleNext = () => {
-    if (step < 4) setStep(s => s + 1);
+    if (step < 5) setStep(s => s + 1);
   };
 
   const handleBack = () => {
@@ -241,6 +249,7 @@ const FirstGarden = () => {
     'How much sunshine does it get?',
     'What do you want to grow?',
     'Where do you live?',
+    'When will you plant?',
   ];
 
   return (
@@ -252,24 +261,24 @@ const FirstGarden = () => {
       />
 
       {/* Home always opens the same way: today's routine, the four steps, My garden. */}
-      {step < 4 && <section className="page-shell mt-3 space-y-2" aria-label="Today’s garden routine">
+      {step < 5 && <section className="page-shell mt-3 space-y-2" aria-label="Today’s garden routine">
         <h2 className="text-lg font-semibold">Today’s garden routine</h2>
         {step === 0 && savedGarden.hasGarden ? <ContinueGardenButton />
-          : <FirstThen first={HOME_ROUTINE[step].first} then={HOME_ROUTINE[step].then} firstPicture="plan" thenPicture={step === 3 ? 'garden' : 'plan'} />}
+          : <FirstThen first={HOME_ROUTINE[step].first} then={HOME_ROUTINE[step].then} firstPicture="plan" thenPicture={step === 4 ? 'garden' : 'plan'} />}
         <GardenJourneyBar selected="plan" done={[]} />
         <Link to="/profile" className="scene-button w-full gap-2"><Picture name="garden" />My garden</Link>
       </section>}
 
       {/* Progress dots */}
-      {step < 4 && (
+      {step < 5 && (
         <p className="page-step mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-          Step {step + 1} of 4
+          Step {step + 1} of 5
         </p>
       )}
       <div className="page-shell pb-6">
         <AnimatePresence mode="wait">
           {/* ─── STEPS 0-3: Questions ─── */}
-          {step < 4 && step < 3 && (
+          {step < 3 && (
             <motion.div
               key={`step-${step}`}
               initial={false}
@@ -428,7 +437,7 @@ const FirstGarden = () => {
                 {stepTitles[3]}
               </h2>
               <p className="text-base text-center mb-6" style={{ color: 'hsl(var(--foreground))' }}>
-                Ask a grown-up to help. Tap your state to see your garden.
+                Ask a grown-up to help. Tap your state to go to the next question.
               </p>
 
               <div
@@ -508,7 +517,7 @@ const FirstGarden = () => {
                   }}
                   transition={{ boxShadow: { duration: 2, repeat: 0, ease: 'easeInOut' } }}
                 >
-                  {selectedState ? 'Show My Garden' : 'Skip'}
+                  {selectedState ? 'Next' : 'Skip'}
                   <motion.span
                     animate={{ x: [0, 4, 0] }}
                     transition={{ duration: 1.2, repeat: 0, ease: 'easeInOut' }}
@@ -520,8 +529,47 @@ const FirstGarden = () => {
             </motion.div>
           )}
 
-          {/* ─── STEP 4: Result ─── */}
+          {/* ─── STEP 4: Planting month ─── */}
           {step === 4 && (
+            <div key="step-month">
+              <h2 className="text-2xl font-bold text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                {stepTitles[4]}
+              </h2>
+              <p className="text-base text-center mb-3" style={{ color: 'hsl(var(--foreground))' }}>
+                Tap one month to see your garden.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {MONTH_NAMES.map((name, index) => {
+                  const isSelected = plantingMonth === index + 1;
+                  return (
+                    <button
+                      key={name}
+                      onClick={() => { setPlantingMonth(index + 1); setStep(5); }}
+                      className="flex items-center gap-2 px-3 py-3 min-h-12 rounded-xl text-left text-lg font-semibold"
+                      style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: `2px solid ${isSelected ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}` }}
+                    >
+                      <Picture name="calendar" className="h-6 w-6 flex-shrink-0" />
+                      <span className="flex-1">{name}</span>
+                      {isSelected && <Check className="w-6 h-6 flex-shrink-0" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  onClick={handleBack}
+                  className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-base min-h-11"
+                  style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: '2px solid hsl(var(--border))' }}
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Back
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ─── STEP 5: Result ─── */}
+          {step === 5 && (
             <motion.div
               key="result"
               initial={false}
@@ -559,11 +607,21 @@ const FirstGarden = () => {
                     <span> · Zone {hardinessSubZone} ({STATE_HARDINESS_ZONES[selectedState]?.abbr})</span>
                   )}
                 </p>
-                <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>
+                {plantingMonth && <p className="text-lg font-semibold mt-2 flex items-center justify-center gap-2"><Picture name="calendar" />Planting in {MONTH_NAMES[plantingMonth - 1]}</p>}
+                {plantingMonth && <p className="text-base mt-2">This is an estimate. Check the seed packet and local weather with a grown-up.</p>}
+                {plantingMonth && !hardinessZone && <p className="text-base mt-1">You did not pick a state. We used general seasons. This is a wider estimate.</p>}
+                {recipe.length > 0 && <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>
                   Tap a plant to see how to grow it.
-                </p>
+                </p>}
               </motion.div>
 
+              {!isLoading && recipe.length === 0 && <div className="no-print rounded-2xl p-4 mb-3 space-y-3" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                <p className="text-lg font-semibold">No plants fit all those choices for this month.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button className="scene-button gap-2" onClick={() => setStep(4)}><Picture name="calendar" />Change month</button>
+                  <button className="scene-button gap-2" onClick={() => setStep(2)}><Picture name="plants" />Change what to grow</button>
+                </div>
+              </div>}
               {!isLoading && <div className="scene-topic-grid no-print">{recipe.map((crop, index) => <button key={crop.id} className="scene-button min-h-20 justify-start text-left" onClick={() => { setResultPlant(crop.id); setResultTask('plant'); }}>{index + 1}. {crop.common_name || crop.name}</button>)}{recipe.length > 0 && <button className="scene-button scene-primary" onClick={planPlaces}>Plan where these go</button>}<button className="scene-button" onClick={() => setResultTask('more')}>More and print</button></div>}
               <TaskDialog open={!!resultTask} printing={printing} title={resultTask === 'more' ? 'More garden choices' : recipe.find(c => c.id === resultPlant)?.common_name || recipe.find(c => c.id === resultPlant)?.name || 'My garden plants'} onClose={() => setResultTask(null)}>
               <div hidden={!printing && resultTask !== 'plant'}>
@@ -642,13 +700,15 @@ const FirstGarden = () => {
                                   🌍 Zone {Math.floor(crop.hardiness_zone_min)}–{Math.floor(crop.hardiness_zone_max)}
                                 </span>
                               )}
-                              {hardinessZone && crop.planting_season && crop.planting_season.length > 0 && (
+                              {crop.planting_season && crop.planting_season.length > 0 && (
                                 <span className="text-xs font-body px-2 py-1 rounded-lg inline-flex items-center gap-1"
                                   style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
-                                  📅 {getZoneAwarePlantingWindows(crop.planting_season, hardinessZone).map(w => w.window).join(' · ')}
+                                  📅 Planting time (estimate): {plantingWindowText(crop.planting_season, hardinessZone)}
                                 </span>
                               )}
                             </div>
+
+                            {plantingMonth && <p className="text-base mt-2 flex items-center gap-2"><Picture name="calendar" />This month fits its planting time.</p>}
 
                             {/* Companion synergy */}
                             {synergies.length > 0 && (

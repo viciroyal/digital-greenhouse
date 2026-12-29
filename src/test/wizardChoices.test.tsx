@@ -6,7 +6,8 @@ import FirstGarden from '@/pages/FirstGarden';
 
 vi.mock('@/components/GlobalNav', () => ({ NavButtons: () => null }));
 vi.mock('@/hooks/useGardenNext', () => ({ useGardenNext: () => ({ hasGarden: false }) }));
-vi.mock('@/hooks/useMasterCrops', () => ({ useMasterCrops: () => ({ data: [], isLoading: false }) }));
+const crops = vi.hoisted(() => ({ list: [] as any[] }));
+vi.mock('@/hooks/useMasterCrops', () => ({ useMasterCrops: () => ({ data: crops.list, isLoading: false }) }));
 vi.mock('framer-motion', async () => {
   const React = await import('react');
   const cache = new Map();
@@ -19,7 +20,9 @@ vi.mock('framer-motion', async () => {
   };
 });
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); crops.list = []; });
+const crop = (name: string, seasons: string[] | null) => ({ id: name.toLowerCase(), name, common_name: name, scientific_name: name, category: 'Sustenance', growth_habit: 'herb', spacing_inches: '6',
+  harvest_days: 40, planting_season: seasons, companion_crops: null, hardiness_zone_min: 3, hardiness_zone_max: 10, min_container_gal: 1, propagation_method: 'direct_sow', frequency_hz: 639 });
 function Destination() {
   const { state } = useLocation();
   return <output aria-label="Chosen plan">{JSON.stringify(state)}</output>;
@@ -64,8 +67,37 @@ describe.each(['studio', 'first'] as const)('%s one-tap questions', planner => {
       const chosen = JSON.parse(screen.getByLabelText('Chosen plan').textContent!);
       expect(chosen).toMatchObject({ environment: 'raised-bed', sun: 'full', zoneHz: [396], hardinessZone: 8 });
     } else {
-      expect(screen.queryByRole('heading', { name: 'Where do you live?' })).not.toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'When will you plant?' })).toBeInTheDocument();
+      expect(screen.getByText('Step 5 of 5')).toBeInTheDocument();
+      pick('^March$');
+      expect(screen.queryByRole('heading', { name: 'When will you plant?' })).not.toBeInTheDocument();
       expect(screen.getByText(/Zone 8a.*AL/)).toBeInTheDocument();
+      expect(screen.getByText('Planting in March')).toBeInTheDocument();
     }
+  });
+});
+
+describe('My First Garden planting month', () => {
+  const answer = (month: string) => {
+    open('first');
+    pick('^Garden Box'); pick('^Lots of Sun'); pick('^Salad'); pick('^Next$'); pick('^Alabama'); pick(`^${month}$`);
+  };
+  it('shows only plants that fit the chosen month and carries the month into the garden plan', () => {
+    crops.list = [crop('Lettuce', ['Spring']), crop('Spinach', ['Fall']), crop('Arugula', null)];
+    answer('March');
+    expect(screen.getByRole('button', { name: '1. Lettuce' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Spinach/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Arugula/ })).not.toBeInTheDocument();
+    pick('^Plan where these go$');
+    expect(JSON.parse(screen.getByLabelText('Chosen plan').textContent!)).toMatchObject({ fromFirstGarden: true, cropIds: ['lettuce'], plantingMonth: 3, hardinessZone: 8 });
+  });
+  it('lets the child change the month when no plant fits', () => {
+    crops.list = [crop('Lettuce', ['Spring'])];
+    answer('July');
+    expect(screen.getByText('No plants fit all those choices for this month.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Plan where these go/ })).not.toBeInTheDocument();
+    pick('^Change month$');
+    pick('^April$');
+    expect(screen.getByRole('button', { name: '1. Lettuce' })).toBeInTheDocument();
   });
 });

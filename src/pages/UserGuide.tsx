@@ -94,17 +94,21 @@ const UserGuide = () => {
         </Section>
 
         <Section title="First Garden (Home Page)" emoji="🌱">
-          <p>When you first open the app, you land on <strong>My First Garden</strong> — a friendly 5-step wizard that helps beginners pick their space, location, and first crops.</p>
+          <p>When you first open the app, you land on <strong>My First Garden</strong> — five short questions that help beginners pick their space, sunshine, plants, location and planting month.</p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Step 1:</strong> Choose your space — Window, Porch, Garden Box, or Big Yard</li>
-            <li><strong>Step 2:</strong> Set your location and grow zone</li>
-            <li><strong>Step 3-5:</strong> Follow the guided setup to get your first planting recipe</li>
+            <li><strong>Step 2:</strong> Choose how much sunshine it gets</li>
+            <li><strong>Step 3:</strong> Pick what you want to grow, then press Next</li>
+            <li><strong>Step 4:</strong> Tap your state to find your growing zone</li>
+            <li><strong>Step 5:</strong> Tap the month you will plant</li>
           </ul>
+          <p>Your garden shows <strong>only plants that fit that month</strong>. Plants outside the month are hidden. With a state, the months come from frost-date estimates for your growing zone. Without a state, they come from general seasons, which is a wider estimate. A plant with no listed planting season is not shown.</p>
+          <p>This is an estimate. Check the seed packet and local weather with a grown-up. If no plants fit, tap <strong>Change month</strong> or <strong>Change what to grow</strong>.</p>
           <p>Want to skip ahead? Tap <strong>"More tools for grown-ups →"</strong> at the bottom to enter the <strong>Studio Intake</strong> wizard.</p>
         </Section>
 
         <Section title="From My First Garden to my garden places" emoji="🪴">
-          <p>When My First Garden shows your plants, tap <strong>Plan where these go</strong>. Your plants, space and growing zone come with you. You do not answer the questions again.</p>
+          <p>When My First Garden shows your plants, tap <strong>Plan where these go</strong>. Your plants, space, growing zone and planting month come with you. You do not answer the questions again.</p>
           <p>Your plants are sorted into <strong>garden places</strong>: one bed, a few beds, one pot or a few pots. Plants listed as good neighbors go together. Plants listed to keep apart get their own place. Each place tells you why.</p>
           <p>Tap a place button, like <strong>Bed 1</strong> or <strong>Pot 2</strong>, to see its picture. Bed size, Mark plant spots, My garden layout and Planted plants all work on the place you are looking at.</p>
           <p>Tap <strong>Sort my plants</strong> to move a plant, add a bed or pot, or tap <strong>Sort again for me</strong>. The plant list does not say how much sun each plant needs, so sorting does not use sunshine. Pot sizes come from the plant list; if a size is missing, ask a grown-up.</p>
@@ -229,7 +233,7 @@ const UserGuide = () => {
           <p>Every tool has the same four parts in the same order: <strong>What this is</strong>, <strong>What to do</strong>, <strong>Go and do it</strong> and <strong>For grown-ups</strong>. Amounts, recipes and shop links stay closed inside For grown-ups.</p>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Get the soil ready</strong> — choose soil with a grown-up.</li>
-            <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. ‘When it may be ready’ is an estimate.</li>
+            <li><strong>When to plant</strong> — find your plant, read its planting seasons or estimated months, and check the seed packet and weather with a grown-up. If you chose a planting month in My First Garden, it is named here and saved with your bed settings. ‘When it may be ready’ is an estimate.</li>
             <li><strong>Start my seeds</strong> — choose your bed size, check how many plants fit, and tick your seed shopping list. The same bed settings appear in Before planting.</li>
             <li><strong>Choose plant neighbors</strong> — tap Choose a plant, search by name, and read the neighbor notes together. Use Change plant or Remove plant to edit your practice list. It does not change your garden plan.</li>
             <li><strong>Plants that help with bugs</strong> — learn about helper plants. They cannot stop every pest.</li>

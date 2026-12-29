@@ -41,6 +41,46 @@ export const FIRST_FROST_BY_ZONE: Record<number, FrostDate> = {
 
 const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** General planting months for each season label (month index 0–11), used when no growing zone is known. */
+export const SEASON_TO_MONTHS: Record<string, number[]> = {
+  spring: [2, 3, 4],       // Mar, Apr, May
+  'early spring': [1, 2],  // Feb, Mar
+  'late spring': [3, 4],   // Apr, May
+  summer: [5, 6, 7],       // Jun, Jul, Aug
+  'early summer': [5, 6],  // Jun, Jul
+  'late summer': [7, 8],   // Aug, Sep
+  fall: [8, 9, 10],        // Sep, Oct, Nov
+  'early fall': [8, 9],    // Sep, Oct
+  winter: [11, 0, 1],      // Dec, Jan, Feb
+  'year-round': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+};
+
+/** First and last month index of a season's planting window in a zone; null when the zone has no frost estimate. */
+function zoneSeasonRange(season: string, hardinessZone: number): [number, number] | 'all' | null {
+  const baseZone = Math.floor(hardinessZone);
+  const lastFrost = LAST_FROST_BY_ZONE[baseZone];
+  const firstFrost = FIRST_FROST_BY_ZONE[baseZone];
+  if (!lastFrost || !firstFrost) return null;
+  if (baseZone >= 11) return 'all';
+  const s = season.toLowerCase();
+  if (s === 'spring') {
+    const startMonth = lastFrost.month - 1;
+    return [startMonth, Math.min(startMonth + 2, 11)];
+  }
+  if (s === 'fall') {
+    const frostMonth = firstFrost.month - 1;
+    return [Math.max(frostMonth - 3, 0), Math.max(frostMonth - 1, 0)];
+  }
+  if (s === 'summer') {
+    const startMonth = Math.min((lastFrost.month - 1) + 2, 11);
+    return [startMonth, Math.min(startMonth + 2, 8)]; // cap at Aug
+  }
+  if (s === 'winter') return [firstFrost.month - 1, 1]; // through Feb, across the new year
+  return null;
+}
+
 /**
  * Get zone-aware planting month range for a given season.
  * Returns a human-readable string like "Mar–May" for Spring in Zone 8.
@@ -49,46 +89,48 @@ export function getPlantingWindow(
   season: string,
   hardinessZone: number
 ): string {
-  const baseZone = Math.floor(hardinessZone);
-  const lastFrost = LAST_FROST_BY_ZONE[baseZone];
-  const firstFrost = FIRST_FROST_BY_ZONE[baseZone];
+  const range = zoneSeasonRange(season, hardinessZone);
+  if (range === 'all') return 'Year-round';
+  if (!range) return season;
+  return `${MONTH_ABBR[range[0]]}–${MONTH_ABBR[range[1]]}`;
+}
 
-  if (!lastFrost || !firstFrost) return season;
+/**
+ * Month indexes (0–11) in which one season's estimated planting window falls.
+ * Uses the zone's frost-date estimate when there is one, otherwise general season months.
+ */
+export function plantingMonthsForSeason(season: string, hardinessZone: number | null): number[] {
+  const s = season.toLowerCase().trim();
+  if (s === 'year-round') return SEASON_TO_MONTHS['year-round'];
+  const range = hardinessZone ? zoneSeasonRange(s, hardinessZone) : null;
+  if (range === 'all') return SEASON_TO_MONTHS['year-round'];
+  if (!range) return SEASON_TO_MONTHS[s] ?? [];
+  const months: number[] = [];
+  for (let m = range[0]; ; m = (m + 1) % 12) { months.push(m); if (m === range[1] || months.length === 12) break; }
+  return months;
+}
 
-  // Year-round zones
-  if (baseZone >= 11) return 'Year-round';
+/**
+ * True when the chosen month (1 = January … 12 = December) is inside one of the crop's
+ * estimated planting windows. A crop with no listed season is never a confirmed match.
+ */
+export function cropFitsPlantingMonth(
+  plantingSeasons: string[] | null,
+  month: number,
+  hardinessZone: number | null
+): boolean {
+  if (!plantingSeasons || plantingSeasons.length === 0) return false;
+  return plantingSeasons.some(season => plantingMonthsForSeason(season, hardinessZone).includes(month - 1));
+}
 
-  const s = season.toLowerCase();
-
-  if (s === 'spring') {
-    // Start: 2 weeks after last frost → end: ~8 weeks after
-    const startMonth = lastFrost.month - 1; // month index
-    const endMonth = Math.min(startMonth + 2, 11);
-    return `${MONTH_ABBR[startMonth]}–${MONTH_ABBR[endMonth]}`;
-  }
-
-  if (s === 'fall') {
-    // Start: ~10 weeks before first frost → end: ~4 weeks before
-    const frostMonth = firstFrost.month - 1;
-    const startMonth = Math.max(frostMonth - 3, 0);
-    const endMonth = Math.max(frostMonth - 1, 0);
-    return `${MONTH_ABBR[startMonth]}–${MONTH_ABBR[endMonth]}`;
-  }
-
-  if (s === 'summer') {
-    // After last frost + 6 weeks through summer
-    const startMonth = Math.min((lastFrost.month - 1) + 2, 11);
-    const endMonth = Math.min(startMonth + 2, 8); // cap at Aug
-    return `${MONTH_ABBR[startMonth]}–${MONTH_ABBR[endMonth]}`;
-  }
-
-  if (s === 'winter') {
-    // After first frost for overwintering / cold frame crops
-    const startMonth = firstFrost.month - 1;
-    return `${MONTH_ABBR[startMonth]}–Feb`;
-  }
-
-  return season;
+/** Estimated planting months as words, like "Mar–May · Aug–Oct"; general season months when no zone is known. */
+export function plantingWindowText(plantingSeasons: string[] | null, hardinessZone: number | null): string {
+  return [...new Set((plantingSeasons ?? []).map(season => {
+    const months = plantingMonthsForSeason(season, hardinessZone);
+    if (months.length === 12) return 'Year-round';
+    if (!months.length) return season;
+    return `${MONTH_ABBR[months[0]]}–${MONTH_ABBR[months[months.length - 1]]}`;
+  }))].join(' · ');
 }
 
 /**

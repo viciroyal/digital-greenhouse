@@ -13,6 +13,8 @@ export const savedBedPlanSchema = z.object({
   zoneHz: z.array(z.number().int().refine(hz => [396,417,528,639,741,852,963].includes(hz))).min(1).max(7),
   proMode: z.boolean(), hardinessZone: z.number().min(1).max(14).nullable(),
   hardinessSubZone: z.string().max(10).nullable(), selectedState: z.string().max(100).nullable(),
+  // The month the family chose to plant, 1 = January. Older saved gardens have none.
+  plantingMonth: z.number().int().min(1).max(12).optional(),
   slots: slotsSchema,
   marks: marksSchema.optional(),
   // Garden places: the plan's own bed is the first place; more beds or pots are listed here.

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Picture } from '@/components/layout/gardenPictures';
 import { OpenCloseButton, PictureLine } from '@/components/layout/toolParts';
 import { MasterCrop } from '@/hooks/useMasterCrops';
-import { getZoneAwarePlantingWindows } from '@/lib/frostDates';
+import { getZoneAwarePlantingWindows, cropFitsPlantingMonth, MONTH_NAMES, SEASON_TO_MONTHS } from '@/lib/frostDates';
 import { harvestDuration, howToStart } from './gardenPlainWords';
 
 interface PlantingCalendarProps {
@@ -10,24 +10,13 @@ interface PlantingCalendarProps {
   labels: string[];
   zoneColor: string;
   hardinessZone: number | null;
+  /** The month the family chose to plant, 1–12. */
+  plantingMonth?: number | null;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const SEASON_TO_MONTHS: Record<string, number[]> = {
-  spring: [2, 3, 4],       // Mar, Apr, May
-  'early spring': [1, 2],  // Feb, Mar
-  'late spring': [3, 4],   // Apr, May
-  summer: [5, 6, 7],       // Jun, Jul, Aug
-  'early summer': [5, 6],  // Jun, Jul
-  'late summer': [7, 8],   // Aug, Sep
-  fall: [8, 9, 10],        // Sep, Oct, Nov
-  'early fall': [8, 9],    // Sep, Oct
-  winter: [11, 0, 1],      // Dec, Jan, Feb
-  'year-round': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-};
-
-const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingCalendarProps) => {
+const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone, plantingMonth = null }: PlantingCalendarProps) => {
   const [open, setOpen] = useState(true);
 
   const rows = useMemo(() => {
@@ -80,12 +69,14 @@ const PlantingCalendar = ({ crops, labels, zoneColor, hardinessZone }: PlantingC
     <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-base leading-relaxed text-foreground">
       <OpenCloseButton open={open} name="the planting times" onClick={() => setOpen(!open)} />
       {hardinessZone && <PictureLine picture="details">Your growing zone is {hardinessZone}.</PictureLine>}
+      {plantingMonth && <PictureLine picture="calendar">You chose to plant in {MONTH_NAMES[plantingMonth - 1]}.</PictureLine>}
       {open && <div className="space-y-3">
         <p>These times are estimates. They do not say it is safe to plant today. Plants may be ready sooner or later.</p>
         {rows.map(row => (
           <article key={row.name} className="space-y-2 rounded-xl border border-border p-3">
             <h4 className="flex items-center gap-2 text-lg font-semibold"><Picture name="plants" />{row.name}</h4>
             <PictureLine picture="calendar"><strong>{hardinessZone ? 'When to plant (estimate): ' : 'Planting seasons: '}</strong>{row.seasons.length ? (hardinessZone ? getZoneAwarePlantingWindows(row.seasons, hardinessZone).map(w => `${w.season}: ${w.window}`).join(' · ') : row.seasons.join(', ')) : 'Not listed. Check the seed packet.'}</PictureLine>
+            {plantingMonth && row.seasons.length > 0 && <PictureLine picture="details">{cropFitsPlantingMonth(row.seasons, plantingMonth, hardinessZone) ? `${MONTH_NAMES[plantingMonth - 1]} fits its planting time.` : `${MONTH_NAMES[plantingMonth - 1]} is outside its planting time. Ask a grown-up when to plant it.`}</PictureLine>}
             <PictureLine picture="propagation"><strong>How to start: </strong>{howToStart(row.sourcePropagation)}</PictureLine>
             <PictureLine picture="harvest"><strong>When it may be ready: </strong>{harvestDuration(row.harvestDays)}</PictureLine>
           </article>
