@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { MapPin } from 'lucide-react';
 import { STATE_HARDINESS_ZONES, US_STATES } from '@/data/stateHardinessZones';
+import FindMyStateButton from '@/components/FindMyStateButton';
 import { LAST_FROST_BY_ZONE, FIRST_FROST_BY_ZONE } from '@/lib/frostDates';
 
 interface ZoneSelectorProps {
@@ -26,6 +27,9 @@ const ZoneSelector = ({ selectedState, onStateChange }: ZoneSelectorProps) => {
           Your Growing Zone
         </h2>
       </div>
+
+      <p className="mb-2 text-base">Ask a grown-up to help.</p>
+      <FindMyStateButton className="mb-3" onFound={found => onStateChange(found.state)} />
 
       <select
         value={selectedState ?? ''}

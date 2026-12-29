@@ -99,7 +99,7 @@ const UserGuide = () => {
             <li><strong>Step 1:</strong> Choose your space — Window, Porch, Garden Box, or Big Yard</li>
             <li><strong>Step 2:</strong> Choose how much sunshine it gets</li>
             <li><strong>Step 3:</strong> Pick what you want to grow, then press Next</li>
-            <li><strong>Step 4:</strong> Tap your state to find your growing zone</li>
+            <li><strong>Step 4:</strong> Tap your state to find your growing zone, or ask a grown-up to press <strong>Find my state</strong></li>
             <li><strong>Step 5:</strong> Tap the month you will plant</li>
           </ul>
           <p>Your garden shows <strong>only plants that fit that month</strong>. Plants outside the month are hidden. With a state, the months come from frost-date estimates for your growing zone. Without a state, they come from general seasons, which is a wider estimate. A plant with no listed planting season is not shown.</p>
@@ -250,7 +250,9 @@ const UserGuide = () => {
         </Section>
 
         <Section title="Weather Alerts" emoji="🌡️">
-          <p>If extreme weather is detected for your area, a warning banner appears at the top. It pulls real-time data so you know when to protect your plants.</p>
+          <p><strong>Find my state</strong> fills in your state and growing zone. It asks for your location only when you press it. Ask a grown-up to help. If you say no, or it cannot find your state, pick your state from the list.</p>
+          <p>Your exact location stays on your device. The app matches your state on the device. Only a rounded area, about a mile wide, goes to the weather service (Open-Meteo), and only that rounded area is kept when you tap <strong>Save bed settings</strong>.</p>
+          <p>After you allow location, your garden plan shows the weather near your area and warns about frost or strong heat. Without it, the plan shows <strong>Use my location for local weather</strong> and no temperatures. Picking a different state by hand removes the weather area. Weather is an estimate. Check with a grown-up.</p>
         </Section>
 
         <Section title="Lunar Gate" emoji="🌙">

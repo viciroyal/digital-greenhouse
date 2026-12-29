@@ -38,6 +38,8 @@ import { useToast } from '@/hooks/use-toast';
 import GriotOracle from '@/components/GriotOracle';
 import EshuLoader from '@/components/EshuLoader';
 import { useWeatherAlert } from '@/hooks/useWeatherAlert';
+import FindMyStateButton, { type FoundState } from '@/components/FindMyStateButton';
+import { readWeatherLocation, type WeatherLocation } from '@/lib/stateFromCoordinates';
 
 import { STATE_HARDINESS_ZONES, US_STATES } from '@/data/stateHardinessZones';
 const ModalReference = lazy(() => import('@/components/crop-oracle/ModalReference'));
@@ -342,6 +344,12 @@ const CropOracle = () => {
   const [hardinessSubZone, setHardinessSubZone] = useState<string | null>(null);
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [plantingMonth, setPlantingMonth] = useState<number | null>(null);
+  // A rounded weather area, kept only when a grown-up pressed a location button. Never an exact position.
+  const [weatherLocation, setWeatherLocation] = useState<WeatherLocation | null>(null);
+  const applyFoundState = (found: FoundState) => {
+    setSelectedState(found.state); setHardinessZone(found.zone); setHardinessSubZone(found.subZone);
+    setWeatherLocation(found.weatherLocation); setShowStateDropdown(false); setShowZonePicker(false);
+  };
   const [showZonePicker, setShowZonePicker] = useState(false);
   const [showStateDropdown, setShowStateDropdown] = useState(false);
   const [modalInfoOpen, setModalInfoOpen] = useState(false);
@@ -353,7 +361,7 @@ const CropOracle = () => {
   useEffect(() => {
     if (previousBedOwner.current && previousBedOwner.current !== savedBed.owner) {
       setBedSettings(emptyBed()); setManualOverrides({}); setStep(1); setEnvironment(null); setSelectedZone(null);
-      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({}); setPlantedDrafts({}); setPlaces(null); setPickChoice(false); setPlantingMonth(null);
+      setActiveToolPanel(null); setBedSavedSignature(''); setBedSaveError(''); setBedMarks({}); setPlantedDrafts({}); setPlaces(null); setPickChoice(false); setPlantingMonth(null); setWeatherLocation(null);
       arrivedFromIntake.current = false;
     }
     previousBedOwner.current = savedBed.owner;
@@ -387,7 +395,7 @@ const CropOracle = () => {
   };
   // Real-time celestial data
   const lunar = useMemo(() => getLunarPhase(), []);
-  const weather = useWeatherAlert();
+  const weather = useWeatherAlert(weatherLocation);
 
   // Check auth state
   useEffect(() => {
@@ -409,6 +417,8 @@ const CropOracle = () => {
         setHardinessZone(state.hardinessZone);
         setHardinessSubZone(state.hardinessSubZone || null);
       }
+      if (typeof state.selectedState === 'string' && state.selectedState in STATE_HARDINESS_ZONES) setSelectedState(state.selectedState);
+      setWeatherLocation(readWeatherLocation(state.weatherLocation));
       // Map hz values to zone objects and pre-select
       if (state.zoneHz?.length) {
         const matchedZones = ZONES.filter(z => state.zoneHz.includes(z.hz));
@@ -1203,7 +1213,7 @@ const CropOracle = () => {
       const marks = cleanMarks(placeMarks, buildBedDiagram(bed, plants).strips);
       return { bed, ...(Object.keys(marks).length ? { marks } : {}) };
     };
-    const shared = { environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, ...(plantingMonth ? { plantingMonth } : {}) };
+    const shared = { environment, zoneHz: (selectedZones.length ? selectedZones : selectedZone ? [selectedZone] : []).map(z => z.hz), proMode, hardinessZone, hardinessSubZone, selectedState, ...(plantingMonth ? { plantingMonth } : {}), ...(weatherLocation ? { weatherLocation } : {}) };
     if (livePlaces) {
       const [first, ...rest] = livePlaces.map(place => {
         const plants = place.plantIds.flatMap(id => (allCrops ?? []).filter(c => c.id === id).slice(0, 1));
@@ -1214,7 +1224,7 @@ const CropOracle = () => {
       return readSavedBedPlan({ ...firstData, ...shared, proMode: true, firstPlace: { id, kind, name, reason }, ...(rest.length ? { extraPlaces: rest } : {}) });
     }
     return readSavedBedPlan({ ...freeze(currentBed, bedPlants, bedMarks), ...shared, slots: chordCard.map(slot => slot.crop?.id || null) });
-  }, [currentBed, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, plantingMonth, chordCard, livePlaces, allCrops]);
+  }, [currentBed, bedPlants, bedMarks, environment, selectedZones, selectedZone, proMode, hardinessZone, hardinessSubZone, selectedState, plantingMonth, weatherLocation, chordCard, livePlaces, allCrops]);
   const bedSignature = JSON.stringify(bedSnapshot);
 
   const toGardenPlace = (place: SavedPlace): GardenPlace => ({ id: place.id, kind: place.kind, name: place.name, reason: place.reason,
@@ -1236,7 +1246,7 @@ const CropOracle = () => {
     // Changing the plant group or growing space clears chosen plants once; skip that for restored plants.
     restoringPlan.current = zones[0] !== selectedZone || plan.environment !== environment;
     setEnvironment(plan.environment); setSelectedZones(zones); setSelectedZone(zones[0]);
-    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState); setPlantingMonth(plan.plantingMonth ?? null);
+    setProMode(plan.proMode); setHardinessZone(plan.hardinessZone); setHardinessSubZone(plan.hardinessSubZone); setSelectedState(plan.selectedState); setPlantingMonth(plan.plantingMonth ?? null); setWeatherLocation(readWeatherLocation(plan.weatherLocation));
     if (plan.firstPlace) loadPlaces(planPlaces(plan).map(toGardenPlace), new URLSearchParams(location.search).get('place'));
     else {
       const overrides: Record<number, MasterCrop> = {};
@@ -1263,6 +1273,7 @@ const CropOracle = () => {
     setEnvironment(nextEnvironment); setSelectedZones([zone]); setSelectedZone(zone);
     if (typeof arrival.hardinessZone === 'number') { setHardinessZone(arrival.hardinessZone); setHardinessSubZone(typeof arrival.hardinessSubZone === 'string' ? arrival.hardinessSubZone : null); }
     if (typeof arrival.selectedState === 'string') setSelectedState(arrival.selectedState);
+    setWeatherLocation(readWeatherLocation(arrival.weatherLocation));
     if (Number.isInteger(arrival.plantingMonth) && arrival.plantingMonth >= 1 && arrival.plantingMonth <= 12) setPlantingMonth(arrival.plantingMonth);
     setSunNote(({ full: 'Lots of Sun', partial: 'Some Sun', shade: 'Mostly Shade' } as Record<string, string>)[String(arrival.sun)] || '');
     setPickChoice(true); setStep(3);
@@ -1522,7 +1533,7 @@ const CropOracle = () => {
           {/* Weather & Water — right */}
           <div className="flex items-center gap-3 shrink-0">
             {/* Temperature */}
-            {!weather.isLoading && !weather.error && (
+            {weather.hasLocation && !weather.isLoading && !weather.error && (
               <div
                 className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg"
                 style={{
@@ -1563,7 +1574,7 @@ const CropOracle = () => {
             )}
 
             {/* Water Recommendation */}
-            {!weather.isLoading && !weather.error && (
+            {weather.hasLocation && !weather.isLoading && !weather.error && (
               <div
                 className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg"
                 style={{
@@ -1597,6 +1608,17 @@ const CropOracle = () => {
                 <div>{lunar.seasonalMovement.frequencyRange}</div>
               </div>
             )}
+          </div>
+
+          {/* Whose weather this is */}
+          <div className="local-weather-note basis-full text-base text-foreground">
+            {!weather.hasLocation && <>
+              <p className="mb-2">No local weather yet. Ask a grown-up to help.</p>
+              <FindMyStateButton label="Use my location for local weather" onFound={applyFoundState} />
+            </>}
+            {weather.hasLocation && weather.isLoading && <p role="status">Getting the weather near your area…</p>}
+            {weather.hasLocation && !weather.isLoading && weather.error && <p role="status">Weather is not available right now. You can still use your garden plan.</p>}
+            {weather.hasLocation && !weather.isLoading && !weather.error && <p>Weather near your area{selectedState ? ` in ${selectedState}` : ''}. This is an estimate. Check with a grown-up.</p>}
           </div>
         </div>
       </motion.div>
@@ -1667,6 +1689,7 @@ const CropOracle = () => {
         <details className="garden-location-details" open={plainMode ? undefined : true}>
         <summary className="min-h-11 py-3 cursor-pointer font-semibold">For grown-ups — growing zone and state</summary>
         <p className="text-base">State zones and planting windows are estimates. Check your local frost dates before planting.</p>
+        <FindMyStateButton className="mt-2" onFound={applyFoundState} />
         <div
           className="rounded-xl px-3 py-2 mt-2 flex flex-col gap-2"
           style={{
@@ -1718,6 +1741,7 @@ const CropOracle = () => {
                   setHardinessZone(null);
                   setHardinessSubZone(null);
                   setSelectedState(null);
+                  setWeatherLocation(null);
                   toast({ title: 'Zone filter cleared', description: 'Showing all crops.' });
                 }}
                 className="flex items-center gap-1 px-2 py-0.5 rounded-full shrink-0"
@@ -1741,6 +1765,7 @@ const CropOracle = () => {
                           setHardinessZone(isActive ? null : z);
                           setHardinessSubZone(isActive ? null : subZoneStr);
                           setSelectedState(null);
+                          setWeatherLocation(null);
                           setShowZonePicker(false);
                           toast({
                             title: isActive ? 'Zone filter cleared' : `🌍 USDA Zone ${subZoneStr} selected`,
@@ -1784,6 +1809,7 @@ const CropOracle = () => {
                       <button
                         key={state}
                         onClick={() => {
+                          if (state !== selectedState) setWeatherLocation(null);
                           setSelectedState(state);
                           setHardinessZone(info.zone);
                           setHardinessSubZone(info.subZone);

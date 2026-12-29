@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Sprout, Leaf, Sun, SunMedium, CloudSun, TreePine, Tractor, Home as HomeIcon, Salad, CookingPot, Flower2, Check, MapPin, X } from 'lucide-react';
 import EshuLoader from '@/components/EshuLoader';
 import { STATE_HARDINESS_ZONES, US_STATES } from '@/data/stateHardinessZones';
+import FindMyStateButton from '@/components/FindMyStateButton';
+import type { WeatherLocation } from '@/lib/stateFromCoordinates';
 
 /* ─── Types ─── */
 type GoalOption = 'roots' | 'vines' | 'summer' | 'salads' | 'spice' | 'medicine' | 'shield';
@@ -48,6 +50,8 @@ const StudioIntake = () => {
   const [hardinessZone, setHardinessZone] = useState<number | null>(null);
   const [hardinessSubZone, setHardinessSubZone] = useState<string | null>(null);
   const [showStateDropdown, setShowStateDropdown] = useState(false);
+  // A rounded weather area, kept only when a grown-up pressed Find my state.
+  const [weatherLocation, setWeatherLocation] = useState<WeatherLocation | null>(null);
   const [stateSearch, setStateSearch] = useState('');
 
   const canAdvance = (step === 0 && space) || (step === 1 && sun) || (step === 2 && goals.length > 0) || step === 3;
@@ -59,7 +63,7 @@ const StudioIntake = () => {
     'Where do you live?',
   ];
 
-  const handleFinish = (zone = hardinessZone, subZone = hardinessSubZone) => {
+  const handleFinish = (zone = hardinessZone, subZone = hardinessSubZone, stateName = selectedState, area = weatherLocation) => {
     // Map goals to zone hz values
     const selectedZoneHz = goals.map(g => GOAL_OPTIONS.find(opt => opt.id === g)!.hz);
 
@@ -70,6 +74,8 @@ const StudioIntake = () => {
         zoneHz: selectedZoneHz,
         hardinessZone: zone,
         hardinessSubZone: subZone,
+        selectedState: stateName,
+        ...(area ? { weatherLocation: area } : {}),
         sun,
       },
     });
@@ -333,6 +339,18 @@ const StudioIntake = () => {
                 Ask a grown-up to help. Tap your state to see your plan, or skip this.
               </motion.p>
 
+              <FindMyStateButton
+                className="mb-3"
+                onFound={found => {
+                  setSelectedState(found.state);
+                  setHardinessZone(found.zone);
+                  setHardinessSubZone(found.subZone);
+                  setWeatherLocation(found.weatherLocation);
+                  setShowStateDropdown(false);
+                  handleFinish(found.zone, found.subZone, found.state, found.weatherLocation);
+                }}
+              />
+
               {/* State selector */}
               <div className="relative mb-4">
                 <button
@@ -398,6 +416,8 @@ const StudioIntake = () => {
                           <button
                             key={state}
                             onClick={() => {
+                              const area = state === selectedState ? weatherLocation : null;
+                              setWeatherLocation(area);
                               setSelectedState(state);
                               if (zoneData) {
                                 setHardinessZone(zoneData.zone);
@@ -405,7 +425,7 @@ const StudioIntake = () => {
                               }
                               setShowStateDropdown(false);
                               setStateSearch('');
-                              handleFinish(zoneData?.zone ?? null, zoneData?.subZone || null);
+                              handleFinish(zoneData?.zone ?? null, zoneData?.subZone || null, state, area);
                             }}
                             className="w-full flex items-center justify-between px-4 py-3 min-h-11 text-left text-base transition-colors"
                             style={{

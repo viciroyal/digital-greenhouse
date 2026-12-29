@@ -6,6 +6,7 @@ const mark = z.tuple([z.number().int().min(1).max(100000), z.number().int().min(
 const bedSchema = z.object({ width: numberText, length: numberText, custom: z.boolean(), choices: z.record(z.string().uuid(), z.object({ included: z.boolean(), start: z.enum(['', 'seeds', 'starts']), spacing: numberText })) });
 const slotsSchema = z.array(z.string().uuid().nullable()).max(13);
 const marksSchema = z.record(z.string().uuid(), z.array(mark).max(1500));
+const roundedCoordinate = (limit: number) => z.number().min(-limit).max(limit).refine(v => Math.round(v * 100) / 100 === v);
 const placeMeta = { id: z.string().regex(/^[a-z0-9]{1,12}$/), kind: z.enum(['bed', 'pot']), name: z.string().min(1).max(40), reason: z.string().max(300) };
 export const savedBedPlanSchema = z.object({
   bed: bedSchema,
@@ -15,6 +16,8 @@ export const savedBedPlanSchema = z.object({
   hardinessSubZone: z.string().max(10).nullable(), selectedState: z.string().max(100).nullable(),
   // The month the family chose to plant, 1 = January. Older saved gardens have none.
   plantingMonth: z.number().int().min(1).max(12).optional(),
+  // The rounded weather area a family allowed. Exact positions are refused.
+  weatherLocation: z.object({ lat: roundedCoordinate(90), lon: roundedCoordinate(180) }).optional(),
   slots: slotsSchema,
   marks: marksSchema.optional(),
   // Garden places: the plan's own bed is the first place; more beds or pots are listed here.

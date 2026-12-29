@@ -13,6 +13,8 @@ import { ArrowLeft, ArrowRight, Sprout, Sun, SunMedium, CloudSun, TreePine, Sala
 import { useMasterCrops, type MasterCrop } from '@/hooks/useMasterCrops';
 import { companionScore, getSynergyNotes } from '@/lib/companionScoring';
 import { STATE_HARDINESS_ZONES, US_STATES } from '@/data/stateHardinessZones';
+import FindMyStateButton from '@/components/FindMyStateButton';
+import type { WeatherLocation } from '@/lib/stateFromCoordinates';
 import { cropFitsZone, cropFitsPlantingMonth, plantingWindowText, MONTH_NAMES } from '@/lib/frostDates';
 
 /* ─── WIZARD OPTIONS ─── */
@@ -207,6 +209,8 @@ const FirstGarden = () => {
   const [goals, setGoals] = useState<GoalOption[]>([]);
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [hardinessZone, setHardinessZone] = useState<number | null>(null);
+  // A rounded weather area, kept only when a grown-up pressed Find my state.
+  const [weatherLocation, setWeatherLocation] = useState<WeatherLocation | null>(null);
   const [hardinessSubZone, setHardinessSubZone] = useState<string | null>(null);
   const [plantingMonth, setPlantingMonth] = useState<number | null>(null); // 1 = January
 
@@ -229,7 +233,7 @@ const FirstGarden = () => {
   }, [monthCrops, space, sun, goals]);
 
   // Carries these exact picks into the studio, where they are sorted into beds or pots.
-  const planPlaces = () => navigate('/crop-oracle', { state: { fromFirstGarden: true, cropIds: recipe.map(crop => crop.id), space, sun, hardinessZone, hardinessSubZone, selectedState, plantingMonth } });
+  const planPlaces = () => navigate('/crop-oracle', { state: { fromFirstGarden: true, cropIds: recipe.map(crop => crop.id), space, sun, hardinessZone, hardinessSubZone, selectedState, plantingMonth, ...(weatherLocation ? { weatherLocation } : {}) } });
 
   const handleNext = () => {
     if (step < 5) setStep(s => s + 1);
@@ -441,6 +445,17 @@ const FirstGarden = () => {
                 Ask a grown-up to help. Tap your state to go to the next question.
               </p>
 
+              <FindMyStateButton
+                className="mb-3"
+                onFound={found => {
+                  setSelectedState(found.state);
+                  setHardinessZone(found.zone);
+                  setHardinessSubZone(found.subZone);
+                  setWeatherLocation(found.weatherLocation);
+                  setStep(4);
+                }}
+              />
+
               <div
                 className="state-choice-grid grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto rounded-xl p-3"
                 style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
@@ -452,6 +467,7 @@ const FirstGarden = () => {
                     <button
                       key={state}
                       onClick={() => {
+                        if (state !== selectedState) setWeatherLocation(null);
                         setSelectedState(state);
                         setHardinessZone(info.zone);
                         setHardinessSubZone(info.subZone);
@@ -484,6 +500,7 @@ const FirstGarden = () => {
                       setSelectedState(null);
                       setHardinessZone(null);
                       setHardinessSubZone(null);
+                      setWeatherLocation(null);
                     }}
                     aria-label="Clear state"
                     className="ml-auto p-2"

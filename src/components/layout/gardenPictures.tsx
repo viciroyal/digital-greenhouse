@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, RotateCcw, ArrowDown, ArrowUp, BadgeCheck, Camera, Carrot, ChevronDown, ChevronUp, Eraser, ExternalLink, FlaskConical, Info, Lightbulb, ListOrdered, Maximize, Package, Pencil, Plus, Search, ShowerHead, StickyNote, Store, TestTube, Trash2, Wheat, ZoomIn, ZoomOut, Bean, BookOpen, Bug, Calendar, CalendarCheck, Check, CircleCheck, ClipboardList, Droplets, Flower2, Footprints, Globe, HeartHandshake, Home, Layers, LayoutGrid, Leaf, ListChecks, LogIn, MapPin, Menu, Music, Play, Printer, Ruler, Save, ShoppingBasket, Shovel, Sprout, Square, TreeDeciduous, Users, Volume2, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, ArrowDown, ArrowUp, BadgeCheck, Camera, Carrot, ChevronDown, ChevronUp, Eraser, ExternalLink, FlaskConical, Info, Lightbulb, ListOrdered, Maximize, Package, Pencil, Plus, Search, ShowerHead, StickyNote, Store, TestTube, Trash2, Wheat, ZoomIn, ZoomOut, Bean, BookOpen, Bug, Calendar, CalendarCheck, Check, CircleCheck, ClipboardList, Droplets, Flower2, Footprints, Globe, HeartHandshake, Home, Layers, LayoutGrid, Leaf, LocateFixed, ListChecks, LogIn, MapPin, Menu, Music, Play, Printer, Ruler, Save, ShoppingBasket, Shovel, Sprout, Square, TreeDeciduous, Users, Volume2, Wrench, X, type LucideIcon } from 'lucide-react';
 
 /** One picture for one meaning, everywhere on the site. Add a picture here, never beside a button. */
 export const GARDEN_PICTURES = {
@@ -16,7 +16,7 @@ export const GARDEN_PICTURES = {
   next: ArrowRight, retry: RotateCcw, up: ArrowUp, down: ArrowDown, open: ChevronDown, shut: ChevronUp, chosen: BadgeCheck, link: ExternalLink,
   photo: Camera, note: StickyNote, zoomIn: ZoomIn, zoomOut: ZoomOut, wholeBed: Maximize, harvest: Carrot,
   mix: FlaskConical, watering: ShowerHead, test: TestTube, shop: Store, goods: Package, cover: Wheat,
-  outside: Footprints, story: Globe, grownup: Users, done: Check, music: Music, start: Play,
+  outside: Footprints, findPlace: LocateFixed, story: Globe, grownup: Users, done: Check, music: Music, start: Play,
 } satisfies Record<string, LucideIcon>;
 
 export type PictureName = keyof typeof GARDEN_PICTURES;

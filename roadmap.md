@@ -31,3 +31,8 @@
 
 # Garden result never blank
 - [x] Clear loading, could-not-load and no-match messages after the last question; next step always in view on phones; full message in the empty garden box; saved garden picture and buttons no longer overlap on phones.
+
+# Find my state and local weather
+- [x] Find my state button (pressed by a grown-up, never automatic) on My First Garden, Studio Intake, the garden plan and 10 × 10; state matched on the device.
+- [x] Garden plan weather uses the family's rounded area instead of a fixed Georgia town; no temperatures without an allowed location; rounded area saved with bed settings.
+- [x] Tests, Help page, and phone and desktop walkthrough (allow, refuse, save and reload, clear state, weather service failure).

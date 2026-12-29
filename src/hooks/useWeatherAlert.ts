@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
+import { readWeatherLocation, type WeatherLocation } from '@/lib/stateFromCoordinates';
 
 /**
  * WEATHER-ADAPTIVE PHASE ALERT
- * Fetches weather data from Open-Meteo (free, no API key) for Rockdale County, GA.
+ * Fetches weather data from Open-Meteo (free, no API key) for the family's rounded area.
+ * With no area it asks for nothing, so one place's weather is never shown as another's.
  * Detects frost warnings (<= 34°F / 1.1°C) and extreme heat (>= 100°F / 37.8°C).
  * Includes precipitation, humidity, and water recommendations.
  */
 
-// Rockdale County, GA coordinates (Conyers area)
-const ROCKDALE_LAT = 33.6676;
-const ROCKDALE_LON = -84.0188;
+/** The only address the weather is read from. It carries rounded coordinates and nothing else about the family. */
+export const weatherUrl = (location: WeatherLocation) =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${location.lat}&longitude=${location.lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max&temperature_unit=celsius&timezone=auto&forecast_days=3`;
 
 export interface WeatherAlert {
   type: 'frost' | 'heat' | 'storm';
@@ -39,6 +41,8 @@ export interface WeatherData {
   isLoading: boolean;
   error: string | null;
   lastUpdated: Date | null;
+  /** False until a family has allowed a location; no weather is shown then. */
+  hasLocation: boolean;
 }
 
 const celsiusToFahrenheit = (c: number): number => Math.round((c * 9 / 5) + 32);
@@ -65,28 +69,26 @@ const getWaterRecommendation = (tempF: number, humidity: number, precipMm: numbe
   return { level: 'none', message: 'Dormant phase — minimal water', icon: '❄️' };
 };
 
-export const useWeatherAlert = (): WeatherData => {
-  const [data, setData] = useState<WeatherData>({
-    currentTempF: 0,
-    minTempF: 0,
-    maxTempF: 0,
-    humidity: 0,
-    precipitationMm: 0,
-    precipitationChance: 0,
-    windMph: 0,
-    alerts: [],
-    waterRec: { level: 'moderate', message: 'Loading...', icon: '💧' },
-    isLoading: true,
-    error: null,
-    lastUpdated: null,
-  });
+const emptyWeather = (hasLocation: boolean): WeatherData => ({
+  currentTempF: 0, minTempF: 0, maxTempF: 0, humidity: 0, precipitationMm: 0, precipitationChance: 0, windMph: 0,
+  alerts: [], waterRec: { level: 'moderate', message: 'Loading...', icon: '💧' },
+  isLoading: hasLocation, error: null, lastUpdated: null, hasLocation,
+});
+
+export const useWeatherAlert = (location: WeatherLocation | null): WeatherData => {
+  // Only an already-rounded area is ever used; anything else counts as no location.
+  const area = readWeatherLocation(location);
+  const lat = area?.lat ?? null;
+  const lon = area?.lon ?? null;
+  const [data, setData] = useState<WeatherData>(() => emptyWeather(lat !== null));
 
   useEffect(() => {
+    if (lat === null || lon === null) { setData(emptyWeather(false)); return; }
+    let current = true;
+    setData(emptyWeather(true));
     const fetchWeather = async () => {
       try {
-        const res = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${ROCKDALE_LAT}&longitude=${ROCKDALE_LON}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max&temperature_unit=celsius&timezone=America/New_York&forecast_days=3`
-        );
+        const res = await fetch(weatherUrl({ lat, lon }));
         
         if (!res.ok) throw new Error('Weather API unavailable');
         
@@ -134,6 +136,7 @@ export const useWeatherAlert = (): WeatherData => {
 
         const waterRec = getWaterRecommendation(currentF, humidity, totalPrecipMm, precipChance);
         
+        if (!current) return;
         setData({
           currentTempF: currentF,
           minTempF: minF,
@@ -147,8 +150,10 @@ export const useWeatherAlert = (): WeatherData => {
           isLoading: false,
           error: null,
           lastUpdated: new Date(),
+          hasLocation: true,
         });
       } catch (err) {
+        if (!current) return;
         setData(prev => ({
           ...prev,
           isLoading: false,
@@ -159,8 +164,8 @@ export const useWeatherAlert = (): WeatherData => {
 
     fetchWeather();
     const interval = setInterval(fetchWeather, 30 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
+    return () => { current = false; clearInterval(interval); };
+  }, [lat, lon]);
 
   return data;
 };

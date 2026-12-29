@@ -20,6 +20,7 @@ const bedSchema = z.object({ width: numberText, length: numberText, custom: z.bo
 const slotsSchema = z.array(z.string().uuid().nullable()).max(13);
 const marksSchema = z.record(z.string().uuid(), z.array(mark).max(1500));
 // A garden place is one bed or pot. The first place is the plan's own bed; others are listed in extraPlaces.
+const roundedCoordinate = (limit: number) => z.number().min(-limit).max(limit).refine(v => Math.round(v * 100) / 100 === v);
 const placeMeta = { id: z.string().regex(/^[a-z0-9]{1,12}$/), kind: z.enum(['bed', 'pot']), name: z.string().min(1).max(40), reason: z.string().max(300) };
 type PlaceData = { bed: z.infer<typeof bedSchema>; marks?: z.infer<typeof marksSchema> };
 const planSchema = z.object({
@@ -32,6 +33,8 @@ const planSchema = z.object({
   selectedState: z.string().max(100).nullable(),
   // The month the family chose to plant, 1 = January. Older saved gardens have none.
   plantingMonth: z.number().int().min(1).max(12).optional(),
+  // The rounded weather area a family allowed. Exact positions are refused.
+  weatherLocation: z.object({ lat: roundedCoordinate(90), lon: roundedCoordinate(180) }).strict().optional(),
   slots: slotsSchema,
   // Marked planting spots per plant, [row, column]; only for plants in this bed.
   marks: marksSchema.optional(),
