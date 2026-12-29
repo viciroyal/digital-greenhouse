@@ -198,7 +198,7 @@ const FirstGarden = () => {
     const frame = requestAnimationFrame(() => window.print());
     return () => { cancelAnimationFrame(frame); window.removeEventListener('afterprint', done); };
   }, [printing]);
-  const { data: allCrops, isLoading } = useMasterCrops();
+  const { data: allCrops, isFetching, refetch } = useMasterCrops();
   const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goal, 3=zone, 4=month, 5=result
   const questionArea = useRef<HTMLDivElement | null>(null);
   useEffect(() => { if (questionArea.current) questionArea.current.scrollTop = 0; }, [step]);
@@ -578,32 +578,31 @@ const FirstGarden = () => {
               transition={{ duration: 0.4 }}
               className="print:bg-white"
             >
-              {/* Celebration Header */}
-              <motion.div
-                className="text-center mb-4"
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', damping: 15, delay: 0.1 }}
-              >
-                <motion.div
-                  className="text-4xl mb-3"
-                  animate={{ rotate: [0, -10, 10, -5, 0] }}
-                  transition={{ duration: 1, delay: 0.3 }}
-                >
-                  🎉
-                </motion.div>
-                <h2 className="text-3xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                  Your Garden!
-                </h2>
-                <p className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+              {!allCrops && isFetching && <div role="status" className="py-12 flex flex-col items-center gap-3 text-center">
+                <Picture name="plants" className="h-12 w-12 text-primary" />
+                <p className="text-lg font-semibold">Finding your plants. Please wait.</p>
+              </div>}
+              {/* No plants and nothing loading: the request failed, or it is waiting for the internet. */}
+              {!allCrops && !isFetching && <div className="rounded-2xl border border-border bg-card p-4 mt-3 space-y-3">
+                <p role="alert" className="text-lg font-semibold">We could not load the plants. Check your internet.</p>
+                <p className="text-base">Your answers are still here.</p>
+                <button className="scene-button scene-primary gap-2 w-full" onClick={() => refetch()}><Picture name="retry" />Try again</button>
+              </div>}
+              {allCrops && <>
+              <div className="result-summary text-center mb-4">
+                {recipe.length > 0 && <>
+                  <div className="result-party text-4xl mb-3" aria-hidden="true">🎉</div>
+                  <h2 className="text-3xl font-bold mb-2">Your Garden!</h2>
+                </>}
+                <p className="text-xl font-bold">
                   {goals.includes('salads') && goals.length === 1 ? '🥗 Salad Garden' :
                    goals.includes('cooking') && goals.length === 1 ? '🍳 Dinner Veggie Garden' :
                    goals.includes('herbs') && goals.length === 1 ? '🌿 Herb and Tea Garden' :
                    goals.includes('flowers') && goals.length === 1 ? '🌸 Flower Garden' :
                    '🌱 Mix-and-Match Garden'}
                 </p>
-                <p className="text-base mt-2" style={{ color: 'hsl(var(--foreground))' }}>
-                  {space === 'windowsill' ? 'Window' : space === 'patio' ? 'Porch' : space === 'small-bed' ? 'Garden box' : 'Big yard'} · {sun === 'full' ? 'Lots of sun' : sun === 'partial' ? 'Some sun' : 'Mostly shade'} · {recipe.length} plants
+                <p className="text-base mt-2">
+                  {space === 'windowsill' ? 'Window' : space === 'patio' ? 'Porch' : space === 'small-bed' ? 'Garden box' : 'Big yard'} · {sun === 'full' ? 'Lots of sun' : sun === 'partial' ? 'Some sun' : 'Mostly shade'}{recipe.length > 0 && ` · ${recipe.length} ${recipe.length === 1 ? 'plant' : 'plants'}`}
                   {selectedState && hardinessSubZone && (
                     <span> · Zone {hardinessSubZone} ({STATE_HARDINESS_ZONES[selectedState]?.abbr})</span>
                   )}
@@ -611,27 +610,30 @@ const FirstGarden = () => {
                 {plantingMonth && <p className="text-lg font-semibold mt-2 flex items-center justify-center gap-2"><Picture name="calendar" />Planting in {MONTH_NAMES[plantingMonth - 1]}</p>}
                 {plantingMonth && <p className="text-base mt-2">This is an estimate. Check the seed packet and local weather with a grown-up.</p>}
                 {plantingMonth && !hardinessZone && <p className="text-base mt-1">You did not pick a state. We used general seasons. This is a wider estimate.</p>}
-                {recipe.length > 0 && <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>
-                  Tap a plant to see how to grow it.
-                </p>}
-              </motion.div>
+                {recipe.length > 0 && <p className="text-base mt-3">Tap a plant to see how to grow it.</p>}
+              </div>
 
-              {!isLoading && recipe.length === 0 && <div className="no-print rounded-2xl p-4 mb-3 space-y-3" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                <p className="text-lg font-semibold">No plants fit all those choices for this month.</p>
+              {recipe.length === 0 && <div className="no-print rounded-2xl border border-border bg-card p-4 mb-3 space-y-3">
+                <h2 className="text-lg font-semibold">No plants fit all those choices for this month.</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button className="scene-button gap-2" onClick={() => setStep(4)}><Picture name="calendar" />Change month</button>
                   <button className="scene-button gap-2" onClick={() => setStep(2)}><Picture name="plants" />Change what to grow</button>
                 </div>
               </div>}
-              {!isLoading && <div className="scene-topic-grid no-print">{recipe.map((crop, index) => <button key={crop.id} className="scene-button min-h-20 justify-start text-left" onClick={() => { setResultPlant(crop.id); setResultTask('plant'); }}>{index + 1}. {crop.common_name || crop.name}</button>)}{recipe.length > 0 && <button className="scene-button scene-primary" onClick={planPlaces}>Plan where these go</button>}<button className="scene-button" onClick={() => setResultTask('more')}>More and print</button></div>}
+              {recipe.length > 0 && <>
+                <div className="result-plants scene-topic-grid no-print">
+                  {recipe.map((crop, index) => <button key={crop.id} className="scene-button min-h-20 justify-start text-left" onClick={() => { setResultPlant(crop.id); setResultTask('plant'); }}>{index + 1}. {crop.common_name || crop.name}</button>)}
+                  <button className="scene-button" onClick={() => setResultTask('more')}>More and print</button>
+                </div>
+                <div className="result-next no-print">
+                  <p className="text-base text-center">Your garden is not saved yet. Tap Plan where these go, then save it.</p>
+                  <button className="scene-button scene-primary w-full gap-2" onClick={planPlaces}><Picture name="next" />Plan where these go</button>
+                </div>
+              </>}
+              </>}
               <TaskDialog open={!!resultTask} printing={printing} title={resultTask === 'more' ? 'More garden choices' : recipe.find(c => c.id === resultPlant)?.common_name || recipe.find(c => c.id === resultPlant)?.name || 'My garden plants'} onClose={() => setResultTask(null)}>
               <div hidden={!printing && resultTask !== 'plant'}>
-              {isLoading ? (
-                <div className="text-center py-12">
-                  <Sprout className="w-8 h-8 mx-auto" style={{ color: 'hsl(var(--muted-foreground))' }} />
-                  <p className="text-base mt-3" style={{ color: 'hsl(var(--foreground))' }}>Finding your plants...</p>
-                </div>
-              ) : recipe.length === 0 ? (
+              {recipe.length === 0 ? (
                 <div className="text-center py-12">
                   <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>We could not find plants for that. Go back and try other choices.</p>
                 </div>

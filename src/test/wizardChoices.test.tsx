@@ -6,8 +6,8 @@ import FirstGarden from '@/pages/FirstGarden';
 
 vi.mock('@/components/GlobalNav', () => ({ NavButtons: () => null }));
 vi.mock('@/hooks/useGardenNext', () => ({ useGardenNext: () => ({ hasGarden: false }) }));
-const crops = vi.hoisted(() => ({ list: [] as any[] }));
-vi.mock('@/hooks/useMasterCrops', () => ({ useMasterCrops: () => ({ data: crops.list, isLoading: false }) }));
+const crops = vi.hoisted(() => ({ list: [] as any[] | undefined, isFetching: false, refetch: vi.fn() }));
+vi.mock('@/hooks/useMasterCrops', () => ({ useMasterCrops: () => ({ data: crops.list, isFetching: crops.isFetching, refetch: crops.refetch }) }));
 vi.mock('framer-motion', async () => {
   const React = await import('react');
   const cache = new Map();
@@ -20,16 +20,16 @@ vi.mock('framer-motion', async () => {
   };
 });
 
-afterEach(() => { cleanup(); crops.list = []; });
+afterEach(() => { cleanup(); crops.list = []; crops.isFetching = false; crops.refetch.mockReset(); });
 const crop = (name: string, seasons: string[] | null) => ({ id: name.toLowerCase(), name, common_name: name, scientific_name: name, category: 'Sustenance', growth_habit: 'herb', spacing_inches: '6',
   harvest_days: 40, planting_season: seasons, companion_crops: null, hardiness_zone_min: 3, hardiness_zone_max: 10, min_container_gal: 1, propagation_method: 'direct_sow', frequency_hz: 639 });
 function Destination() {
   const { state } = useLocation();
   return <output aria-label="Chosen plan">{JSON.stringify(state)}</output>;
 }
-function open(planner: 'studio' | 'first') {
-  render(<MemoryRouter><Routes><Route path="/" element={planner === 'studio' ? <StudioIntake /> : <FirstGarden />} /><Route path="/crop-oracle" element={<Destination />} /></Routes></MemoryRouter>);
-}
+let view: ReturnType<typeof render>;
+const app = (planner: 'studio' | 'first') => <MemoryRouter><Routes><Route path="/" element={planner === 'studio' ? <StudioIntake /> : <FirstGarden />} /><Route path="/crop-oracle" element={<Destination />} /></Routes></MemoryRouter>;
+function open(planner: 'studio' | 'first') { view = render(app(planner)); }
 function pick(name: string) {
   const scope = name === '^Back$' ? within(screen.getByRole('banner')) : screen;
   fireEvent.click(scope.getByRole('button', { name: new RegExp(name) }));
@@ -107,5 +107,25 @@ describe('My First Garden planting month', () => {
     pick('^Change month$');
     pick('^April$');
     expect(screen.getByRole('button', { name: '1. Lettuce' })).toBeInTheDocument();
+  });
+  it('says plants are being found while they load, never an empty garden', () => {
+    crops.list = undefined; crops.isFetching = true;
+    answer('March');
+    expect(screen.getByRole('status')).toHaveTextContent('Finding your plants. Please wait.');
+    expect(screen.queryByText('Your Garden!')).not.toBeInTheDocument();
+    expect(screen.queryByText(/0 plants|No plants fit/)).not.toBeInTheDocument();
+  });
+  it('says the plants could not load, and Try again keeps every answer', () => {
+    crops.list = undefined;
+    crops.refetch.mockImplementation(() => { crops.list = [crop('Lettuce', ['Spring'])]; });
+    answer('March');
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not load the plants. Check your internet.');
+    expect(screen.queryByText(/No plants fit/)).not.toBeInTheDocument();
+    pick('^Try again$');
+    expect(crops.refetch).toHaveBeenCalledTimes(1);
+    view.rerender(app('first'));
+    expect(screen.getByRole('button', { name: '1. Lettuce' })).toBeInTheDocument();
+    expect(screen.getByText('Planting in March')).toBeInTheDocument();
+    expect(screen.getByText(/Garden box · Lots of sun · 1 plant/)).toBeInTheDocument();
   });
 });

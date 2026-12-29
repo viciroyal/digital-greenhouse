@@ -28,3 +28,6 @@
 # Compact, readable phone experience
 - [x] Fit the main phone screens neatly with minimal scrolling, readable text, 44px touch controls, and no logos covering actions; checked at 320px, 390×606, and 390×844.
 - [x] Check navigation and page purpose on Home, planners, garden, music, profile, and Help; full garden flow, pop-ups, Help/My garden links, and question-top resets passed.
+
+# Garden result never blank
+- [x] Clear loading, could-not-load and no-match messages after the last question; next step always in view on phones; full message in the empty garden box; saved garden picture and buttons no longer overlap on phones.
