@@ -55,7 +55,7 @@ const SovereignEmblemLink = () => {
   const dashOffset = CIRCUMFERENCE * (1 - progress);
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-4">
+    <div className="sovereign-links fixed bottom-4 left-4 z-50 flex items-center gap-4">
       <div onClick={() => navigate('/stage')} role="link" tabIndex={0} aria-label="Go to Music and the garden" onKeyDown={event => { if (event.key === 'Enter') navigate('/stage'); }} className="group relative cursor-pointer">
       <AnimatePresence>
         {celebrating && (

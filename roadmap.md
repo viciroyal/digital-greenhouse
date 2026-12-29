@@ -24,3 +24,7 @@
 
 # Plants that fit the planting month
 - [x] My First Garden asks the planting month and shows only plants whose estimated planting window includes it; the month travels into the garden plan and is saved with bed settings.
+
+# Compact, readable phone experience
+- [x] Fit the main phone screens neatly with minimal scrolling, readable text, 44px touch controls, and no logos covering actions; checked at 320px, 390×606, and 390×844.
+- [x] Check navigation and page purpose on Home, planners, garden, music, profile, and Help; full garden flow, pop-ups, Help/My garden links, and question-top resets passed.

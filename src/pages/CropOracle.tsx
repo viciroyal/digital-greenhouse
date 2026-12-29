@@ -1879,7 +1879,7 @@ const CropOracle = () => {
 
   return (
     <div
-      className={`min-h-screen relative overflow-x-clip ${plainMode ? 'garden-plain-page' : ''}`}
+      className={`planner-page min-h-screen relative overflow-x-clip ${plainMode ? 'garden-plain-page' : ''}`}
       style={{ background: 'linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 100%)' }}
     >
       <PageHeader
@@ -1895,7 +1895,7 @@ const CropOracle = () => {
       {savedBed.owner && savedBed.load.isLoading && <p className="page-shell p-4 text-base" role="status">Loading your saved bed settings…</p>}
       {step !== 3 && savedBed.load.isError && <p className="page-shell p-4 text-base" role="alert">Saved bed settings could not be loaded. Check your connection and reload to try again.</p>}
 
-      <div className={`page-shell pt-4 text-foreground ${step === 3 ? 'hidden' : ''}`}>
+      <div className={`planner-intro page-shell pt-4 text-foreground ${step === 3 ? 'hidden' : ''}`}>
         <p className="page-lede">Choose your plants. Learn what to do next. Grow with a grown-up.</p>
         <p className="page-step mt-3" style={{ color: 'hsl(var(--foreground))' }}>Step {step} of 3</p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
@@ -1909,21 +1909,19 @@ const CropOracle = () => {
             {proMode ? 'Simple garden choices' : 'More garden choices'}
           </button>
         </div>
-        {step !== 3 && musicSettings}
       </div>
 
-      {step !== 3 && weatherBanner}
-      {step !== 3 && zoneBlock}
-      {step !== 3 && weatherAlerts}
-
-      {/* 2-Week Task Dashboard */}
-      {step !== 3 && <TwoWeekDashboard />}
-
-      {step !== 3 && <div className="h-2" />}
+      {step !== 3 && <div className="planner-extras">
+        <div className="page-shell">{musicSettings}</div>
+        {weatherBanner}
+        {zoneBlock}
+        {weatherAlerts}
+        <TwoWeekDashboard />
+      </div>}
 
       {/* Content Area */}
-      <div className={step === 3 ? "scene-shell" : "page-shell pb-16"}>
-        {step !== 3 && <div className="mt-3 mb-4"><GardenJourneyBar selected="plan" done={[]} /></div>}
+      <div className={step === 3 ? "planner-content scene-shell" : "planner-content page-shell pb-6 sm:pb-16"}>
+        {step !== 3 && <div className="planner-journey mt-3 mb-4"><GardenJourneyBar selected="plan" done={[]} /></div>}
         <AnimatePresence mode="wait">
           {/* ═══ STEP 1: Environment ═══ */}
           {step === 1 && (
@@ -1940,21 +1938,16 @@ const CropOracle = () => {
               <p className="text-center text-sm font-body mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Step 1 — Your Space
               </p>
-              <motion.p
-                className="text-center text-sm font-body tracking-wider mb-6"
-                style={{ color: 'hsl(var(--muted-foreground))' }}
-                animate={{ opacity: [0.3, 0.7, 0.3] }}
-                transition={{ duration: 2.5, repeat: 0 }}
-              >
-                ↓ Tap your growing space to begin
-              </motion.p>
+              <p className="planner-tap-hint text-center text-sm font-body mb-6">
+                Tap your growing space to begin.
+              </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="planner-environment-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {ENVIRONMENTS.filter(env => proMode || (env.id !== 'farm' && env.id !== 'high-tunnel' && env.id !== 'food-forest')).map((env, i) => (
                   <motion.button
                     key={env.id}
                     onClick={() => { setEnvironment(env.id); setStep(2); }}
-                    className="p-6 rounded-2xl text-left transition-all"
+                    className="planner-environment-choice p-6 rounded-2xl text-left transition-all"
                     style={{
                       background: environment === env.id
                         ? 'linear-gradient(135deg, hsl(var(--secondary) / 0.1), hsl(var(--card)))'
@@ -2022,7 +2015,7 @@ const CropOracle = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
+              <div className="planner-zone-grid grid grid-cols-1 gap-3">
                 {ZONES.map(zone => {
                   const inSeason = isZoneInSeason(zone.hz, lunar.seasonalMovement);
                   return (
@@ -2041,7 +2034,7 @@ const CropOracle = () => {
                         });
                         setSeasonalOverride(false);
                       }}
-                      className="p-4 rounded-xl text-left transition-all flex items-center gap-4"
+                      className="planner-zone-choice p-4 rounded-xl text-left transition-all flex items-center gap-4"
                       style={{
                         background: selectedZones.some(z => z.hz === zone.hz)
                           ? `linear-gradient(90deg, ${zone.color}20, hsl(var(--card)))`

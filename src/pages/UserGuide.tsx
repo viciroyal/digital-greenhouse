@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const Section = ({ title, emoji, children }: { title: string; emoji: string; children: React.ReactNode }) => {
   const [task, setTask] = useSceneTask([title]);
   return <>
-    <button className="scene-button justify-start text-left w-full min-h-16 mb-3 no-print" onClick={() => setTask(title)}><span aria-hidden="true" className="mr-3">{emoji}</span>{title}</button>
+    <button className="help-topic-button scene-button justify-start text-left w-full min-h-16 mb-3 no-print" onClick={() => setTask(title)}><span aria-hidden="true" className="mr-3">{emoji}</span>{title}</button>
     <TaskDialog open={task === title} title={title} first="Read this topic." then="Press Close to choose another topic." firstPicture="help" onClose={() => setTask(null)}><div className="text-base leading-relaxed space-y-3">{children}</div></TaskDialog>
     <section className="hidden print:block mb-5"><h2 className="text-xl font-bold">{title}</h2>{children}</section>
   </>;
@@ -25,7 +25,7 @@ const UserGuide = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }}>
+    <div className="help-page min-h-screen" style={{ background: 'hsl(var(--background))' }}>
       {/* Print styles */}
       <style>{`
         @media print {
@@ -40,14 +40,14 @@ const UserGuide = () => {
 
       <PageHeader title="Help" onBack={() => navigate(-1)} />
 
-      <main className="page-shell py-8">
+      <main className="page-shell py-4 sm:py-8">
         <h1 className="font-['Chewy'] text-3xl md:text-4xl text-center mb-2" style={{ color: 'hsl(var(--foreground))' }}>
           Garden Help
         </h1>
         <p className="text-center font-['Space_Mono'] text-sm mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Choose a topic. Read one thing at a time.
         </p>
-        <div className="no-print flex justify-center mb-8">
+        <div className="no-print flex justify-center mb-4 sm:mb-8">
           <button
             onClick={handleExportPDF}
             className="flex items-center gap-2 px-5 min-h-11 rounded-full text-base font-semibold"

@@ -22,7 +22,7 @@ const CREDITS = [
 export default function Index() {
   const navigate = useNavigate();
   const [task, setTask] = useSceneTask(['music', 'event', 'credits']);
-  return <main className="min-h-screen bg-background text-foreground">
+  return <main className="has-mobile-logos min-h-screen bg-background text-foreground">
     <PageHeader title="Music & the garden" onBack={() => navigate(-1)} />
     <section className="music-home">
       <p className="text-sm font-semibold tracking-widest uppercase text-primary">Music for the garden</p>

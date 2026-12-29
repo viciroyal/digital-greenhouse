@@ -46,6 +46,14 @@ describe.each(['studio', 'first'] as const)('%s one-tap questions', planner => {
     pick('^Lots of Sun');
     expect(screen.getByRole('heading', { name: 'What do you want to grow?' })).toBeInTheDocument();
   });
+  it('starts the next question at its heading after a scrolled answer', () => {
+    open(planner);
+    const area = document.querySelector('.scene-step-page > .page-shell:last-child') as HTMLDivElement;
+    expect(area).not.toBeNull();
+    area.scrollTop = 100;
+    pick(planner === 'studio' ? '^Pots' : '^Window');
+    expect(area.scrollTop).toBe(0);
+  });
   it('stays on multiple choices until Next and keeps both picks', () => {
     open(planner);
     pick('^Garden Box'); pick('^Lots of Sun');

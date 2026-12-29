@@ -6,8 +6,8 @@ import { useGardenNext } from '@/hooks/useGardenNext';
 import PageHeader from '@/components/layout/PageHeader';
 import TaskDialog from '@/components/layout/TaskDialog';
 import { useSceneTask } from '@/components/layout/useSceneTask';
-import { useState, useMemo, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Sprout, Sun, SunMedium, CloudSun, TreePine, Salad, CookingPot, Flower2, Leaf, Check, Printer, ChevronRight, MapPin, X } from 'lucide-react';
 import { useMasterCrops, type MasterCrop } from '@/hooks/useMasterCrops';
@@ -200,6 +200,8 @@ const FirstGarden = () => {
   }, [printing]);
   const { data: allCrops, isLoading } = useMasterCrops();
   const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goal, 3=zone, 4=month, 5=result
+  const questionArea = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { if (questionArea.current) questionArea.current.scrollTop = 0; }, [step]);
   const [space, setSpace] = useState<SpaceOption | null>(null);
   const [sun, setSun] = useState<SunOption | null>(null);
   const [goals, setGoals] = useState<GoalOption[]>([]);
@@ -253,7 +255,7 @@ const FirstGarden = () => {
   ];
 
   return (
-    <div className="scene-step-page min-h-screen overflow-x-clip" style={{ background: 'hsl(var(--background))' }}>
+    <div className="scene-step-page has-mobile-logos min-h-screen overflow-x-clip" style={{ background: 'hsl(var(--background))' }}>
       <PageHeader
         title="My First Garden"
         icon={<Sprout className="w-5 h-5" style={{ color: 'hsl(var(--muted-foreground))' }} aria-hidden="true" />}
@@ -261,12 +263,11 @@ const FirstGarden = () => {
       />
 
       {/* Home always opens the same way: today's routine, the four steps, My garden. */}
-      {step < 5 && <section className="page-shell mt-3 space-y-2" aria-label="Today’s garden routine">
-        <h2 className="text-lg font-semibold">Today’s garden routine</h2>
+      {step < 5 && <section className="home-routine page-shell mt-3 space-y-2" aria-label="Today’s garden routine">
+        <h2 className="home-routine-title text-lg font-semibold">Today’s garden routine</h2>
         {step === 0 && savedGarden.hasGarden ? <ContinueGardenButton />
           : <FirstThen first={HOME_ROUTINE[step].first} then={HOME_ROUTINE[step].then} firstPicture="plan" thenPicture={step === 4 ? 'garden' : 'plan'} />}
         <GardenJourneyBar selected="plan" done={[]} />
-        <Link to="/profile" className="scene-button w-full gap-2"><Picture name="garden" />My garden</Link>
       </section>}
 
       {/* Progress dots */}
@@ -275,7 +276,7 @@ const FirstGarden = () => {
           Step {step + 1} of 5
         </p>
       )}
-      <div className="page-shell pb-6">
+      <div ref={questionArea} className="page-shell pb-6">
         <AnimatePresence mode="wait">
           {/* ─── STEPS 0-3: Questions ─── */}
           {step < 3 && (
@@ -406,7 +407,7 @@ const FirstGarden = () => {
                 </div>
 
                 {/* Hint text */}
-                {!canAdvance && (
+                {!canAdvance && step === 2 && (
                   <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>
                     {step === 2 ? 'Pick at least one to keep going.' : 'Pick one to keep going.'}
                   </p>
@@ -441,7 +442,7 @@ const FirstGarden = () => {
               </p>
 
               <div
-                className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto rounded-xl p-3"
+                className="state-choice-grid grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto rounded-xl p-3"
                 style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
               >
                 {US_STATES.map(state => {
@@ -538,14 +539,14 @@ const FirstGarden = () => {
               <p className="text-base text-center mb-3" style={{ color: 'hsl(var(--foreground))' }}>
                 Tap one month to see your garden.
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="month-choice-grid grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {MONTH_NAMES.map((name, index) => {
                   const isSelected = plantingMonth === index + 1;
                   return (
                     <button
                       key={name}
                       onClick={() => { setPlantingMonth(index + 1); setStep(5); }}
-                      className="flex items-center gap-2 px-3 py-3 min-h-12 rounded-xl text-left text-lg font-semibold"
+                      className="month-choice flex items-center gap-2 px-3 py-3 min-h-12 rounded-xl text-left text-lg font-semibold"
                       style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', border: `2px solid ${isSelected ? 'hsl(var(--primary) / 0.45)' : 'hsl(var(--border))'}` }}
                     >
                       <Picture name="calendar" className="h-6 w-6 flex-shrink-0" />

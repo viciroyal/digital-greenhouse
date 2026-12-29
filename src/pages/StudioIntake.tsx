@@ -1,6 +1,6 @@
 import { GardenJourneyBar } from '@/components/crop-oracle/GardenJourneyBar';
 import PageHeader from '@/components/layout/PageHeader';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Sprout, Leaf, Sun, SunMedium, CloudSun, TreePine, Tractor, Home as HomeIcon, Salad, CookingPot, Flower2, Check, MapPin, X } from 'lucide-react';
@@ -39,6 +39,8 @@ const GOAL_OPTIONS: { id: GoalOption; label: string; desc: string; icon: React.R
 const StudioIntake = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState(0); // 0=space, 1=sun, 2=goals, 3=zone
+  const questionArea = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { if (questionArea.current) questionArea.current.scrollTop = 0; }, [step]);
   const [space, setSpace] = useState<string | null>(null);
   const [sun, setSun] = useState<string | null>(null);
   const [goals, setGoals] = useState<GoalOption[]>([]);
@@ -107,7 +109,7 @@ const StudioIntake = () => {
         Step {step + 1} of 4
       </p>
 
-      <div className="page-shell pb-6">
+      <div ref={questionArea} className="page-shell pb-6">
         <AnimatePresence mode="wait">
           {/* ─── STEP 0: Space / Environment ─── */}
           {step === 0 && (
@@ -266,7 +268,7 @@ const StudioIntake = () => {
                 )}
               </div>
 
-              <div className="grid gap-2.5">
+              <div className="studio-goal-grid grid gap-2.5">
                 {GOAL_OPTIONS.map(opt => {
                   const isSelected = goals.includes(opt.id);
                   return (
@@ -477,7 +479,7 @@ const StudioIntake = () => {
           </motion.button>}
           </div>
 
-          {!canAdvance && (
+          {!canAdvance && step === 2 && (
             <p className="text-base" style={{ color: 'hsl(var(--foreground))' }}>
               {step === 2 ? 'Pick at least one to keep going.' : 'Pick one to keep going.'}
             </p>

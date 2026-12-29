@@ -22,7 +22,7 @@ const pageRoot = () => document.querySelector('main') ?? document.getElementById
  */
 const PageHeader = ({ title, icon, onBack, backLabel = 'Back' }: PageHeaderProps) => (
   <header className="page-header no-print sticky top-0 z-40">
-    <div className="page-shell flex items-center gap-2 h-16">
+    <div className="page-shell flex items-center gap-2 h-14 sm:h-16">
       {onBack ? (
         <button onClick={onBack} aria-label={backLabel} className="page-header-back">
           <Picture name="back" />
@@ -38,7 +38,7 @@ const PageHeader = ({ title, icon, onBack, backLabel = 'Back' }: PageHeaderProps
         <NavButtons />
       </div>
     </div>
-    <div className="page-shell sm:hidden flex items-center justify-between gap-2 h-12 pb-1">
+    <div className="page-shell sm:hidden flex items-center justify-between gap-2 h-11 pb-0">
       <p className="flex min-w-0 items-center gap-2 page-header-title">{icon}<span className="truncate">{title}</span></p>
       <ReadAloudButton heading={title} getRoot={pageRoot} />
     </div>

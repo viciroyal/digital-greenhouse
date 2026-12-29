@@ -54,7 +54,7 @@ export default function Profile() {
     finally { setBusy(false); }
   };
   if (params.get('maintenance') === 'true' && isAdmin && user) return <Suspense fallback={<PageLoading />}><OwnerProfile /></Suspense>;
-  return <main>
+  return <main className="profile-page">
     <PageHeader title="My garden & settings" />
     <div className="page-shell space-y-5 py-5">
       <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
